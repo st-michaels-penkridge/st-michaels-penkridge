@@ -3052,30 +3052,46 @@ h1, h2, h3 { font-weight: 400; letter-spacing: .02em; line-height: 1.15; }
 .grave-search button svg { width: 1.3rem; height: 1.3rem; }
 @media (prefers-reduced-motion: reduce) { .grave-search, .grave-search button { transition: none; } }
 
-/* Life at St Michael's, in the manner of Farm Africa's "What we do": rows run edge to edge over the organ photo, and
-   the heading and all seven rows fit on one laptop screen. On hover a band of clear glass, like the Menu corner,
-   rises from the bottom of the row, the name fades and a larger one swings in from the left on a spring, and the
-   white arrow button turns black and swells. */
+/* Life at St Michael's, after Estrela Studio's "What we do" list (Tobi, 10 Dec 2026): rows edge to edge over the
+   organ photo, each one closed. With a mouse, hovering a row opens it to show its own photo and a line about it.
+   Phones have no hover, and rows opening and closing under a thumb make the page jump, so there every row is
+   open and each photo eases in as it scrolls into view. Keyboard focus opens a row too. */
 .life { position: relative; overflow: hidden; padding-top: clamp(2.5rem, 4vw, 3.25rem); color: #fff; background: var(--black); }
 .life > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; opacity: .5; }
 .life::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(17, 17, 19, .7), rgba(17, 17, 19, .15)); }
 .life h2 { position: relative; margin: 0 var(--edge) clamp(1.25rem, 2vw, 1.75rem); text-align: center; font-size: clamp(2.4rem, 5vw, 3.75rem); color: var(--brass-soft); }
-.life-rows { position: relative; margin: 0; padding: 0; list-style: none; }
+.life-rows { --gutter: max(var(--edge), calc((100% - 76rem) / 2)); position: relative; margin: 0; padding: 0; list-style: none; }
 .life-rows li { border-top: 1px solid rgba(255, 255, 255, .22); }
-.life-rows a { position: relative; display: block; overflow: hidden; color: #fff; text-decoration: none; }
-.life-rows a::before {
-  content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .05);
-  box-shadow: inset 0 1px rgba(255, 255, 255, .45), inset 0 -1px rgba(255, 255, 255, .15);
-  opacity: 0; transition: opacity .15s ease-out;
-}
-.life-row { --gutter: max(var(--edge), calc((100% - 76rem) / 2)); position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: clamp(.9rem, 1.4vw, 1.1rem) var(--gutter); }
+.life-rows a { position: relative; display: block; color: #fff; text-decoration: none; transition: background-color .3s; }
+.life-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: clamp(.9rem, 1.4vw, 1.1rem) var(--gutter); }
 .life-label { font-family: var(--display); font-size: clamp(1.2rem, 1.05rem + .6vw, 1.55rem); }
-.life-big { display: none; }
-.life-arrow { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: var(--black); background: #fff; transition: color .2s, background-color .2s; }
+.life-arrow { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: var(--black); background: #fff; transition: color .2s, background-color .2s, transform .3s; }
 .life-arrow svg { width: 1.15rem; height: 1.15rem; }
-.life-rows a:is(:hover, :focus-visible)::before { opacity: 1; }
-.life-rows a:is(:hover, :focus-visible) .life-arrow { color: #fff; background: var(--black); }
+/* The closed part: a grid row that grows from 0 to its own height, so nothing has to be measured */
+.life-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.2, .8, .2, 1); }
+.life-more-inner { display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 2rem); min-height: 0; overflow: hidden; padding: 0 var(--gutter); opacity: 0; transition: opacity .3s, padding .45s cubic-bezier(.2, .8, .2, 1); }
+.life-more img { flex: none; width: clamp(7rem, 22vw, 13rem); aspect-ratio: 4 / 3; height: auto; object-fit: cover; border-radius: .35rem; }
+.life-line { max-width: 34ch; font-size: clamp(.98rem, .92rem + .25vw, 1.1rem); line-height: 1.5; color: rgba(255, 255, 255, .88); }
+.life-rows a:is(:hover, :focus-visible) { background: rgba(255, 255, 255, .06); }
+.life-rows a:is(:hover, :focus-visible) .life-more { grid-template-rows: 1fr; }
+.life-rows a:is(:hover, :focus-visible) .life-more-inner { padding-bottom: clamp(1rem, 1.8vw, 1.4rem); opacity: 1; }
+.life-rows a:is(:hover, :focus-visible) .life-arrow { color: #fff; background: var(--black); transform: rotate(-45deg); }
 .life-rows a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+@media (hover: none) {
+  .life-more { grid-template-rows: 1fr; }
+  .life-more-inner { padding-bottom: 1.1rem; opacity: 1; }
+  @supports (animation-timeline: view()) {
+    .life-more-inner { animation: life-in linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; }
+  }
+}
+@keyframes life-in { from { opacity: 0; transform: translateY(1rem); } }
+@media (max-width: 600px) {
+  .life-more-inner { align-items: flex-start; }
+  .life-more img { width: 6.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .life-rows a, .life-more, .life-more-inner, .life-arrow { transition: none; animation: none; }
+}
 
 /* The age of the church: the counter is the whole point, so it is big */
 .age { display: flex; flex-direction: column; align-items: center; padding: clamp(1.25rem, 2.5vw, 1.75rem) var(--edge); text-align: center; color: var(--black); background: #fff; }
