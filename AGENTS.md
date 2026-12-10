@@ -4,7 +4,7 @@ This is the static website for St Michael's Church, Penkridge: plain HTML, CSS a
 
 ## The site
 - The churchyard page loads the gravefindr widget from gravefindr.co.uk. Do not rebuild or restyle it.
-- `members/` stays in demo mode until the PCC approves it. Do not touch its config or any Supabase settings unless the task says so.
+- The PCC has approved the members area. Do not touch its config or any Supabase settings unless the task says so.
 - Pages in `members/` always keep their `noindex` tag. Never add or remove `noindex` on public pages unless the plan says so.
 - Do not change `CNAME`. Do not break the existing QR welcome popup.
 
