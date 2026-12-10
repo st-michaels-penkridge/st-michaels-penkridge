@@ -44,14 +44,6 @@
   function dayLong(iso) { return new Date(iso).toLocaleDateString("en-GB", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" }); }
   function dayShort(iso) { return new Date(iso).toLocaleDateString("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }); }
   function time(iso) { return new Date(iso).toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }); }
-  function calParts(iso) {
-    var d = new Date(iso);
-    return {
-      month: d.toLocaleDateString("en-GB", { timeZone: TZ, month: "short" }),
-      day: d.toLocaleDateString("en-GB", { timeZone: TZ, day: "numeric" }),
-      dow: d.toLocaleDateString("en-GB", { timeZone: TZ, weekday: "long" })
-    };
-  }
   // "2026-11-08" as a date on its own, with no time zone shift
   function plainDate(ymd, opts) {
     var p = String(ymd).split("-");
@@ -61,11 +53,6 @@
   function today() { return ymd(new Date()); }
   function firstName(name) { return String(name || "").split(" ")[0] || "there"; }
   function nameOf(id) { return state.names[id] || "Someone"; }
-  function cal(iso) {
-    var c = calParts(iso);
-    return h("span", { class: "cal", "aria-hidden": "true" },
-      h("span", { class: "cal-month", text: c.month }), h("span", { class: "cal-day", text: c.day }), h("span", { class: "cal-dow", text: c.dow }));
-  }
 
   // One place for messages, read out by screen readers
   var flash = h("div", { class: "m-flash", role: "status", "aria-live": "polite" });
@@ -129,10 +116,10 @@
   }
   function input(attrs) { return h("input", Object.assign({ type: "text" }, attrs)); }
   function button(label, cls, attrs) { return h("button", Object.assign({ type: "submit", class: cls || "m-btn" , text: label }, attrs || {})); }
-  function section(title, kicker) {
+  function section(title, note) {
     var s = h("section", { class: "m-section" });
-    if (kicker) add(s, h("span", { class: "kicker", text: kicker }));
     add(s, h("h2", { text: title }));
+    if (note) add(s, h("p", { class: "m-help", text: note }));
     return s;
   }
   function empty(text) { return h("p", { class: "m-empty", text: text }); }
@@ -395,18 +382,17 @@
 
     // Swaps the person could take
     if (swaps.length) {
-      var s2 = section("Dates you could cover");
-      add(s2, h("p", { class: "muted", text: "Someone on your team is looking for cover. If you take it, the date moves to you straight away." }));
+      var s2 = section("Can you cover?", "Someone on your team can't make these. If you take one, it moves to you straight away.");
       add(s2, h("ul", { class: "m-dates" }, swaps.map(function (w) {
         var take = confirmButton("I'll do it", "Yes, I'll do it", async function () {
           await api.takeSwap(w.id);
           say("Thank you. " + dayLong(w.starts_at) + " is now yours.", "ok");
           route();
         }, "m-btn m-btn-sm");
-        return h("li", { class: "m-date" }, cal(w.starts_at),
+        return h("li", { class: "m-date" },
           h("div", null,
-            h("h3", { text: w.rota + ", " + w.job }),
-            h("p", { text: w.service + " at " + time(w.starts_at) + ". Asked by " + nameOf(w.requested_by) + "." }),
+            h("h3", { text: dayLong(w.starts_at) }),
+            h("p", { text: w.rota + ", " + w.job + ". " + w.service + " at " + time(w.starts_at) + ". Asked by " + nameOf(w.requested_by) + "." }),
             w.note ? h("p", { class: "m-note", text: "“" + w.note + "”" }) : null),
           h("div", { class: "m-actions" }, take));
       })));
@@ -414,8 +400,7 @@
     }
 
     // Away dates
-    var s3 = section("Dates you're away");
-    add(s3, h("p", { class: "muted", text: "Rota leads see these when they plan, so you're not put down when you can't come." }));
+    var s3 = section("Dates you're away", "Your rota lead sees these, so you're not put down when you can't come.");
     if (away.length) {
       add(s3, h("ul", { class: "m-away" }, away.map(function (x) {
         var label = x.starts_on === x.ends_on ? plainDate(x.starts_on) : plainDate(x.starts_on) + " to " + plainDate(x.ends_on);
@@ -427,7 +412,7 @@
     var from = input({ type: "date", min: today(), required: true });
     var to = input({ type: "date", min: today(), required: true });
     from.addEventListener("change", function () { to.min = from.value || today(); if (!to.value || to.value < from.value) to.value = from.value; });
-    var addAway = button("Add", "m-btn m-btn-sm");
+    var addAway = button("Add these dates", "m-btn m-btn-sm");
     var awayForm = h("form", { class: "m-form m-inline-form" }, field("From", from), field("To", to), addAway);
     awayForm.addEventListener("submit", act(addAway, async function () {
       if (!from.value || !to.value) throw new Error("Choose the first and last day you're away.");
@@ -436,12 +421,17 @@
       say("Added. Your rota lead will see it.", "ok");
       route();
     }));
-    add(s3, awayForm);
+    add(s3, away.length ? awayForm : h("details", { class: "m-more" }, h("summary", { class: "m-btn m-btn-quiet m-btn-sm", text: "Add dates you're away" }), awayForm));
     add(main, s3);
 
     // Rotas
     var s4 = section("Rotas");
     if (!state.rotas.length) add(s4, empty("There are no rotas yet."));
+    if (state.rotas.length === 1) {
+      add(s4, h("a", { class: "m-btn m-btn-quiet", href: "rota.html", text: "See the whole " + state.rotas[0].name + " rota" }));
+      add(main, s4);
+      return;
+    }
     add(s4, h("ul", { class: "m-rotas" }, state.rotas.map(function (r) {
       var mine = a.rotas.indexOf(r.id) !== -1, lead = a.leads.indexOf(r.id) !== -1;
       return h("li", null, h("a", { href: "rota.html?rota=" + encodeURIComponent(r.slug) },
@@ -459,15 +449,15 @@
       if (d.swap_id) {
         var cancel = h("button", { type: "button", class: "m-btn m-btn-quiet m-btn-sm", text: "Cancel the swap" });
         cancel.addEventListener("click", act(cancel, async function () { await api.cancelSwap(d.swap_id); d.swap_id = null; draw(); say("Swap request cancelled. You're still down for this date.", "ok"); }));
-        add(actions, h("span", { class: "m-tag m-tag-red", text: "Swap asked" }), cancel);
+        add(actions, h("span", { class: "m-tag m-tag-red", text: "Looking for cover" }), cancel);
       } else {
-        var ask = h("button", { type: "button", class: "m-btn m-btn-quiet m-btn-sm", text: "Ask for a swap" });
+        var ask = h("button", { type: "button", class: "m-btn m-btn-quiet m-btn-sm", text: "I can't make it" });
         ask.addEventListener("click", function () {
           clear(actions);
           var note = input({ maxlength: "200", placeholder: "For example: away that weekend" });
           var send = button("Ask the team", "m-btn m-btn-sm");
           var back = h("button", { type: "button", class: "m-btn m-btn-quiet m-btn-sm", text: "Not now", onclick: draw });
-          var form = h("form", { class: "m-form m-swap-form" }, field("A note for the team (optional)", note), h("div", { class: "m-row" }, send, back));
+          var form = h("form", { class: "m-form m-swap-form" }, field("Why? (optional, your team will see this)", note), h("div", { class: "m-row" }, send, back));
           form.addEventListener("submit", act(send, async function () {
             d.swap_id = await api.requestSwap(d.id, note.value.trim());
             draw();
@@ -480,9 +470,9 @@
       }
     }
     draw();
-    return h("li", { class: "m-date" }, cal(d.starts_at),
-      h("div", null, h("h3", { text: d.rota + ", " + d.job }),
-        h("p", null, d.service + " at " + time(d.starts_at) + ". ", h("a", { href: "rota.html?rota=" + encodeURIComponent(d.slug), text: "See the rota" }))),
+    return h("li", { class: "m-date" },
+      h("div", null, h("h3", { text: dayLong(d.starts_at) }),
+        h("p", { text: d.rota + ", " + d.job + ". " + d.service + " at " + time(d.starts_at) + "." })),
       actions);
   }
 
@@ -525,7 +515,7 @@
 
     clear(main);
     var head = h("div", { class: "m-rota-head" },
-      h("div", null, h("span", { class: "kicker", text: "Rota" }), h("h2", { text: rota.name }), rota.description ? h("p", { class: "muted", text: rota.description }) : null),
+      h("div", null, h("h2", { text: rota.name }), rota.description ? h("p", { class: "muted", text: rota.description }) : null),
       h("div", { class: "m-row m-no-print" },
         h("button", { type: "button", class: "m-btn m-btn-quiet m-btn-sm", text: "Print", onclick: function () { window.print(); } }),
         state.rotas.length > 1 ? h("a", { class: "m-btn m-btn-quiet m-btn-sm", href: "rota.html", text: "All rotas" }) : null));
@@ -535,7 +525,7 @@
     if (!data.services.length) add(main, empty("No dates yet." + (isLead ? " Add some below." : "")));
 
     if (data.positions.length && data.services.length) {
-      add(main, h("p", { class: "m-help m-no-print", text: "Your dates are in red. “Needs cover” means that person has asked for a swap." }));
+      add(main, h("p", { class: "m-help m-no-print", text: "Your dates are highlighted. “Needs cover” means that person can't make it." }));
       var table = h("table", { class: "m-rota" },
         h("thead", null, h("tr", null, h("th", { scope: "col", text: "Date" }), data.positions.map(function (p) { return h("th", { scope: "col", text: p.name }); }))),
         h("tbody", null, data.services.map(function (sv) { return serviceRow(sv); })));
@@ -572,7 +562,7 @@
         var mine = x.profile_id === me;
         var swap = swapByAsg[x.id];
         var chip = h("li", { class: "m-chip" + (mine ? " is-mine" : "") + (swap ? " is-swap" : "") },
-          h("span", { text: nameOf(x.profile_id) }));
+          h("span", { text: nameOf(x.profile_id) + (mine ? " (you)" : "") }));
         if (swap) {
           add(chip, h("span", { class: "m-tag m-tag-red", text: "Needs cover" }));
           if (onTeam && !mine) {
@@ -618,7 +608,7 @@
     }
 
     if (isLead) add(main, leadTools(data, reload));
-    else add(main, h("p", { class: "m-help", text: "Can't make a date? Ask for a swap from the members home page." }));
+    else add(main, h("p", { class: "m-help", text: "Can't make one of your dates? Press “I can't make it” beside it on the Home page." }));
   }
 
   function leadTools(data, reload) {
@@ -1219,7 +1209,7 @@
       add(box, h("p", { text: a.admin_account
         ? "You're an admin, so you need this. As well as the email link, you'll type a code from an app on your phone, so nobody can get into the admin tools with just your email."
         : "Optional for members. As well as the email link, you'll type a code from an app on your phone." }),
-        h("p", { class: "muted", text: "Use any free authenticator app, such as Google Authenticator or Microsoft Authenticator." }));
+        h("p", { class: "muted", text: "You'll need a free app on your phone called Google Authenticator. Get it from the App Store or Google Play first." }));
       var start = h("button", { type: "button", class: "m-btn m-btn-sm", text: "Set it up" });
       start.addEventListener("click", act(start, async function () {
         var e = await api.mfaEnroll();
@@ -1228,11 +1218,11 @@
         var turnOn = button("Turn it on", "m-btn m-btn-sm");
         var form = h("form", { class: "m-form" },
           h("ol", { class: "m-steps" },
-            h("li", { text: "Open your authenticator app and choose to add an account." }),
-            h("li", null, "Scan this code, or type the key in by hand.",
+            h("li", { text: "Open Google Authenticator on your phone. Tap the + button, then “Scan a QR code”." }),
+            h("li", null, "Point your phone's camera at this square.",
               e.qr ? h("img", { class: "m-qr", src: e.qr, alt: "QR code for your authenticator app", width: "180", height: "180" }) : h("p", { class: "m-help", text: "In the demo there's no QR code. Type any 6 numbers below." }),
-              h("p", { class: "m-key" }, h("span", { class: "m-label", text: "Key: " }), h("code", { text: e.secret.replace(/(.{4})/g, "$1 ").trim() }))),
-            h("li", null, "Type the 6-digit code the app shows.", field("Code", code))),
+              h("p", { class: "m-key" }, h("span", { class: "m-label", text: "Can't scan it? Type this into the app instead: " }), h("code", { text: e.secret.replace(/(.{4})/g, "$1 ").trim() }))),
+            h("li", null, "The app now shows 6 numbers that change every 30 seconds. Type the numbers you see now.", field("The 6 numbers", code))),
           turnOn);
         form.addEventListener("submit", act(turnOn, async function () {
           await api.mfaVerify(e.factorId, code.value.replace(/\D/g, ""));
