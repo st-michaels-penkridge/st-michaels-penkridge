@@ -608,18 +608,27 @@ address {
 }
 
 /* Footer: black, quiet and clean, with every photo credit in the base line */
-.footer { padding: clamp(3rem, 6vw, 4.5rem) var(--edge) 2rem; color: rgba(255, 255, 255, .78); background: var(--black); font-size: .95rem; }
+/* Footer: who we are and how to reach us, every page grouped as in the menu, then the small print.
+   Plain headings and readable sizes; phone number and Facebook underlined so they read as links. */
+.footer { padding: clamp(3rem, 6vw, 4.5rem) var(--edge) 2rem; color: rgba(255, 255, 255, .8); background: var(--black); font-size: 1rem; line-height: 1.5; }
 .footer a { color: #fff; text-decoration: none; }
 .footer a:hover { text-decoration: underline; text-underline-offset: .2em; }
-.footer-cols { display: grid; gap: 2.25rem; max-width: 76rem; margin: 0 auto; }
-footer.footer h2 { margin: 0 0 .9rem; font-size: .95rem; letter-spacing: .08em; color: var(--brass-soft); }
-.footer p, .footer address { margin: 0 0 .45rem; font-style: normal; }
-.footer ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 2rem; }
-.footer li { margin-bottom: .45rem; break-inside: avoid; }
-.footer-base { max-width: 76rem; margin: clamp(2.5rem, 5vw, 3.5rem) auto 0; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, .15); color: rgba(255, 255, 255, .55); font-size: var(--step--1); }
+.footer-cols { display: grid; gap: 2.25rem 2rem; max-width: 76rem; margin: 0 auto; }
+footer.footer h2 { margin: 0 0 .75rem; font-family: var(--body); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--brass-soft); }
+.footer p, .footer address { margin: 0 0 .5rem; font-style: normal; }
+.footer .footer-action { display: inline-block; padding-block: .3rem; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .4); text-underline-offset: .25em; }
+.footer .footer-action:hover { text-decoration-color: #fff; }
+.footer-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 2rem; }
+.footer ul { margin: 0; padding: 0; list-style: none; }
+.footer li a { display: inline-block; padding-block: .3rem; }
+.footer-base { max-width: 76rem; margin: clamp(2.5rem, 5vw, 3.5rem) auto 0; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, .15); color: rgba(255, 255, 255, .62); font-size: var(--step--1); }
 .footer-base p { margin: 0 0 .3rem; }
-.footer-base a { color: rgba(255, 255, 255, .85); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: .2em; }
-@media (min-width: 760px) { .footer-cols { grid-template-columns: 1fr 1fr 1.4fr; } }
+.footer-base a { color: rgba(255, 255, 255, .88); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: .2em; }
+.footer .footer-utility { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-bottom: 1rem; font-size: 1rem; }
+.footer .footer-utility a { padding-block: .3rem; color: #fff; text-decoration: none; }
+.footer .footer-utility a:hover { text-decoration: underline; }
+@media (min-width: 760px) { .footer-cols { grid-template-columns: 1fr 1fr; } .footer-nav { grid-column: 1 / -1; } }
+@media (min-width: 1100px) { .footer-cols { grid-template-columns: 1fr 1fr 2fr; } .footer-nav { grid-column: auto; } }
 
 /* Inner pages */
 .page-head {
@@ -2751,12 +2760,6 @@ html {
 .board-links p { font-size: 1rem; color: var(--ink-soft); margin: .75rem 0 0; }
 
 
-@media (max-width: 1150px) {
-  .home-v1 .masthead { grid-template-columns: minmax(0,1fr); gap: 1rem; }
-  .home-v1 .wordmark-name { font-size: 1rem; }
-  .home-v1 .nav { flex-wrap: wrap; justify-content: flex-start; gap: .5rem 1.25rem; }
-  .home-v1 .nav a { font-size: .75rem; min-height: 2.5rem; display: inline-flex; align-items: center; }
-}
 @media (max-width: 899px) {
   .home-v1 .hero-full { min-height: 36rem; }
   .home-v1 .hero-copy { padding-block: 3.5rem; }
@@ -2817,11 +2820,6 @@ h1, h2, h3 { text-transform: none; letter-spacing: -.025em; font-weight: 500; }
 .events-page .coming-more { margin-top: 1rem; font-size: .95rem; }
 .events-page .notices { margin: 1rem 0 0; }
 .events-page #notice-demo { margin-bottom: .5rem; font-size: .85rem; }
-@media (max-width: 1150px) {
-  .masthead { grid-template-columns: minmax(0,1fr); gap: .75rem; }
-  .nav { flex-wrap: wrap; justify-content: flex-start; gap: .25rem 1.2rem; }
-  .nav a { font-size: .8rem; min-height: 2.5rem; display: inline-flex; align-items: center; }
-}
 @media (max-width: 600px) {
   .events-head { padding-top: 2.75rem; }
   .events-head p { font-size: .95rem; }
@@ -2829,98 +2827,6 @@ h1, h2, h3 { text-transform: none; letter-spacing: -.025em; font-weight: 500; }
   .home-v1 .hero-full > img { object-position: 43% 22%; }
   .home-v1 .hero-full h1 { font-size: 3rem; }
 }
-
-/* ===== nav.css ===== */
-/* Grouped main menu: dropdowns on wide screens, a Menu button with folding sections on phones. Loaded last on every page. */
-.masthead .nav { justify-content: flex-end; flex-wrap: nowrap; gap: 0 1.6rem; }
-.masthead .nav > a, .nav-group-btn {
-  font-family: var(--body); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase;
-  min-height: 2.75rem; display: inline-flex; align-items: center; white-space: nowrap;
-}
-.nav-group { position: relative; }
-.nav-group-btn {
-  appearance: none; border: 0; background: none; padding: 0; margin: 0; cursor: pointer;
-  color: var(--ink); gap: .45rem;
-}
-.nav-group-btn::after {
-  content: ""; width: .38rem; height: .38rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-2px) rotate(45deg); transition: transform .2s;
-}
-.nav-group-btn:hover, .nav-group-btn:focus-visible, .nav-group.is-current > .nav-group-btn { color: var(--crimson); }
-.nav-group.is-open > .nav-group-btn::after { transform: translateY(2px) rotate(-135deg); }
-.nav-group-btn:focus-visible, .nav-toggle:focus-visible { outline: 2px solid var(--crimson); outline-offset: 4px; }
-
-/* The dropdown is a squircle card, and each link in it lights up as its own squircle on hover */
-.nav-menu {
-  display: none; position: absolute; top: 100%; left: -1.25rem; z-index: 50; min-width: 16rem; gap: .15rem;
-  flex-direction: column; padding: .4rem; background: #fffdf9; border-radius: 1.5rem; corner-shape: squircle;
-  box-shadow: 0 14px 34px rgba(30, 22, 16, .14);
-}
-.nav-group.is-open > .nav-menu { display: flex; }
-@media (hover: hover) and (min-width: 1001px) {
-  .nav-group:hover > .nav-menu { display: flex; }
-}
-.nav .nav-menu a {
-  font-family: var(--body); font-size: 1rem; letter-spacing: 0; text-transform: none; white-space: normal;
-  color: var(--ink); padding: .8rem 1rem; min-height: 0; display: block;
-  border-radius: 1rem; corner-shape: squircle; transition: background-color .15s ease-out, color .15s ease-out;
-}
-.nav .nav-menu a::after { display: none; }
-.nav .nav-menu a:is(:hover, :focus-visible) { color: var(--crimson); background: #f6f0e7; }
-.nav .nav-menu a[aria-current="page"] { color: var(--crimson); }
-.nav-menu small { display: block; margin-top: .15rem; font-size: .85rem; color: var(--ink-soft); }
-
-.nav-toggle {
-  display: none; appearance: none; border: 1px solid #cfc5b8; background: transparent; color: var(--ink);
-  border-radius: 999px; padding: .55rem 1rem; min-height: 2.75rem; cursor: pointer;
-  font-family: var(--body); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase;
-  align-items: center; gap: .6rem;
-}
-.nav-toggle-bars, .nav-toggle-bars::before, .nav-toggle-bars::after {
-  display: block; width: 1rem; height: 1.5px; background: currentColor; transition: transform .2s, opacity .2s;
-}
-.nav-toggle-bars { position: relative; }
-.nav-toggle-bars::before, .nav-toggle-bars::after { content: ""; position: absolute; left: 0; }
-.nav-toggle-bars::before { top: -5px; }
-.nav-toggle-bars::after { top: 5px; }
-.masthead.nav-open .nav-toggle-bars { background: transparent; }
-.masthead.nav-open .nav-toggle-bars::before { transform: translateY(5px) rotate(45deg); }
-.masthead.nav-open .nav-toggle-bars::after { transform: translateY(-5px) rotate(-45deg); }
-
-@media (max-width: 1000px) {
-  .masthead, .home-v1 .masthead {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem;
-  }
-  .wordmark { flex: 1 1 0; min-width: 0; }
-  .nav-toggle { display: inline-flex; flex: 0 0 auto; }
-
-  /* The open menu is its own solid card, not the page's own background showing through */
-  .masthead .nav, .home-v1 .masthead .nav {
-    display: none; flex: 0 0 100%; flex-direction: column; align-items: stretch; gap: 0;
-    box-sizing: border-box; margin-top: .75rem; padding: .25rem 1.25rem .75rem;
-    max-height: calc(100svh - 7rem); overflow-y: auto; overscroll-behavior: contain;
-    background: var(--paper); border-radius: 1.5rem; corner-shape: squircle; box-shadow: 0 20px 40px rgba(17, 17, 19, .2);
-  }
-  .masthead.nav-open .nav { display: flex; }
-  .masthead .nav > a, .nav-group-btn {
-    width: 100%; justify-content: space-between; font-size: .95rem; min-height: 3.25rem;
-    border-bottom: 1px solid var(--stone-line);
-  }
-  .masthead .nav > a::after { display: none; }
-  .masthead .nav > a[aria-current="page"] { color: var(--crimson); }
-  .nav-menu {
-    position: static; min-width: 0; box-shadow: none; border-radius: 0; background: transparent;
-    border-bottom: 1px solid var(--stone-line); padding: .25rem 0 .5rem;
-  }
-  .nav .nav-menu a { padding: .7rem 1rem; }
-  .masthead .nav > a[data-nav="donate"] {
-    margin: 1.25rem 0 0; justify-content: center; min-height: 3rem; border-bottom: 0; border-radius: 6px; align-self: stretch;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav-group-btn::after, .nav-toggle-bars, .nav-toggle-bars::before, .nav-toggle-bars::after, .nav .nav-menu a { transition: none; }
-}
-@media print { .nav-toggle { display: none; } }
 
 /* ===== 5 Nov 2026 fixes ===== */
 /* Fallback faces sized to match the web fonts, so text doesn't jump when they load */
@@ -2936,11 +2842,10 @@ h1, h2, h3 { text-transform: none; letter-spacing: -.025em; font-weight: 500; }
 
 /* Sentence case instead of capitals (easier to read); the church name keeps its lettering */
 .btn, .kicker, .subhead, .text-link, .sunday-what, .year-month time, .cal-month, .sun-facts dt,
-.counter div > span, .carousel-pos, .hero-eyebrow, .masthead .nav > a, .nav-group-btn, .nav-toggle {
+.counter div > span, .carousel-pos, .hero-eyebrow {
   text-transform: none;
 }
 .kicker, .hero-eyebrow, .counter div > span, .sun-facts dt, .subhead { letter-spacing: .02em; }
-.masthead .nav > a, .nav-group-btn, .nav-toggle { letter-spacing: .01em; font-size: .95rem; }
 .text-link { letter-spacing: 0; }
 
 /* Phones: a shorter hero so the 10:30 band shows on the first screen */
@@ -2980,7 +2885,6 @@ h1, h2, h3 { text-transform: none; letter-spacing: -.025em; font-weight: 500; }
 }
 h1, h2, h3 { font-weight: 400; letter-spacing: .02em; line-height: 1.15; }
 .wordmark-name { font-family: var(--display); text-transform: none; letter-spacing: .06em; }
-.masthead .nav > a, .masthead .nav-group-btn, .masthead .nav-toggle, .home-v1 .masthead .nav-group-btn, .home-v1 .masthead .nav-toggle { font-family: var(--display); font-size: .82rem; letter-spacing: .12em; }
 
 /* Homepage header floats over the photo, then turns solid once you scroll or open the menu */
 .home-v1 .masthead {
@@ -3263,3 +3167,185 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
 @supports (corner-shape: squircle) { :root { --photo-corner: 3rem; } }
 :is(.sun-intro-photo, .first-sunday-inline, .hist-photo, .album, .grave-photo) img,
 .carousel-viewport .gallery-thumb { overflow: hidden; border-radius: var(--photo-corner); corner-shape: squircle; }
+
+/* ===== Header and main menu, 10 Dec 2026 =====
+   Built from usability research: plain sentence-case labels people can read at a glance, big targets,
+   the page you're on marked, a labelled Menu button on phones that shows every page at once (no folding
+   sections to hunt through), and a sign-in link that is always in the bar and shows when you're signed in. */
+.masthead, .home-v1 .masthead {
+  display: flex; align-items: center; gap: 1rem; padding: .75rem var(--edge);
+}
+.wordmark { flex: 0 1 auto; min-width: 0; margin-right: auto; }
+.masthead .nav { display: flex; align-items: center; justify-content: flex-end; flex-wrap: nowrap; gap: .15rem; width: auto; }
+
+/* Top-level links and the section buttons share one look */
+.masthead .nav > a, .masthead .nav-group-btn, .masthead .nav-account {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .5rem .8rem;
+  font-family: var(--body); font-size: 1.02rem; font-weight: 500; letter-spacing: 0; text-transform: none;
+  color: var(--ink); white-space: nowrap; text-decoration: none; border: 0; border-radius: .6rem; background: none;
+  transition: background-color .15s ease-out, color .15s ease-out;
+}
+.masthead .nav > a::after { display: none; }
+.masthead .nav > a:hover, .masthead .nav-group-btn:hover, .masthead .nav-account:hover,
+.masthead .nav-group.is-open > .nav-group-btn { background: #f4efe8; color: var(--ink); }
+.masthead :is(.nav > a, .nav-group-btn, .nav-account, .nav-toggle):focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
+
+/* The page you're on: burgundy with a bar underneath; its section is marked the same way */
+.masthead .nav > a[aria-current="page"]:not([data-nav="donate"]), .masthead .nav-group.is-current > .nav-group-btn, .masthead .nav-account[aria-current="page"] {
+  color: var(--crimson); box-shadow: inset 0 -2px 0 var(--crimson); border-radius: .6rem .6rem 0 0;
+}
+
+.nav-group { position: relative; }
+.nav-group-btn { appearance: none; margin: 0; cursor: pointer; }
+.nav-group-btn::after {
+  content: ""; width: .4rem; height: .4rem; margin-left: .15rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg); transition: transform .2s;
+}
+.nav-group.is-open > .nav-group-btn::after { transform: translateY(1px) rotate(-135deg); }
+
+/* Dropdown: a tidy card just under its button */
+.nav-menu {
+  display: none; position: absolute; top: calc(100% + .4rem); left: 0; z-index: 50; min-width: 19.5rem;
+  flex-direction: column; gap: .1rem; padding: .4rem; background: #fff; border: 1px solid var(--stone-line);
+  border-radius: .9rem; box-shadow: 0 12px 28px rgba(30, 22, 16, .12);
+}
+.nav-group.is-open > .nav-menu { display: flex; }
+/* With a mouse, the dropdown also opens on hover: after a short pause, and it waits a moment before
+   closing so a slightly wobbly move down into it doesn't lose it */
+@media (hover: hover) and (min-width: 1024px) {
+  .nav-menu { display: flex; visibility: hidden; opacity: 0; translate: 0 -4px; transition: opacity .15s, translate .15s, visibility 0s linear .45s; transition-delay: .3s; }
+  .nav-group:hover > .nav-menu, .nav-group.is-open > .nav-menu { visibility: visible; opacity: 1; translate: 0; transition-delay: .12s; }
+  .nav-group.is-open > .nav-menu { transition-delay: 0s; }
+  .nav-menu::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: .6rem; }
+}
+.nav .nav-menu a {
+  display: block; padding: .6rem .8rem; border-radius: .6rem; color: var(--ink); text-decoration: none;
+  font-family: var(--body); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.3; white-space: normal;
+}
+.nav .nav-menu a::after { display: none; }
+.nav .nav-menu a:is(:hover, :focus-visible) { background: #f4efe8; color: var(--crimson); }
+.nav .nav-menu a[aria-current="page"] { color: var(--crimson); background: #f8f3ec; }
+.nav-menu small { display: block; margin-top: .1rem; font-size: .9rem; font-weight: 400; color: var(--ink-soft); }
+
+/* Donate stays the one filled button */
+.masthead .nav > a[data-nav="donate"] {
+  margin-left: .5rem; padding: .55rem 1rem; border-radius: .6rem; outline: 0; font-weight: 600;
+  color: #fff; background: var(--crimson);
+}
+.masthead .nav > a[data-nav="donate"]:is(:hover, :focus-visible) { color: #fff; background: color-mix(in oklch, var(--crimson), #000 20%); }
+.masthead .nav > a[data-nav="donate"]:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
+
+/* Sign in: a person in a circle. Signed in, the circle fills with your initial and gets a green dot */
+.masthead .nav-account { flex: none; border-left: 1px solid var(--stone-line); border-radius: 0 .6rem .6rem 0; padding-left: 1rem; margin-left: .25rem; }
+.nav-account-mark {
+  position: relative; flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  border: 1.5px solid currentColor; font-size: .9rem; font-weight: 600; line-height: 1;
+}
+.nav-account-mark:empty::before {
+  content: ""; width: 1.05rem; height: 1.05rem; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.nav-account.is-signed-in .nav-account-mark { border-color: var(--crimson); background: var(--crimson); color: #fff; }
+.nav-account.is-signed-in .nav-account-mark::after {
+  content: ""; position: absolute; right: -2px; bottom: -2px; width: .65rem; height: .65rem; border-radius: 50%;
+  background: #2f8a4a; box-shadow: 0 0 0 2px var(--paper);
+}
+
+/* Home page: white over the photo until you scroll */
+.home-v1 .masthead:not(.is-scrolled):not(.nav-open) :is(.nav > a:not([data-nav="donate"]), .nav-group-btn, .nav-account) { color: #fff; }
+.home-v1 .masthead:not(.is-scrolled):not(.nav-open) :is(.nav > a:not([data-nav="donate"]), .nav-group-btn, .nav-account):hover,
+.home-v1 .masthead:not(.is-scrolled):not(.nav-open) .nav-group.is-open > .nav-group-btn { background: rgba(255, 255, 255, .16); }
+.home-v1 .masthead:not(.is-scrolled):not(.nav-open) .nav-account { border-left-color: rgba(255, 255, 255, .4); }
+.home-v1 .masthead:not(.is-scrolled):not(.nav-open) .nav-account.is-signed-in .nav-account-mark { border-color: #fff; }
+.home-v1 .masthead:not(.is-scrolled):not(.nav-open) :is(.nav > a, .nav-group-btn, .nav-account, .nav-toggle):focus-visible { outline-color: #fff; }
+
+/* Menu button (phones and small tablets): an icon with the word, so nobody has to guess */
+.masthead .nav-toggle {
+  display: none; flex: none; align-items: center; gap: .55rem; min-height: 2.75rem; padding: .5rem .95rem;
+  appearance: none; cursor: pointer; border: 1.5px solid var(--ink); border-radius: .6rem; background: transparent; color: var(--ink);
+  font-family: var(--body); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none;
+}
+.home-v1 .masthead:not(.is-scrolled):not(.nav-open) .nav-toggle { border-color: #fff; }
+.nav-toggle-bars, .nav-toggle-bars::before, .nav-toggle-bars::after {
+  display: block; width: 1.05rem; height: 2px; border-radius: 1px; background: currentColor; transition: transform .2s, background-color .2s;
+}
+.nav-toggle-bars { position: relative; }
+.nav-toggle-bars::before, .nav-toggle-bars::after { content: ""; position: absolute; left: 0; }
+.nav-toggle-bars::before { top: -6px; }
+.nav-toggle-bars::after { top: 6px; }
+.masthead.nav-open .nav-toggle-bars { background: transparent; }
+.masthead.nav-open .nav-toggle-bars::before { transform: translateY(6px) rotate(45deg); }
+.masthead.nav-open .nav-toggle-bars::after { transform: translateY(-6px) rotate(-45deg); }
+
+@media (max-width: 1023px) {
+  .masthead, .home-v1 .masthead { gap: .5rem; padding-block: .6rem; }
+  .masthead .nav-toggle { display: inline-flex; }
+  .masthead .nav-account, .masthead .nav-account[aria-current="page"] { order: 1; border-left: 0; border-radius: .6rem; padding: .4rem .6rem; margin: 0; box-shadow: none; }
+  .masthead .nav-toggle { order: 2; }
+
+  /* The open menu fills the screen under the bar and lists every page, grouped under plain headings */
+  .masthead .nav, .home-v1 .masthead .nav {
+    display: none; position: fixed; inset: var(--mast-h, 4rem) 0 0; z-index: 39; order: 3;
+    flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 0; padding: .5rem var(--edge) 2rem;
+    overflow-y: auto; overscroll-behavior: contain; background: var(--paper); border-top: 1px solid var(--stone-line);
+    box-shadow: none; border-radius: 0; max-height: none; margin: 0;
+  }
+  .masthead.nav-open .nav { display: flex; animation: nav-in .22s cubic-bezier(.23, 1, .32, 1); }
+  .masthead.is-closing .nav { animation: nav-out .16s ease-in forwards; }
+  html:has(.masthead.nav-open) { overflow: hidden; }
+
+  .masthead .nav > a, .masthead .nav .nav-menu a {
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 3rem;
+    padding: .5rem .25rem; border-radius: 0; border-bottom: 1px solid var(--stone-line); box-shadow: none;
+    font-size: 1.08rem; font-weight: 600; white-space: normal;
+  }
+  .masthead .nav > a:hover, .masthead .nav .nav-menu a:hover { background: none; color: var(--crimson); }
+  .masthead .nav > a[aria-current="page"]:not([data-nav="donate"]), .masthead .nav .nav-menu a[aria-current="page"] {
+    color: var(--crimson); background: none; box-shadow: inset 3px 0 0 var(--crimson); padding-left: .85rem; border-radius: 0;
+  }
+  .masthead .nav-group-btn { display: none; }
+  .nav-group::before {
+    content: attr(data-label); display: block; padding: 1.1rem .25rem .2rem;
+    font-size: .85rem; font-weight: 600; letter-spacing: .04em; color: var(--ink-soft);
+  }
+  .nav-menu, .nav-group.is-open > .nav-menu {
+    display: flex; position: static; min-width: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; gap: 0;
+    visibility: visible; opacity: 1; translate: 0;
+  }
+  .nav-menu small { font-size: .95rem; }
+  .masthead .nav > a[data-nav="home"] { margin-top: .25rem; }
+  .masthead .nav > a[data-nav="churchyard"] { margin-top: 1rem; border-top: 1px solid var(--stone-line); }
+  .masthead .nav .nav-menu > a:last-child { border-bottom: 0; }
+  .masthead .nav > a[data-nav="donate"] {
+    flex-direction: row; justify-content: center; align-items: center; margin: 1.5rem 0 0; min-height: 3.25rem; border: 0; border-radius: .6rem;
+  }
+}
+/* Narrow phones: the place name and the words "Sign in" step aside so the bar stays one line */
+@media (max-width: 600px) {
+  .masthead .wordmark-place, .home-v1 .masthead .wordmark-place { display: none; }
+  .masthead .wordmark-name { font-size: 1rem; letter-spacing: .03em; line-height: 1.15; }
+}
+@media (max-width: 400px) {
+  .masthead .wordmark-name { font-size: .9rem; letter-spacing: .02em; }
+  .masthead .nav-toggle { padding-inline: .75rem; }
+}
+@media (max-width: 374px) {
+  .masthead .nav-account-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .masthead .nav-account { padding: .4rem; min-width: 2.75rem; justify-content: center; }
+}
+@keyframes nav-in { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes nav-out { to { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .masthead.nav-open .nav, .masthead.is-closing .nav { animation: none; }
+  .nav-group-btn::after, .nav-toggle-bars, .nav-toggle-bars::before, .nav-toggle-bars::after, .masthead .nav > a, .masthead .nav-group-btn { transition: none; }
+}
+@media print { .masthead .nav-toggle, .masthead .nav-account { display: none; } }
+@media (min-width: 1024px) and (max-width: 1240px) {
+  .masthead, .home-v1 .masthead { gap: .5rem; }
+  .masthead .nav > a, .masthead .nav-group-btn, .masthead .nav-account { padding-inline: .55rem; font-size: .98rem; }
+  .masthead .nav-account { padding-left: .8rem; }
+  .masthead .wordmark-name { font-size: 1rem; }
+}
+/* Home page: the current-page bar shows in white over the photo */
+.home-v1 .masthead:not(.is-scrolled):not(.nav-open) .nav > a[aria-current="page"] { box-shadow: inset 0 -2px 0 #fff; }

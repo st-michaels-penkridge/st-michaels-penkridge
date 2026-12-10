@@ -335,6 +335,7 @@
     try {
       var session = await api.session();
       state.signedIn = Boolean(session);
+      document.dispatchEvent(new Event("smp-auth"));
       state.myId = session ? session.id : null;
       if (PAGE === "privacy") return;
       if (!session) return signInPage();
