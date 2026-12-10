@@ -107,7 +107,7 @@
   });
 })();
 
-// Main menu: a tab at the top of every page opens a panel with every page listed (Farm Africa style)
+// Main menu: dropdowns on wide screens; on phones a Menu button opens a panel listing every page
 (function () {
   "use strict";
   var mast = document.querySelector(".masthead");
@@ -125,16 +125,16 @@
       closeAll(g); setGroup(g, open);
     });
     g.addEventListener("focusout", function (e) {
-      if (!g.contains(e.relatedTarget) && window.matchMedia("(min-width: 1001px)").matches) setGroup(g, false);
+      if (!g.contains(e.relatedTarget) && window.matchMedia("(min-width: 1024px)").matches) setGroup(g, false);
     });
   });
-  // The tab reads "Close" while the menu is open, and sits on the panel's lower edge
+  // The button reads "Close" while the menu is open
   function word(open) {
     var w = toggle.querySelector(".nav-toggle-word");
     if (w) w.textContent = open ? "Close" : "Menu";
     if (open) mast.style.setProperty("--menu-h", document.getElementById("site-nav").offsetHeight + "px");
   }
-  // Closing sweeps the panel back into the corner first (.is-closing), then the menu is put away
+  // Closing fades the panel out first (.is-closing), then the menu is put away
   var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function closeMenu(focus) {
     if (!mast.classList.contains("nav-open") || mast.classList.contains("is-closing")) return;
@@ -143,7 +143,7 @@
     function done() { mast.classList.remove("nav-open", "is-closing"); closeAll(); }
     if (still) return done();
     mast.classList.add("is-closing");
-    setTimeout(done, 450);
+    setTimeout(done, 160);
   }
   if (toggle && mast) {
     toggle.addEventListener("click", function () {
@@ -161,7 +161,7 @@
       return;
     }
     if (!e.target.closest || !e.target.closest(".nav-group")) {
-      if (window.matchMedia("(min-width: 1001px)").matches) closeAll();
+      if (window.matchMedia("(min-width: 1024px)").matches) closeAll();
     }
   });
   document.addEventListener("keydown", function (e) {
@@ -171,6 +171,51 @@
     closeAll();
     if (g) g.querySelector(".nav-group-btn").focus();
   });
+})();
+
+// Sign in: the link in the header says whether you're signed in to the members area on this browser.
+// The members area keeps its session in localStorage (Supabase's "sb-...-auth-token"), so no network call is needed.
+(function () {
+  "use strict";
+  var links = Array.prototype.slice.call(document.querySelectorAll(".nav-account"));
+  if (!links.length) return;
+  function read(key) { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; } }
+  function session() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (/^sb-.+-auth-token$/.test(key)) {
+          var s = read(key);
+          if (s && s.refresh_token) return s.user || {};
+        }
+      }
+    } catch (e) { return null; }
+    // The members demo (no Supabase settings) keeps its own pretend sign-in
+    var cfg = window.SMP_SUPABASE;
+    if (!(cfg && cfg.url)) {
+      var demo = read("smp-members-demo-1");
+      if (demo && demo.signedIn) return {};
+    }
+    return null;
+  }
+  function initial(user) {
+    var meta = user.user_metadata || {};
+    var name = meta.full_name || meta.name || user.email || "";
+    return name.trim().charAt(0).toUpperCase();
+  }
+  function paint() {
+    var user = session();
+    links.forEach(function (a) {
+      a.classList.toggle("is-signed-in", Boolean(user));
+      a.querySelector(".nav-account-word").textContent = user ? "Members" : "Sign in";
+      a.querySelector(".nav-account-state").textContent = user ? " area, you're signed in" : "";
+      a.querySelector(".nav-account-mark").textContent = user ? initial(user) : "";
+    });
+  }
+  paint();
+  window.addEventListener("storage", paint);
+  window.addEventListener("pageshow", paint);
+  document.addEventListener("smp-auth", paint);
 })();
 
 // Cookies: on a first visit a bar asks once, with "Accept all" and "Reject all" given equal weight.
