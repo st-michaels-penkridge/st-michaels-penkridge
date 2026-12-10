@@ -99,4 +99,4 @@ Needs Docker and the Supabase CLI (`npx supabase`).
 
 - The real jobs on the AV rota (it starts with one, "Screens")
 - Emailing the team when someone asks for a swap
-- PCC approval, the privacy notice finished and published, and the real project set up as above
+- The privacy notice finished and published, and the real project set up as above (the PCC has approved the members area)

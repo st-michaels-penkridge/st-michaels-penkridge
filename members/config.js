@@ -11,7 +11,7 @@
 // Supabase (Authentication, Sign In / Providers). For example ["google", "apple"].
 // Leave it empty and members sign in with the email link only.
 window.SMP_SUPABASE = {
-  url: "",
-  key: "",
+  url: "https://stqfkdwxexrdwqvjhizh.supabase.co",
+  key: "sb_publishable_TCvsk5QRMml5RV5M5urXDA_0c-ycHN9",
   providers: []
 };
