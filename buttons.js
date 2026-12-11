@@ -128,6 +128,45 @@
       if (!g.contains(e.relatedTarget) && window.matchMedia("(min-width: 1024px)").matches) setGroup(g, false);
     });
   });
+  // Aim: moving from a tab down to its open menu, the pointer may cross the next tab. While it heads for the
+  // menu (inside the triangle from where it left the tab to the menu's top corners) that menu stays open and
+  // the crossed tab doesn't open its own. Pausing on the other tab for a moment opens it as usual.
+  var nav = document.getElementById("site-nav");
+  var mouse = window.matchMedia("(hover: hover) and (min-width: 1024px)");
+  var aim = null, apex = null, aimTimer = 0;
+  function side(p, a, b) { return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x); }
+  function inTriangle(p, a, b, c) {
+    var d1 = side(p, a, b), d2 = side(p, b, c), d3 = side(p, c, a);
+    return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+  }
+  function stopAim() {
+    clearTimeout(aimTimer);
+    if (aim) aim.classList.remove("is-aim");
+    if (nav) nav.classList.remove("is-aiming");
+    aim = null; apex = null;
+  }
+  if (nav) {
+    groups.forEach(function (g) {
+      g.querySelector(".nav-group-btn").addEventListener("mouseleave", function (e) {
+        if (!mouse.matches || g.contains(e.relatedTarget)) return;
+        var m = g.querySelector(".nav-menu");
+        if (getComputedStyle(m).visibility !== "visible") return;
+        stopAim(); aim = g; apex = { x: e.clientX, y: e.clientY };
+      });
+    });
+    document.addEventListener("mousemove", function (e) {
+      if (!aim) return;
+      var p = { x: e.clientX, y: e.clientY };
+      if (aim.contains(e.target) && e.target.closest(".nav-menu")) return stopAim();
+      var r = aim.querySelector(".nav-menu").getBoundingClientRect();
+      var ok = inTriangle(p, apex, { x: r.left - 8, y: r.top + 4 }, { x: r.right + 8, y: r.top + 4 });
+      if (!ok) return stopAim();
+      if (!nav.classList.contains("is-aiming")) { aim.classList.add("is-aim"); nav.classList.add("is-aiming"); }
+      clearTimeout(aimTimer);
+      aimTimer = setTimeout(stopAim, 300);
+    });
+  }
+
   // The button reads "Close" while the menu is open
   function word(open) {
     var w = toggle.querySelector(".nav-toggle-word");
