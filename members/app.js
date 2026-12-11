@@ -189,22 +189,53 @@
     return /expired|invalid/i.test(desc) ? "That sign-in link has run out or was already used. Ask for a new one below." : desc;
   }
 
+  // Google's own button, drawn to its branding rules: white, grey edge, the four-colour G, dark text
+  var G_LOGO = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+  function googleButton(label) {
+    var b = h("button", { type: "button", class: "m-google" });
+    b.innerHTML = G_LOGO;
+    add(b, h("span", { text: label }));
+    b.addEventListener("click", act(b, async function () {
+      if (api.providers.indexOf("google") < 0) throw new Error("Google sign-in isn't switched on yet. Please use email for now.");
+      await api.signInWith("google");
+      if (api.mode === "demo") { state.signedIn = null; route(); }
+    }));
+    return b;
+  }
+  function emailButton(label, open) {
+    var b = h("button", { type: "button", class: "m-btn m-btn-quiet m-email-btn" });
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>';
+    add(b, h("span", { text: label }));
+    b.addEventListener("click", open);
+    return b;
+  }
+
+  // Sign in on the left, Ask to join on the right. Each starts with two choices, Google or email;
+  // choosing email opens its form in place, and "Back" returns to the choices
   function signInPage() {
     frame(false);
     var err = linkError();
     if (err) say(err, "error");
 
-    var box = h("div", { class: "m-card" });
+    var box = h("section", { class: "m-card m-auth", "aria-labelledby": "signin-title" });
+    function back(to) { return h("p", { class: "m-help" }, h("button", { type: "button", class: "m-link", text: "Back", onclick: to })); }
+    function signInChoices() {
+      clear(box);
+      add(box, h("h2", { id: "signin-title", text: "Sign in" }),
+        h("p", { text: "Already on the rotas? Sign in to see your dates." }),
+        h("div", { class: "m-choices" }, googleButton("Sign in with Google"), emailButton("Sign in with email", askEmail)),
+        api.mode === "demo" ? h("p", { class: "m-help", text: "Demo: either way works. Choose who to be in the bar above." }) : null,
+        h("p", { class: "m-help", text: "With Google, use the account with the same email address the church has for you." }));
+    }
     function askEmail() {
       clear(box);
       var email = input({ type: "email", name: "email", autocomplete: "email", required: true, inputmode: "email" });
       var go = button(api.mode === "demo" ? "Sign in to the demo" : "Email me a sign-in link");
       var form = h("form", { class: "m-form", novalidate: true },
-        h("h2", { text: "Sign in" }),
+        h("h2", { id: "signin-title", text: "Sign in with email" }),
         h("p", { text: "Put in the email address the church has for you and we'll send you a link. There's no password to remember." }),
-        api.mode === "demo" ? h("p", { class: "m-help", text: "Demo: any email works. Choose who to be in the bar above." }) : null,
         field("Email address", email), go,
-        h("p", { class: "m-help", text: "No email after a few minutes? Check your junk folder, or call the parish office on 01785\u00a0714344." }));
+        h("p", { class: "m-help", text: "No email after a few minutes? Check your junk folder, or call the parish office on 01785 714344." }));
       form.addEventListener("submit", act(go, async function () {
         var v = email.value.trim();
         if (api.mode === "demo") {
@@ -216,19 +247,8 @@
         await api.sendLink(v);
         askCode(v);
       }));
-      add(box, form);
-      if (api.providers.length) add(box, h("div", { class: "m-providers" },
-        h("p", { class: "m-or", text: "or" }),
-        api.providers.map(function (p) {
-          var b = h("button", { type: "button", class: "m-btn m-btn-quiet", text: "Continue with " + (p === "google" ? "Google" : "Apple") });
-          b.addEventListener("click", act(b, async function () {
-            await api.signInWith(p);
-            if (api.mode === "demo") { state.signedIn = null; route(); }
-          }));
-          return b;
-        }),
-        h("p", { class: "m-help", text: "Use the Google or Apple account with the same email address the church has for you." })));
-      if (!err) setTimeout(function () { email.focus(); }, 0);
+      add(box, form, back(signInChoices));
+      setTimeout(function () { email.focus(); }, 0);
     }
     function askCode(address) {
       clear(box);
@@ -236,7 +256,7 @@
       var code = input({ name: "code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", pattern: "[0-9]{6}", required: true, class: "m-code" });
       var go = button("Sign in");
       var form = h("form", { class: "m-form" },
-        h("h2", { text: "Check your email" }),
+        h("h2", { id: "signin-title", text: "Check your email" }),
         h("p", null, "If ", h("strong", { text: address }), " is on our list, a sign-in link is on its way. It works once, for the next hour. Check your junk folder if it hasn't come in a minute or two."),
         h("p", { text: "Or type the 6-digit code from the email:" }),
         field("Code from the email", code), go,
@@ -251,18 +271,25 @@
       add(box, form);
       code.focus();
     }
-    askEmail();
+    signInChoices();
 
-    var join = h("div", { class: "m-card m-card-plain" });
+    var join = h("section", { class: "m-card m-auth", "aria-labelledby": "join-title" });
+    function joinChoices() {
+      clear(join);
+      add(join, h("h2", { id: "join-title", text: "Ask to join" }),
+        h("p", { text: "New to the rotas? Ask to join and the parish office will approve you." }),
+        h("div", { class: "m-choices" }, googleButton("Ask to join with Google"), emailButton("Ask to join with email", joinForm)),
+        h("p", { class: "m-help" }, "We keep only your name and email address. ", h("a", { href: "privacy.html", text: "How we look after them" }), "."));
+    }
     function joinForm() {
       clear(join);
       var name = input({ name: "name", autocomplete: "name", required: true, maxlength: "80" });
       var email = input({ type: "email", name: "email", autocomplete: "email", required: true });
       var note = h("textarea", { name: "message", rows: "3", maxlength: "300" });
-      var go = button("Ask to join", "m-btn m-btn-quiet");
+      var go = button("Ask to join");
       var form = h("form", { class: "m-form" },
-        h("h2", { text: "New to the rotas?" }),
-        h("p", { text: "Ask to join and the parish office will send you an invite." }),
+        h("h2", { id: "join-title", text: "Ask to join with email" }),
+        h("p", { text: "The parish office will check and send you an invite." }),
         field("Your name", name), field("Email address", email),
         field("Anything we should know (optional)", note, "For example which team you help with."),
         go,
@@ -272,12 +299,13 @@
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())) throw new Error("Please put in a full email address.");
         await api.requestAccess(name.value.trim(), email.value.trim(), note.value.trim());
         clear(join);
-        add(join, h("h2", { text: "Thank you" }), h("p", { text: "We've passed your request to the parish office. They'll be in touch by email." }));
+        add(join, h("h2", { id: "join-title", text: "Thank you" }), h("p", { text: "We've passed your request to the parish office. They'll be in touch by email." }));
       }));
-      add(join, form);
+      add(join, form, back(joinChoices));
+      setTimeout(function () { name.focus(); }, 0);
     }
-    joinForm();
-    add(main, h("div", { class: "m-grid" }, box, join));
+    joinChoices();
+    add(main, h("div", { class: "m-grid m-auth-grid" }, box, join));
   }
 
   function waitingPage() {
