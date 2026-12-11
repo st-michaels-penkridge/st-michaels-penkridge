@@ -659,16 +659,15 @@ footer.footer h2 { margin: 0 0 var(--gap-m); font-family: var(--body); font-size
   margin: 0;
 }
 
-/* 404 page: a Bible reading and the star of Bethlehem in sequins that turn over when brushed (sequins.js). Gold here is Tobi's choice for this page only. */
-.sequin-band { padding-bottom: var(--space); color: #fff; background: #0b0b12; }
-.sequin-band canvas { display: block; width: 100%; touch-action: pan-y; }
-.sequin-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--gap-l); margin-top: var(--gap-xl); padding-inline: var(--edge); }
-.sequin-reading { max-width: var(--measure); margin: 0; }
-.sequin-reading blockquote { margin: 0 0 var(--gap-s); font-size: var(--size-heading); line-height: 1.3; }
-.sequin-reading p { margin: 0; }
-.sequin-reading figcaption { font-size: var(--size-small); color: rgba(255, 255, 255, .8); }
-.sequin-reading cite { font-style: normal; }
-.sequin-band .btn-line:focus-visible { outline-color: #fff; }
+/* 404 page: Bethlehem on a starry night, cut into paper slips that fold like sequins, each with a line of scripture (sequins.js). One screen, no footer. Gold is Tobi's choice for this page only. */
+.page-404 { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+.slip-scene { position: relative; display: grid; place-items: center; flex: 1; min-height: 0; padding: var(--gap-m); overflow: hidden; background: #030305; }
+.slip-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.slip-card { position: relative; max-width: 30rem; padding: var(--gap-l) var(--gap-xl) var(--gap-xl); color: var(--ink); text-align: center; background: #f7f7f8; box-shadow: 0 .4rem 1.5rem rgba(0, 0, 0, .45); rotate: -1deg; }
+.slip-card h1 { margin: 0 0 var(--gap-m); font-size: var(--size-heading); }
+/* The big 404: Tobi's ask, the one size on this page outside the four */
+.slip-card h1 span { display: block; font-family: "Cinzel", Georgia, serif; font-size: clamp(5rem, 3rem + 9vw, 9.5rem); line-height: 1; }
+.slip-card p { margin: 0; font-size: var(--size-small); }
 
 /* Churchyard page */
 .finder {
