@@ -3366,3 +3366,62 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
 }
 /* Home page: the current-page bar shows in white over the photo */
 .home-v1 .masthead:not(.is-scrolled):not(.nav-open) .nav > a[aria-current="page"] { box-shadow: inset 0 -2px 0 #fff; }
+
+/* ===== Top tabs, 11 Dec 2026 (Tobi's ask) =====
+   The page you're on: a faint dashed underline. Hover: a line in the season's colour sweeps in from the left
+   and out to the right. Open a section: its tab turns white and the menu spills down out of it, then back up.
+   Moving the mouse from a tab down to its menu across a neighbouring tab doesn't switch menus (buttons.js, "aim"). */
+@media (min-width: 1024px) {
+  .masthead { --sweep: var(--crimson); }
+  .home-v1 .masthead:not(.is-scrolled):not(.nav-open) { --sweep: color-mix(in oklch, var(--crimson), #fff 55%); }
+  .masthead .nav > a:not([data-nav="donate"]), .masthead .nav-group-btn { position: relative; transition: background-color .2s ease-out, color .2s ease-out, border-radius .2s; }
+  .masthead .nav > a:not([data-nav="donate"])::before, .masthead .nav-group-btn::before {
+    content: ""; position: absolute; left: var(--gap-m); right: var(--gap-m); bottom: .3rem; height: 2px; border-radius: 1px;
+    background: var(--sweep); transform: scaleX(0); transform-origin: right; transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+  }
+  .masthead .nav > a:not([data-nav="donate"]):is(:hover, :focus-visible)::before, .masthead .nav-group-btn:is(:hover, :focus-visible)::before { transform: scaleX(1); transform-origin: left; }
+  .masthead .nav > a:not([data-nav="donate"]):hover, .masthead .nav-group-btn:hover,
+  .home-v1 .masthead:not(.is-scrolled):not(.nav-open) :is(.nav > a:not([data-nav="donate"]), .nav-group-btn):hover { background: transparent; }
+  .masthead .nav > a[aria-current="page"]:not([data-nav="donate"]), .masthead .nav-group.is-current > .nav-group-btn,
+  .home-v1 .masthead:not(.is-scrolled):not(.nav-open) .nav > a[aria-current="page"] {
+    box-shadow: none; border-radius: .6rem;
+    text-decoration: underline dashed color-mix(in oklch, currentColor 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: .4em;
+  }
+
+  /* The menu: clipped to nothing under its tab, and unclipped downwards to open */
+  .nav-menu {
+    display: flex; top: calc(100% - 1px); border: 0; border-radius: 0 .9rem .9rem .9rem; opacity: 1; translate: 0;
+    visibility: hidden; clip-path: inset(0 -2rem 100% -2rem);
+    transition: clip-path .28s cubic-bezier(.4, 0, .6, 1), visibility 0s linear .28s;
+  }
+  .nav-group.is-open > .nav-menu, .nav .nav-group.is-aim > .nav-menu {
+    visibility: visible; clip-path: inset(0 -2rem -2rem -2rem);
+    transition: clip-path .42s cubic-bezier(.2, .8, .2, 1), visibility 0s;
+  }
+  .nav-menu::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: .6rem; }
+  /* The open tab is the top of the same white shape */
+  .masthead .nav-group:is(.is-open, .is-aim) > .nav-group-btn,
+  .home-v1 .masthead:not(.is-scrolled):not(.nav-open) .nav-group:is(.is-open, .is-aim) > .nav-group-btn {
+    z-index: 51; color: var(--ink); background: #fff; border-radius: .6rem .6rem 0 0; text-shadow: none;
+  }
+}
+/* With a mouse the menu also opens on hover, after a short pause, and waits a moment before closing */
+@media (hover: hover) and (min-width: 1024px) {
+  .nav-menu { transition-delay: .3s, .58s; }
+  .nav:not(.is-aiming) .nav-group:hover > .nav-menu {
+    visibility: visible; clip-path: inset(0 -2rem -2rem -2rem);
+    transition: clip-path .42s cubic-bezier(.2, .8, .2, 1) .12s, visibility 0s .12s;
+  }
+  .masthead .nav-group-btn { transition-delay: .3s, .3s, .3s; }
+  .masthead .nav:not(.is-aiming) .nav-group:hover > .nav-group-btn,
+  .home-v1 .masthead:not(.is-scrolled):not(.nav-open) .nav:not(.is-aiming) .nav-group:hover > .nav-group-btn {
+    z-index: 51; color: var(--ink); background: #fff; border-radius: .6rem .6rem 0 0; text-shadow: none; transition-delay: .12s, .12s, .12s;
+  }
+  .masthead .nav-group:is(.is-open, .is-aim) > .nav-group-btn { transition-delay: 0s; }
+  .masthead .nav.is-aiming .nav-group:not(.is-aim) > .nav-group-btn::before { transform: scaleX(0); }
+  .nav.is-aiming .nav-group:not(.is-aim):hover > .nav-menu { visibility: hidden; clip-path: inset(0 -2rem 100% -2rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .masthead .nav > a, .masthead .nav-group-btn, .masthead .nav > a::before, .masthead .nav-group-btn::before,
+  .nav-menu, .nav .nav-group > .nav-menu { transition: none !important; }
+}
