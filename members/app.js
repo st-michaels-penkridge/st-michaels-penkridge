@@ -359,7 +359,7 @@
     api.mfaFactors().then(function (factors) {
       if (!factors.length) {
         add(card, h("h2", { text: "Turn on two-step sign-in" }),
-          h("p", { text: "You're an admin, so you need two-step sign-in before the admin tools open. It takes a minute with a free authenticator app on your phone." }),
+          h("p", { text: "You're an admin, so you need two-step sign-in before the admin tools open. It takes a minute. On an iPhone the Passwords app does it; on Android use the free Google Authenticator app." }),
           h("a", { class: "m-btn", href: "account.html#two-step", text: "Set it up" }));
         return;
       }
@@ -1273,7 +1273,7 @@
       add(box, h("p", { text: a.admin_account
         ? "You're an admin, so you need this. As well as the email link, you'll type a code from an app on your phone, so nobody can get into the admin tools with just your email."
         : "Optional for members. As well as the email link, you'll type a code from an app on your phone." }),
-        h("p", { class: "muted", text: "You'll need a free app on your phone called Google Authenticator. Get it from the App Store or Google Play first." }));
+        h("p", { class: "muted", text: "On an iPhone you don't need a new app: the Passwords app that's already there can hold the code. On Android, get the free Google Authenticator app from Google Play first." }));
       var start = h("button", { type: "button", class: "m-btn m-btn-sm", text: "Set it up" });
       start.addEventListener("click", act(start, async function () {
         var e = await api.mfaEnroll();
@@ -1282,8 +1282,8 @@
         var turnOn = button("Turn it on", "m-btn m-btn-sm");
         var form = h("form", { class: "m-form" },
           h("ol", { class: "m-steps" },
-            h("li", { text: "Open Google Authenticator on your phone. Tap the + button, then “Scan a QR code”." }),
-            h("li", null, "Point your phone's camera at this square.",
+            h("li", { text: "iPhone: open the Passwords app, find or add an entry for this website, tap “Set Up Verification Code”, then “Scan QR Code with Camera”. Android: open Google Authenticator, tap the + button, then “Scan a QR code”." }),
+            h("li", null, "The square to scan:",
               e.qr ? h("img", { class: "m-qr", src: e.qr, alt: "QR code for your authenticator app", width: "180", height: "180" }) : h("p", { class: "m-help", text: "In the demo there's no QR code. Type any 6 numbers below." }),
               h("p", { class: "m-key" }, h("span", { class: "m-label", text: "Can't scan it? Type this into the app instead: " }), h("code", { text: e.secret.replace(/(.{4})/g, "$1 ").trim() }))),
             h("li", null, "The app now shows 6 numbers that change every 30 seconds. Type the numbers you see now.", field("The 6 numbers", code))),
