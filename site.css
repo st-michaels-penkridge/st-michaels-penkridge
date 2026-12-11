@@ -3174,20 +3174,11 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
 }
 @media (prefers-reduced-motion: reduce) { .welcome-dialog, .lightbox, .welcome-dialog::backdrop, .lightbox::backdrop { transition: none; } }
 
-/* Your first Sunday is now a plain inline section next to Visit, not a floating tab/panel (Will, 22 Nov) */
-.first-sunday-inline { display: grid; gap: var(--gap-xl) var(--space); align-items: center; padding: var(--space) max(var(--edge), calc((100% - 76rem) / 2)) 0; background: #fff; }
-.first-sunday-inline figure { margin: 0; aspect-ratio: 4 / 3; }
-.first-sunday-inline img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.first-sunday-inline h2 { margin: 0 0 var(--gap-m); font-size: var(--size-display); }
-.first-sunday-inline p { margin: 0 0 var(--gap-m); color: var(--ink-soft); }
-.first-sunday-inline .actions { margin-top: var(--gap-l); }
-@media (min-width: 900px) { .first-sunday-inline { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
-
 /* Every photo set into a page (not full-bleed backgrounds) gets Apple-style smooth corners.
    corner-shape works in Chrome and Edge; Safari and Firefox show a plain rounded corner instead. */
 :root { --photo-corner: 1.25rem; }
 @supports (corner-shape: squircle) { :root { --photo-corner: 3rem; } }
-:is(.sun-intro-photo, .first-sunday-inline, .hist-photo, .album) img,
+:is(.sun-intro-photo, .hist-photo, .album) img,
 .carousel-viewport .gallery-thumb { overflow: hidden; border-radius: var(--photo-corner); corner-shape: squircle; }
 
 /* ===== Header and main menu, 10 Dec 2026 =====
@@ -3499,4 +3490,25 @@ footer.footer.m-foot { display: block; padding: var(--gap-xl) var(--edge); }
 @media (hover: none) and (min-width: 1024px) {
   .masthead .nav > a[data-nav="donate"]:hover:not(:focus-visible, :active), .masthead .nav-account:hover:not(:focus-visible, :active) { scale: none; }
   .masthead .nav > a:not([data-nav="donate"]):hover:not(:focus-visible)::before, .masthead .nav-group-btn:hover:not(:focus-visible)::before { transform: scaleX(0); }
+}
+
+/* Home: Your first Sunday as a journey path, five numbered stops joined by a dashed line (Tobi, 11 Dec 2026).
+   Across on wide screens, down the left on phones. */
+.first-sunday { display: grid; gap: var(--gap-2xl); padding: var(--space) max(var(--edge), calc((100% - 76rem) / 2)); background: #fff; }
+.first-sunday-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--gap-l) var(--gap-2xl); }
+.first-sunday h2 { margin: 0 0 var(--gap-s); font-size: var(--size-display); }
+.first-sunday-head p, .first-sunday-note { margin: 0; color: var(--ink-soft); }
+.first-sunday-note { font-size: var(--size-small); }
+.journey { position: relative; display: grid; gap: var(--gap-l); margin: 0; padding: 0; list-style: none; counter-reset: stop; }
+.journey::before { content: ""; position: absolute; top: 2rem; bottom: 2rem; left: 1.95rem; border-left: 2px dashed var(--stone-line); }
+.journey li { position: relative; display: grid; grid-template-columns: 4rem 1fr; column-gap: var(--gap-l); align-items: start; align-content: start; counter-increment: stop; }
+.journey li::before { content: counter(stop); grid-row: span 2; display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--crimson); color: #fff; font-size: var(--size-heading); box-shadow: 0 0 0 .6rem #fff; }
+.journey h3 { margin: .35rem 0 var(--gap-xs); font-size: var(--size-body); font-weight: 700; }
+.journey p { margin: 0; color: var(--ink-soft); }
+@media (min-width: 900px) {
+  .journey { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .journey::before { top: 2rem; bottom: auto; left: 10%; right: 10%; border-left: 0; border-top: 2px dashed var(--stone-line); }
+  .journey li { grid-template-columns: 1fr; justify-items: center; row-gap: var(--gap-m); text-align: center; padding: 0 var(--gap-s); }
+  .journey li::before { grid-row: auto; }
+  .journey h3 { margin: 0; }
 }
