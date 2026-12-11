@@ -4,7 +4,7 @@
    right or full width and link one section to the next. The crimson giving
    band is the one loud moment on the home page.
    Colours come from the building: the crimson nave carpet, limewashed walls,
-   worn stone, black and white. No gold anywhere: text is red, black or white. */
+   worn stone, black and white. No gold anywhere: text is red, black or white. One exception: the gold journey line in Your first Sunday (Tobi, 11 Dec 2026). */
 
 @font-face { font-family: "Bellota Text"; src: url("fonts/bellota-text-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Bellota Text"; src: url("fonts/bellota-text-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
@@ -3492,23 +3492,45 @@ footer.footer.m-foot { display: block; padding: var(--gap-xl) var(--edge); }
   .masthead .nav > a:not([data-nav="donate"]):hover:not(:focus-visible)::before, .masthead .nav-group-btn:hover:not(:focus-visible)::before { transform: scaleX(0); }
 }
 
-/* Home: Your first Sunday as a journey path, five numbered stops joined by a dashed line (Tobi, 11 Dec 2026).
-   Across on wide screens, down the left on phones. */
-.first-sunday { display: grid; gap: var(--gap-2xl); padding: var(--space) max(var(--edge), calc((100% - 76rem) / 2)); background: #fff; }
-.first-sunday-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--gap-l) var(--gap-2xl); }
-.first-sunday h2 { margin: 0 0 var(--gap-s); font-size: var(--size-display); }
-.first-sunday-head p, .first-sunday-note { margin: 0; color: var(--ink-soft); }
-.first-sunday-note { font-size: var(--size-small); }
-.journey { position: relative; display: grid; gap: var(--gap-l); margin: 0; padding: 0; list-style: none; counter-reset: stop; }
-.journey::before { content: ""; position: absolute; top: 2rem; bottom: 2rem; left: 1.95rem; border-left: 2px dashed var(--stone-line); }
-.journey li { position: relative; display: grid; grid-template-columns: 4rem 1fr; column-gap: var(--gap-l); align-items: start; align-content: start; counter-increment: stop; }
-.journey li::before { content: counter(stop); grid-row: span 2; display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--crimson); color: #fff; font-size: var(--size-heading); box-shadow: 0 0 0 .6rem #fff; }
-.journey h3 { margin: .35rem 0 var(--gap-xs); font-size: var(--size-body); font-weight: 700; }
-.journey p { margin: 0; color: var(--ink-soft); }
-@media (min-width: 900px) {
-  .journey { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .journey::before { top: 2rem; bottom: auto; left: 10%; right: 10%; border-left: 0; border-top: 2px dashed var(--stone-line); }
-  .journey li { grid-template-columns: 1fr; justify-items: center; row-gap: var(--gap-m); text-align: center; padding: 0 var(--gap-s); }
-  .journey li::before { grid-row: auto; }
-  .journey h3 { margin: 0; }
+/* Home: Your first Sunday as a journey (Tobi, 11 Dec 2026), from his spiral drawing on the design canvas.
+   Five stops in the season colour (the Donate colour), each bigger than the last. A faint line joins them and fills in gold
+   as you scroll (buttons.js), full once stop V reaches the middle of the screen. The line never runs under a stop it is not visiting.
+   Wide screens (1200px up): the spiral, laid out in a 1200px box and zoomed down to fit. Narrower: the stops stacked down the page with a short line between each.
+   The gold is Tobi's pick (a brass gold, as the Church of England brand has no gold). */
+.first-sunday { --gold: #c9a13b; display: grid; justify-items: center; gap: var(--gap-2xl); padding: var(--space) var(--edge); background: #fff; text-align: center; }
+.first-sunday h2 { margin: 0; font-size: var(--size-display); }
+.first-sunday-foot { display: grid; justify-items: center; gap: var(--gap-m); max-width: 40rem; }
+.first-sunday-foot p { margin: 0; color: var(--ink-soft); text-wrap: balance; }
+.first-sunday-foot .first-sunday-note { font-size: var(--size-small); }
+.first-sunday-foot .btn-square { margin-top: var(--gap-s); }
+@property --arc { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.journey-wrap { position: relative; width: 100%; }
+.journey-line { display: none; }
+.journey { display: grid; justify-items: center; gap: var(--gap-xl); margin: 0; padding: 0; list-style: none; }
+.journey li { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(var(--d), 86vw); aspect-ratio: 1; padding: 0 calc(min(var(--d), 86vw) * .13); box-sizing: border-box; border-radius: 50%; background: var(--crimson); color: #fff; box-shadow: 0 0 0 .5rem #fff, 0 .9rem 2rem -.75rem rgb(0 0 0 / .35); transition: translate .5s cubic-bezier(.2, .7, .2, 1); }
+/* the gold ring that draws itself round a stop when the line reaches it */
+.journey li::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: conic-gradient(var(--gold) var(--arc), rgb(255 255 255 / .16) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px)); mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px)); transition: --arc 1.1s cubic-bezier(.4, 0, .2, 1); pointer-events: none; }
+.journey li.is-on::after { --arc: 360deg; }
+/* the line between stacked stops, in the gap only */
+.journey li + li::before { content: ""; position: absolute; bottom: calc(100% + .5rem); left: 50%; width: 3px; height: calc(var(--gap-xl) - 1rem); margin-left: -1.5px; border-radius: 3px; background: linear-gradient(var(--gold), var(--gold)) top / 100% 0 no-repeat, rgb(79 45 92 / .14); transition: background-size .6s ease; }
+.journey li.is-on + li::before, .journey li + li.is-on::before { background-size: 100% 100%; }
+.journey-num { font-family: "Cinzel", serif; font-size: var(--size-heading); line-height: 1; color: rgb(255 255 255 / .4); transition: color .8s ease; }
+.journey li.is-on .journey-num { color: #d9b54e; }
+.journey h3 { margin: var(--gap-xs) 0 0; font-family: "Cinzel", serif; font-size: var(--size-body); font-weight: 400; letter-spacing: .02em; line-height: 1.15; }
+.journey h3::after { content: ""; display: block; width: 1.4rem; height: 1px; margin: var(--gap-s) auto; background: var(--gold); }
+.journey p { margin: 0; font-size: var(--size-small); line-height: 1.4; color: rgb(255 255 255 / .9); text-wrap: balance; }
+@media (min-width: 75rem) {
+  .journey-wrap { width: 1200px; height: var(--h); zoom: var(--k, 1); } /* buttons.js sets --k below 1 when the screen is narrower than the box */
+  .journey-line { display: block; position: absolute; inset: 0; width: 1200px; height: var(--h); overflow: visible; }
+  .journey-base, .journey-fill { fill: none; stroke-width: 3; stroke-linecap: round; }
+  .journey-base { stroke: var(--crimson); stroke-opacity: .14; }
+  .journey-fill { stroke: var(--gold); }
+  .journey { position: absolute; inset: 0; display: block; }
+  .journey li { position: absolute; left: var(--x); top: var(--y); width: var(--d); padding: 0 calc(var(--d) * .13); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); }
+  .journey li + li::before { content: none; }
+  .journey li:hover { translate: 0 -4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey li, .journey li::after, .journey li + li::before, .journey-num { transition: none; }
+  .journey li:hover { translate: none; }
 }

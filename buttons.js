@@ -346,3 +346,89 @@
     }, 1400);
   }, 5000);
 })();
+
+// Home: Your first Sunday journey. The line between the stops fills in gold as you scroll and stays filled,
+// full once stop V reaches the middle of the screen; each stop's ring draws round when the line reaches it.
+// On wide screens the line is a curve through the points in data-points, and it leans gently towards the mouse.
+(function () {
+  var wrap = document.querySelector(".journey-wrap");
+  if (!wrap) return;
+  var stops = [].slice.call(wrap.querySelectorAll(".journey li"));
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var wide = window.matchMedia("(min-width: 75rem)");
+  var P = JSON.parse(wrap.getAttribute("data-points"));
+  var at = JSON.parse(wrap.getAttribute("data-stops"));
+  var ends = JSON.parse(wrap.getAttribute("data-ends"));
+  var base = wrap.querySelector(".journey-base"), fill = wrap.querySelector(".journey-fill");
+  var off = P.map(function () { return [0, 0]; });
+  var prog = 0, mx = null, my = null, raf = 0;
+  function pt(i) { return [P[i][0] + off[i][0], P[i][1] + off[i][1]]; }
+  function curve(a, b) { // a smooth curve through every point from a to b
+    var s = "M" + pt(a).join(" ");
+    for (var i = a; i < b; i++) {
+      var p0 = pt(Math.max(a, i - 1)), p1 = pt(i), p2 = pt(i + 1), p3 = pt(Math.min(b, i + 2));
+      s += " C" + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + " " + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + " " +
+        (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + " " + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + " " + p2[0].toFixed(1) + " " + p2[1].toFixed(1);
+    }
+    return s;
+  }
+  function draw() {
+    stops.forEach(function (li, k) {
+      var when = k === 0 ? 0 : k === stops.length - 1 ? 1 : (at[k] - ends[0]) / (ends[1] - ends[0]);
+      li.classList.toggle("is-on", prog >= when - 0.003);
+    });
+    if (!wide.matches) return;
+    var d = curve(ends[0], ends[1]);
+    base.setAttribute("d", d); fill.setAttribute("d", d);
+    var L = fill.getTotalLength();
+    fill.style.strokeDasharray = L + " " + L;
+    fill.style.strokeDashoffset = (L * (1 - prog)).toFixed(1);
+  }
+  var k = 1;
+  function fit() { // zoom the 1200px box down to the space there is
+    var box = wrap.parentElement, cs = getComputedStyle(box);
+    k = Math.min(1, (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 1200);
+    wrap.style.setProperty("--k", k.toFixed(4));
+  }
+  function onScroll() {
+    if (prog >= 1) return;
+    var vh = window.innerHeight, p;
+    if (wide.matches) { // from the journey coming into view until stop V is in the middle of the screen
+      var r = wrap.getBoundingClientRect(), y5 = P[at[at.length - 1]][1] * k, c5 = r.top + y5;
+      p = (vh * 0.85 + y5 - c5) / (vh * 0.35 + y5);
+    } else { // stacked: as far as the last stop that has come up past the lower third of the screen
+      var reached = 0;
+      stops.forEach(function (li, k) { if (li.getBoundingClientRect().top < vh * 0.7) reached = k; });
+      p = (at[reached] - ends[0]) / (ends[1] - ends[0]);
+      if (reached === stops.length - 1) p = 1;
+    }
+    p = Math.max(0, Math.min(1, p));
+    if (p > prog) { prog = p; draw(); }
+  }
+  function tick() { // each point eases towards the mouse and back, no bounce
+    var moving = false;
+    for (var i = ends[0]; i <= ends[1]; i++) {
+      var tx = 0, ty = 0;
+      if (mx !== null) {
+        var dx = mx - P[i][0], dy = my - P[i][1], dd = dx * dx + dy * dy, f = Math.exp(-dd / 12800);
+        if (f > 0.002) { var dist = Math.sqrt(dd) || 1, pull = Math.min(18, dist * 0.6) * f; tx = dx / dist * pull; ty = dy / dist * pull; }
+      }
+      off[i][0] += (tx - off[i][0]) * 0.14; off[i][1] += (ty - off[i][1]) * 0.14;
+      if (Math.abs(off[i][0] - tx) + Math.abs(off[i][1] - ty) > 0.05) moving = true;
+    }
+    draw();
+    raf = moving ? requestAnimationFrame(tick) : 0;
+  }
+  if (still) { prog = 1; fit(); draw(); window.addEventListener("resize", fit); return; }
+  wrap.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse" || !wide.matches) return;
+    var r = wrap.getBoundingClientRect();
+    mx = (e.clientX - r.left) / k; my = (e.clientY - r.top) / k;
+    if (!raf) raf = requestAnimationFrame(tick);
+  });
+  wrap.addEventListener("pointerleave", function () { mx = my = null; if (!raf) raf = requestAnimationFrame(tick); });
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", fit);
+  wide.addEventListener("change", function () { draw(); onScroll(); });
+  fit(); draw(); onScroll();
+})();
