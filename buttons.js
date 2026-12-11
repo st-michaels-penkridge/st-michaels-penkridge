@@ -172,6 +172,10 @@
     var w = toggle.querySelector(".nav-toggle-word");
     if (w) w.textContent = open ? "Close" : "Menu";
     if (open) mast.style.setProperty("--menu-h", document.getElementById("site-nav").offsetHeight + "px");
+    // Where the button sits, so the panel can spill out of it and fold back in
+    var r = toggle.getBoundingClientRect();
+    mast.style.setProperty("--toggle-l", r.left + "px");
+    mast.style.setProperty("--toggle-r", (document.documentElement.clientWidth - r.right) + "px");
   }
   // Closing fades the panel out first (.is-closing), then the menu is put away
   var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -182,7 +186,7 @@
     function done() { mast.classList.remove("nav-open", "is-closing"); closeAll(); }
     if (still) return done();
     mast.classList.add("is-closing");
-    setTimeout(done, 160);
+    setTimeout(done, 280);
   }
   if (toggle && mast) {
     toggle.addEventListener("click", function () {

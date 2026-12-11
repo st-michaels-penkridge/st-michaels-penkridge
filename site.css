@@ -3308,8 +3308,9 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
     overflow-y: auto; overscroll-behavior: contain; background: var(--paper); border-top: 1px solid var(--stone-line);
     box-shadow: none; border-radius: 0; max-height: none; margin: 0;
   }
-  .masthead.nav-open .nav { display: flex; animation: nav-in .22s cubic-bezier(.23, 1, .32, 1); }
-  .masthead.is-closing .nav { animation: nav-out .16s ease-in forwards; }
+  /* The panel spills down out of the Menu button and widens to fill the screen, then folds back into it (Tobi, 11 Dec 2026) */
+  .masthead.nav-open .nav { display: flex; animation: nav-spill .42s cubic-bezier(.2, .8, .2, 1); }
+  .masthead.is-closing .nav { animation: nav-fold .28s cubic-bezier(.4, 0, .6, 1) forwards; }
   html:has(.masthead.nav-open) { overflow: hidden; }
 
   .masthead .nav > a, .masthead .nav .nav-menu a {
@@ -3338,6 +3339,23 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
     flex-direction: row; justify-content: center; align-items: center; margin: var(--gap-l) 0 0; min-height: 3.25rem; border: 0; border-radius: .6rem;
   }
 }
+/* The whole menu fits on one phone screen without scrolling (Tobi, 11 Dec 2026): each section's pages sit two to a row,
+   Home and Find a grave share the top row, and the one-line descriptions are left to the desktop menus */
+@media (max-width: 1023px) {
+  .masthead .nav, .home-v1 .masthead .nav {
+    display: none; grid-template-columns: 1fr 1fr; column-gap: var(--gap-m); align-content: start; padding-bottom: var(--gap-l);
+  }
+  .masthead.nav-open .nav { display: grid; }
+  .masthead .nav > a[data-nav="home"] { grid-column: 1; grid-row: 1; margin-top: 0; }
+  .masthead .nav > a[data-nav="churchyard"] { grid-column: 2; grid-row: 1; margin-top: 0; border-top: 0; }
+  .masthead .nav > .nav-group, .masthead .nav > a[data-nav="donate"] { grid-column: 1 / -1; }
+  .nav-menu, .nav-group.is-open > .nav-menu { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap-m); }
+  .masthead .nav > a, .masthead .nav .nav-menu a { min-height: 2.75rem; padding-block: var(--gap-xs); line-height: 1.25; }
+  .masthead .nav .nav-menu > a:last-child { border-bottom: 1px solid var(--stone-line); }
+  .masthead .nav .nav-menu a small { display: none; }
+  .nav-group::before { padding: var(--gap-m) var(--gap-xs) 0; }
+  .masthead .nav > a[data-nav="donate"] { margin-top: var(--gap-l); }
+}
 /* Narrow phones: the place name and the words "Sign in" step aside so the bar stays one line */
 @media (max-width: 600px) {
   .masthead .wordmark-place, .home-v1 .masthead .wordmark-place { display: none; }
@@ -3351,8 +3369,8 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
   .masthead .nav-account-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .masthead .nav-account { padding: var(--gap-s); min-width: 2.75rem; justify-content: center; }
 }
-@keyframes nav-in { from { opacity: 0; transform: translateY(-8px); } }
-@keyframes nav-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes nav-spill { from { clip-path: inset(0 var(--toggle-r, 0) 100% var(--toggle-l, 0) round 0 0 .6rem .6rem); } to { clip-path: inset(0 round 0); } }
+@keyframes nav-fold { from { clip-path: inset(0 round 0); } to { clip-path: inset(0 var(--toggle-r, 0) 100% var(--toggle-l, 0) round 0 0 .6rem .6rem); } }
 @media (prefers-reduced-motion: reduce) {
   .masthead.nav-open .nav, .masthead.is-closing .nav { animation: none; }
   .nav-group-btn::after, .nav-toggle-bars, .nav-toggle-bars::before, .nav-toggle-bars::after, .masthead .nav > a, .masthead .nav-group-btn { transition: none; }
