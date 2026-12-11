@@ -65,6 +65,8 @@ body {
   font-family: var(--body);
   font-size: var(--size-body);
   line-height: 1.7;
+  /* Bellota's ff, fi, fl ligatures are swashy and read as a gap ("dif ferent") */
+  font-variant-ligatures: no-common-ligatures;
 }
 
 img {
