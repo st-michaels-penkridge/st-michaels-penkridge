@@ -1,4 +1,4 @@
-// The 404 page's night sky: a Bible reading and the star of Bethlehem sewn in sequins.
+// The 404 page's night sky: a Bible reading and the star of Bethlehem in rectangular sequins, each hung from its top edge.
 // Brush down or right to turn the sequins over (gold on black becomes black on silver), up or left to turn them back.
 (function () {
   var band = document.querySelector(".sequin-band");
@@ -23,15 +23,15 @@
   // Each colour of sequin is drawn once, then stamped thousands of times
   var COLOURS = { black: ["#2a2a33", "#101015"], silver: ["#f1f2f5", "#9a9ea8"], gold: ["#f0d58a", "#a87b2a"] };
   var sprites = {}, glint;
-  var W, H, gap, r, dpr, sequins = [], pointer = null, lastMove = 0;
+  var W, H, gap, rowH, tw, th, dpr, sequins = [], pointer = null, lastMove = 0;
 
   function sprite(light, dark) {
-    var c = document.createElement("canvas"), s = Math.ceil(r * 2 * dpr) + 2, g = c.getContext("2d");
-    c.width = c.height = s;
-    var fill = g.createRadialGradient(s * 0.35, s * 0.32, 0, s / 2, s / 2, s / 2);
+    var c = document.createElement("canvas"), w = Math.ceil(tw * dpr), h = Math.ceil(th * dpr), g = c.getContext("2d");
+    c.width = w; c.height = h;
+    var fill = g.createLinearGradient(0, 0, w, h);
     fill.addColorStop(0, light); fill.addColorStop(1, dark);
-    g.fillStyle = fill; g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 1, 0, 7); g.fill();
-    g.fillStyle = "rgba(0, 0, 0, .55)"; g.beginPath(); g.arc(s / 2, s / 2, s * 0.09, 0, 7); g.fill(); // the hole it is sewn through
+    g.fillStyle = fill; g.fillRect(0, 0, w, h);
+    g.fillStyle = "rgba(0, 0, 0, .5)"; g.beginPath(); g.arc(w / 2, h * 0.16, Math.max(0.6, w * 0.1), 0, 7); g.fill(); // the hole it hangs from
     return c;
   }
 
@@ -76,13 +76,13 @@
   function build() {
     dpr = window.devicePixelRatio || 1;
     W = cv.clientWidth;
-    gap = W < 600 ? 6 : 8; r = gap * 0.48;
+    gap = W < 600 ? 6 : 8; rowH = gap * 1.15; tw = gap - 1; th = rowH - 1;
     var g = pattern(), data = g.getImageData(0, 0, W, H).data;
     sprites = { black: sprite.apply(null, COLOURS.black), silver: sprite.apply(null, COLOURS.silver), gold: sprite.apply(null, COLOURS.gold) };
     glint = sprite("rgba(255, 255, 255, .9)", "rgba(255, 255, 255, 0)");
     sequins = [];
-    for (var y = gap / 2, row = 0; y < H; y += gap * 0.866, row++) {
-      for (var x = gap / 2 + (row % 2) * gap / 2; x < W; x += gap) {
+    for (var y = rowH / 2; y < H; y += rowH) {
+      for (var x = gap / 2; x < W; x += gap) {
         var p = (Math.round(y) * W + Math.round(x)) * 4, kind = data[p] > 128 ? "star" : data[p + 1] > 128 ? "word" : "sky";
         var speck = kind === "sky" && Math.random() < 0.035;
         sequins.push({
@@ -139,14 +139,16 @@
       var alpha = s.shade;
       if (twinkle && s.speck && s.side === 0) alpha *= 0.55 + 0.45 * Math.sin(now / 700 + s.twinkle);
       ctx.globalAlpha = alpha;
-      var img = sprites[face], w = r * 2 * Math.max(0.12, squash);
-      ctx.drawImage(img, s.x - w / 2, s.y - r, w, r * 2);
-      if (s.t < 1 && s.t > 0.3) { ctx.globalAlpha = (1 - s.t) * 0.8; ctx.drawImage(glint, s.x - r, s.y - r, r * 2, r * 2); }
+      // Folds over its top edge: shorter as it turns, darker while it faces away from the light
+      var top = s.y - th / 2, h = th * Math.max(0.1, squash);
+      ctx.drawImage(sprites[face], s.x - tw / 2, top, tw, h);
+      if (s.t < 1) { ctx.globalAlpha = (1 - squash) * 0.6; ctx.fillStyle = "#000"; ctx.fillRect(s.x - tw / 2, top, tw, h); }
+      if (s.t < 1 && s.t > 0.6) { ctx.globalAlpha = (1 - s.t) * 1.5; ctx.drawImage(glint, s.x - tw / 2, top, tw, h); }
     });
     if (pointer) { // sequins near the hand catch the light
       sequins.forEach(function (s) {
         var d = Math.hypot(s.x - pointer.x, s.y - pointer.y);
-        if (d < 70) { ctx.globalAlpha = (1 - d / 70) * 0.35; ctx.drawImage(glint, s.x - r, s.y - r, r * 2, r * 2); }
+        if (d < 70) { ctx.globalAlpha = (1 - d / 70) * 0.35; ctx.drawImage(glint, s.x - tw / 2, s.y - th / 2, tw, th); }
       });
     }
     ctx.globalAlpha = 1;
