@@ -57,7 +57,7 @@
 
   // A soft shadow under the header once the page has moved
   if (mast) {
-    var onScroll = function () { mast.classList.toggle("is-scrolled", window.scrollY > 4); };
+    var scrolled = null, onScroll = function () { var s = window.scrollY > 4; if (s !== scrolled) mast.classList.toggle("is-scrolled", scrolled = s); }; // touch the class only when it changes
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
   }
@@ -372,17 +372,22 @@
     }
     return s;
   }
-  function draw() {
-    stops.forEach(function (li, k) {
-      var when = k === 0 ? 0 : k === stops.length - 1 ? 1 : (at[k] - ends[0]) / (ends[1] - ends[0]);
-      li.classList.toggle("is-on", prog >= when - 0.003);
-    });
+  var L = 0, lastOn = -1;
+  function shape() { // rebuild the curve and measure it: only on load, resize and while the mouse bends it
     if (!wide.matches) return;
     var d = curve(ends[0], ends[1]);
     base.setAttribute("d", d); fill.setAttribute("d", d);
-    var L = fill.getTotalLength();
+    L = fill.getTotalLength();
     fill.style.strokeDasharray = L + " " + L;
-    fill.style.strokeDashoffset = (L * (1 - prog)).toFixed(1);
+  }
+  function draw() { // cheap: only the fill length and which stops are lit
+    var on = 0;
+    stops.forEach(function (li, k) {
+      var when = k === 0 ? 0 : k === stops.length - 1 ? 1 : (at[k] - ends[0]) / (ends[1] - ends[0]);
+      if (prog >= when - 0.003) on = k + 1;
+    });
+    if (on !== lastOn) { lastOn = on; stops.forEach(function (li, k) { li.classList.toggle("is-on", k < on); }); }
+    if (wide.matches && L) fill.style.strokeDashoffset = (L * (1 - prog)).toFixed(1);
   }
   var k = 1;
   function fit() { // zoom the 1200px box down to the space there is
@@ -390,8 +395,11 @@
     k = Math.min(0.8, (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 1200); // 80% of the drawing (Tobi, 11 Dec)
     wrap.style.setProperty("--k", k.toFixed(4));
   }
-  function onScroll() {
-    if (prog >= 1) return;
+  var queued = 0;
+  function onScroll() { if (!queued) queued = requestAnimationFrame(measure); } // at most once a frame
+  function measure() {
+    queued = 0;
+    if (prog >= 1) { window.removeEventListener("scroll", onScroll); return; } // full for good: stop listening
     var vh = window.innerHeight, p;
     if (wide.matches) { // starts once the top of the journey is 40% of the way up the screen, full when stop V is near the top
       var r = wrap.getBoundingClientRect(), y5 = P[at[at.length - 1]][1] * k, c5 = r.top + y5;
@@ -421,10 +429,10 @@
       off[i][0] += (tx - off[i][0]) * 0.14; off[i][1] += (ty - off[i][1]) * 0.14;
       if (Math.abs(off[i][0] - tx) + Math.abs(off[i][1] - ty) > 0.05) moving = true;
     }
-    draw();
+    shape(); draw();
     raf = moving ? requestAnimationFrame(tick) : 0;
   }
-  if (still) { prog = 1; fit(); draw(); window.addEventListener("resize", fit); return; }
+  if (still) { prog = 1; fit(); shape(); draw(); window.addEventListener("resize", fit); return; }
   wrap.addEventListener("pointermove", function (e) {
     if (e.pointerType !== "mouse" || !wide.matches) return;
     var r = wrap.getBoundingClientRect();
@@ -434,6 +442,6 @@
   wrap.addEventListener("pointerleave", function () { mx = my = null; if (!raf) raf = requestAnimationFrame(tick); });
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", fit);
-  wide.addEventListener("change", function () { draw(); onScroll(); });
-  fit(); draw(); onScroll();
+  wide.addEventListener("change", function () { shape(); draw(); measure(); });
+  fit(); shape(); draw(); measure();
 })();

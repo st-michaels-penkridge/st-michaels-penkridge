@@ -3470,7 +3470,8 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
 }
 .footer-card > .footer-base { margin-top: var(--gap-xl); color: rgba(255, 255, 255, .74); } /* 4.5:1 or better over the brightest part of the photo */
 @media (max-width: 600px) {
-  .footer { padding: var(--gap-xl) var(--gap-s) var(--gap-s); }
+  .footer { padding: var(--gap-xl) var(--gap-s) var(--gap-s);
+    background-image: url("images/opt/footer-night-phone.webp"); background-position: 50% 35%; } /* the slice a phone shows, 40 KB instead of 97 */
   .footer-card { padding: var(--gap-l) var(--gap-m) var(--gap-m); }
 }
 /* Members pages: the short footer gets the same card */
