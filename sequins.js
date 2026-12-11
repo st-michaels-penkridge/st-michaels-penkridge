@@ -1,6 +1,6 @@
 // The 404 page: Bethlehem on a starry night, cut into thin paper slips that hang and fold like sequins.
-// Every slip carries a line of scripture (King James Version). Brush down or right to fold the slips over
-// and read the paper side; brush up or left to fold them back into the picture.
+// Each slip folds in half like a sequin: brush right and its left half folds over to show a verse
+// (King James Version) on its back; brush left to open it again, or to fold the right half over to show another verse.
 (function () {
   var scene = document.querySelector(".slip-scene");
   if (!scene) return;
@@ -120,90 +120,117 @@
     return lines;
   }
 
+  // Fits a verse into one half of a slip: smaller letters for a long verse, never more than three lines
+  function setVerse(r, room, font) {
+    var f = font, lines;
+    for (;;) {
+      ctx.font = f + "px 'Bellota Text', sans-serif";
+      lines = wrap(r[0], room);
+      if ((lines.length <= 3 && f + 3 + (lines.length - 1) * f * 1.15 <= sh - 5 - f * 1.15) || f <= 7) break; // leaves a line clear for the reference
+      f -= 0.5;
+    }
+    return { lines: lines, ref: r[1], font: f };
+  }
+
   function build() {
     W = scene.clientWidth; H = scene.clientHeight; dpr = window.devicePixelRatio || 1;
     if (!W || !H) return;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     paint();
-    sw = W < 600 ? 104 : 140; sh = Math.round(sw * 0.34); step = sh + 2;
-    var font = Math.max(9, Math.round(sh * 0.24));
-    ctx.font = font + "px 'Bellota Text', sans-serif";
+    sw = W < 600 ? 128 : 176; sh = Math.round(sw * 0.36); step = sh + 2;
+    var font = Math.max(8, Math.round(sh * 0.19));
     slips = []; seed = 11;
     var cols = Math.ceil(W / sw) + 1, n = 0;
     for (var row = 0, y = -sh * 0.2; y < H; row++, y += step) {
       for (var c = 0; c < cols; c++) {
-        var x = c * sw - (row % 2) * sw / 2, r = READINGS[n++ % READINGS.length];
-        var f = font, lines;
-        for (;;) { // a long verse gets smaller letters, so it always fits on two lines
-          ctx.font = f + "px 'Bellota Text', sans-serif";
-          lines = wrap(r[0], sw - 12);
-          if (lines.length <= 2 || f <= 7) break;
-          f -= 0.5;
-        }
         slips.push({
-          x: x, y: y, tilt: (rand() - 0.5) * 0.05, lines: lines, ref: r[1], font: f,
-          side: 0, from: 0, t: 1, delay: 0
+          x: c * sw - (row % 2) * sw / 2, y: y, tilt: (rand() - 0.5) * 0.05,
+          left: setVerse(READINGS[n++ % READINGS.length], sw / 2 - 10, font), // a different verse inside each half
+          right: setVerse(READINGS[n++ % READINGS.length], sw / 2 - 10, font),
+          fold: 0, target: 0, delay: 0, changed: 0
         });
       }
     }
     draw();
   }
 
-  function face(s, side) {
-    var lift = s.font + 2;
-    if (side === 0) {
-      ctx.drawImage(art, (s.x) * dpr, s.y * dpr, sw * dpr, sh * dpr, 0, 0, sw, sh);
-      ctx.fillStyle = "rgba(255, 255, 255, .06)"; ctx.fillRect(0, 0, sw, sh / 2); // the light catching the paper
-      ctx.fillStyle = "rgba(235, 238, 245, .2)"; // the verse shows faintly, so the picture reads first
-    } else {
-      ctx.fillStyle = "#dfe1e6"; ctx.fillRect(0, 0, sw, sh);
-      ctx.fillStyle = "rgba(255, 255, 255, .5)"; ctx.fillRect(0, 0, sw, sh / 2);
-      ctx.fillStyle = "#16161a";
-    }
-    ctx.font = s.font + "px 'Bellota Text', sans-serif";
-    s.lines.forEach(function (l, i) { ctx.fillText(l, 6, lift + i * s.font * 1.15); });
-    if (side === 1) { ctx.fillStyle = "#8a6a1f"; ctx.fillText(s.ref, 6, lift + 2 * s.font * 1.2); }
-    ctx.fillStyle = "rgba(0, 0, 0, .12)"; ctx.fillRect(0, sh * 0.5, sw, 1); // the fold in the paper
+  // The front of a half is its piece of the picture; the back is silver paper with a verse
+  function front(s, half) {
+    var ox = half * sw / 2;
+    ctx.drawImage(art, (s.x + ox) * dpr, s.y * dpr, sw / 2 * dpr, sh * dpr, ox, 0, sw / 2, sh);
+    ctx.fillStyle = "rgba(255, 255, 255, .06)"; ctx.fillRect(ox, 0, sw / 2, sh / 2); // the light catching the paper
+  }
+  function back(v, x) {
+    ctx.fillStyle = "#dfe1e6"; ctx.fillRect(x, 0, sw / 2, sh);
+    ctx.fillStyle = "rgba(255, 255, 255, .45)"; ctx.fillRect(x, 0, sw / 2, sh / 2);
+    ctx.font = v.font + "px 'Bellota Text', sans-serif";
+    ctx.fillStyle = "#16161a";
+    v.lines.forEach(function (l, i) { ctx.fillText(l, x + 5, v.font + 3 + i * v.font * 1.15); });
+    ctx.fillStyle = "#8a6a1f";
+    ctx.fillText(v.ref, x + 5, sh - 4);
+  }
+
+  // fold runs from -1 (right half laid over the left) through 0 (open flat) to 1 (left half laid over the right)
+  function drawSlip(s) {
+    var mid = sw / 2, f = s.fold, turn = Math.abs(f), c = Math.cos(Math.PI * turn);
+    ctx.save();
+    ctx.translate(s.x + mid, s.y + sh / 2); ctx.rotate(s.tilt); ctx.translate(-mid, -sh / 2);
+    ctx.fillStyle = "rgba(0, 0, 0, .35)"; ctx.fillRect(1, 2, sw, sh); // shadow on the slip below
+    ctx.beginPath(); ctx.rect(-sw, -2, sw * 3, sh + 4); ctx.clip();
+    if (f === 0) { front(s, 0); front(s, 1); ctx.restore(); return; }
+    var moving = f > 0 ? 0 : 1; // the half that folds over
+    // Where it has lifted away, the picture shows dimly through the gap
+    ctx.drawImage(art, (s.x + moving * mid) * dpr, s.y * dpr, mid * dpr, sh * dpr, moving * mid, 0, mid, sh);
+    ctx.fillStyle = "rgba(3, 3, 5, .7)"; ctx.fillRect(moving * mid, 0, mid, sh);
+    front(s, 1 - moving);
+    ctx.save();
+    ctx.translate(mid, 0);
+    ctx.scale(c, 1); // swings over the crease in the middle
+    var at; // where the half sits in this squeezed space, so it can be shaded
+    if (c >= 0) { ctx.translate(-mid, 0); front(s, moving); at = moving * mid; }
+    else { ctx.scale(-1, 1); at = moving === 0 ? 0 : -mid; back(moving === 0 ? s.left : s.right, at); } // turned over, so unmirror the words
+    ctx.fillStyle = "rgba(0, 0, 0, " + (1 - Math.abs(c)) * 0.45 + ")"; ctx.fillRect(at, 0, mid, sh);
+    ctx.restore();
+    ctx.fillStyle = "rgba(0, 0, 0, .35)"; ctx.fillRect(mid - 0.5, 0, 1, sh); // the crease
+    ctx.restore();
   }
 
   function draw() {
     ctx.fillStyle = "#030305"; ctx.fillRect(0, 0, W, H);
     var busy = false;
     slips.forEach(function (s) {
-      if (s.t < 1) {
+      if (s.fold !== s.target) {
         busy = true;
-        if (s.delay > 0) s.delay -= 16; else s.t = Math.min(1, s.t + 0.06);
+        if (s.delay > 0) s.delay -= 16;
+        else s.fold = s.target > s.fold ? Math.min(s.target, s.fold + 0.07) : Math.max(s.target, s.fold - 0.07);
       }
-      var squash = Math.abs(Math.cos(Math.PI * s.t)), side = s.t < 0.5 ? s.from : s.side;
-      ctx.save();
-      ctx.translate(s.x + sw / 2, s.y); ctx.rotate(s.tilt); ctx.translate(-sw / 2, 0);
-      ctx.scale(1, Math.max(0.06, squash));
-      ctx.fillStyle = "rgba(0, 0, 0, .35)"; ctx.fillRect(1, 2, sw, sh); // shadow on the slip below
-      ctx.beginPath(); ctx.rect(0, 0, sw, sh); ctx.clip();
-      face(s, side);
-      if (s.t < 1) { ctx.fillStyle = "rgba(0, 0, 0, " + (1 - squash) * 0.5 + ")"; ctx.fillRect(0, 0, sw, sh); }
-      ctx.restore();
+      drawSlip(s);
     });
     return busy;
   }
 
-  function flip(s, side, delay) {
-    if (s.side === side) return;
-    s.from = s.side; s.side = side; s.t = still.matches ? 1 : 0; s.delay = still.matches ? 0 : delay;
+  // A stroke to the right folds an open slip's left half over, or opens a slip folded the other way; to the left, the mirror
+  function push(s, way, delay) {
+    var now = performance.now();
+    if (now - s.changed < 400) return; // one change per pass of the hand
+    var next = Math.max(-1, Math.min(1, s.target + way));
+    if (next === s.target) return;
+    s.target = next; s.changed = now; s.delay = still.matches ? 0 : delay;
+    if (still.matches) s.fold = next;
   }
 
   function brush(e) {
     var b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
     if (pointer) {
       var dx = x - pointer.x, dy = y - pointer.y, len = Math.hypot(dx, dy);
-      if (len > 1) {
-        var side = dx + dy > 0 ? 1 : 0;
+      if (len > 1 && Math.abs(dx) >= Math.abs(dy) * 0.5) { // only a sideways stroke folds them
+        var way = dx > 0 ? 1 : -1;
         slips.forEach(function (s) {
           var cx = s.x + sw / 2, cy = s.y + sh / 2;
           var t = Math.max(0, Math.min(1, ((cx - pointer.x) * dx + (cy - pointer.y) * dy) / (len * len)));
           var ox = Math.abs(cx - pointer.x - dx * t), oy = Math.abs(cy - pointer.y - dy * t);
-          if (ox < sw * 0.6 && oy < sh * 0.9) flip(s, side, t * 30);
+          if (ox < sw * 0.5 && oy < sh * 0.6) push(s, way, t * 30);
         });
       }
     }
