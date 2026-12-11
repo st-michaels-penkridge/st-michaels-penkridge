@@ -3065,6 +3065,13 @@ h1, h2, h3 { font-weight: 400; letter-spacing: .02em; line-height: 1.15; }
 @media (hover: hover) {
   .life-more img { display: none; transition: display .7s allow-discrete; }
   .life-rows a:is(:hover, :focus-visible) .life-more img { display: block; }
+  /* The name and arrow share one grid cell with the opening block, so they stay on its middle line as it grows (Tobi, 11 Dec 2026);
+     the line about the row sits at the foot of the block, clear of a long name */
+  .life-rows a { display: grid; }
+  .life-row, .life-more { grid-area: 1 / 1; }
+  .life-row { align-self: center; }
+  .life-more-inner::before { height: clamp(10rem, 16vw, 14rem); }
+  .life-line { align-self: flex-end; padding-bottom: var(--gap-l); }
 }
 .life-rows a:is(:hover, :focus-visible) .life-more { grid-template-rows: 1fr; transition-delay: .12s; }
 .life-rows a:is(:hover, :focus-visible) .life-more-inner { opacity: 1; transition-delay: .12s; }
