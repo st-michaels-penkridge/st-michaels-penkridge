@@ -189,6 +189,13 @@
     return /expired|invalid/i.test(desc) ? "That sign-in link has run out or was already used. Ask for a new one below." : desc;
   }
 
+  // Official store pages for Google Authenticator, so nobody is left stranded at the setup step
+  function getApp() {
+    function store(label, href) { return h("a", { class: "m-btn m-btn-sm m-btn-quiet", href: href, target: "_blank", rel: "noopener", text: label }); }
+    return h("p", { class: "m-get-app" },
+      store("Get it on the App Store", "https://apps.apple.com/gb/app/google-authenticator/id388497605"),
+      store("Get it on Google Play", "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2"));
+  }
   // Google's own button, drawn to its branding rules: white, grey edge, the four-colour G, dark text
   var G_LOGO = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
   // Remember on this device only whether someone last signed in with Google or email,
@@ -359,7 +366,7 @@
     api.mfaFactors().then(function (factors) {
       if (!factors.length) {
         add(card, h("h2", { text: "Turn on two-step sign-in" }),
-          h("p", { text: "You're an admin, so you need two-step sign-in before the admin tools open. It takes a minute with a free authenticator app on your phone." }),
+          h("p", { text: "You're an admin, so you need two-step sign-in before the admin tools open. It takes a minute with the free Google Authenticator app on your phone." }), getApp(),
           h("a", { class: "m-btn", href: "account.html#two-step", text: "Set it up" }));
         return;
       }
@@ -1273,7 +1280,8 @@
       add(box, h("p", { text: a.admin_account
         ? "You're an admin, so you need this. As well as the email link, you'll type a code from an app on your phone, so nobody can get into the admin tools with just your email."
         : "Optional for members. As well as the email link, you'll type a code from an app on your phone." }),
-        h("p", { class: "muted", text: "You'll need a free app on your phone called Google Authenticator. Get it from the App Store or Google Play first." }));
+        h("p", { text: "You'll need the free Google Authenticator app on your phone. Get it first:" }), getApp(),
+        h("p", { class: "muted", text: "On an iPhone you can use the built-in Passwords app instead, if you prefer." }));
       var start = h("button", { type: "button", class: "m-btn m-btn-sm", text: "Set it up" });
       start.addEventListener("click", act(start, async function () {
         var e = await api.mfaEnroll();
@@ -1282,8 +1290,9 @@
         var turnOn = button("Turn it on", "m-btn m-btn-sm");
         var form = h("form", { class: "m-form" },
           h("ol", { class: "m-steps" },
-            h("li", { text: "Open Google Authenticator on your phone. Tap the + button, then “Scan a QR code”." }),
-            h("li", null, "Point your phone's camera at this square.",
+            h("li", null, "Open the Google Authenticator app. Tap the + button, then “Scan a QR code”. Don't have it yet? ", getApp(),
+              h("p", { class: "m-help", text: "Using the iPhone Passwords app instead: find or add an entry for this website, tap “Set Up Verification Code”, then “Scan QR Code with Camera”." })),
+            h("li", null, "The square to scan:",
               e.qr ? h("img", { class: "m-qr", src: e.qr, alt: "QR code for your authenticator app", width: "180", height: "180" }) : h("p", { class: "m-help", text: "In the demo there's no QR code. Type any 6 numbers below." }),
               h("p", { class: "m-key" }, h("span", { class: "m-label", text: "Can't scan it? Type this into the app instead: " }), h("code", { text: e.secret.replace(/(.{4})/g, "$1 ").trim() }))),
             h("li", null, "The app now shows 6 numbers that change every 30 seconds. Type the numbers you see now.", field("The 6 numbers", code))),

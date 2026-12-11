@@ -1105,3 +1105,4 @@ main:has(.m-auth-grid) .m-app { min-height: 0; }
   font-size: var(--size-small); line-height: 1.4;
 }
 .m-resend[disabled] { cursor: default; text-decoration: none; color: inherit; }
+.m-get-app { display: flex; flex-wrap: wrap; gap: var(--gap-s); margin: var(--gap-s) 0 var(--gap-m); }
