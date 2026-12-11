@@ -71,7 +71,7 @@
       g.beginPath(); g.arc(rand() * W, rand() * H * 0.7, 0.5 + rand() * 1.3, 0, 7); g.fill();
     }
 
-    var sx = W * (upright ? 0.68 : 0.7), sy = H * (upright ? 0.45 : 0.2), sr = Math.min(W, H) * 0.09;
+    var sx = W * (upright ? 0.7 : 0.78), sy = H * (upright ? 0.12 : 0.2), sr = Math.min(W, H) * 0.09;
     var glow = g.createRadialGradient(sx, sy, 0, sx, sy, sr * 3.2);
     glow.addColorStop(0, "rgba(240, 210, 130, .45)"); glow.addColorStop(1, "rgba(240, 210, 130, 0)");
     g.fillStyle = glow; g.fillRect(sx - sr * 4, sy - sr * 4, sr * 8, sr * 8);
