@@ -62,7 +62,8 @@
     while (box.firstChild) box.removeChild(box.firstChild);
     rows.forEach(function (n) {
       var item = el("div", "notice");
-      item.appendChild(el("h3", null, n.title));
+      // The page says which heading level fits under its own headings (Notices page: h2)
+      item.appendChild(el(box.dataset.level || "h3", null, n.title));
       if (n.body) item.appendChild(el("p", null, n.body));
       box.appendChild(item);
     });
@@ -153,7 +154,7 @@
         var text = li.querySelector("p");
         var item = el("div", "notice");
         item.appendChild(el("span", "kicker notice-date", d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })));
-        item.appendChild(el("h3", null, title ? title.textContent.trim() : ""));
+        item.appendChild(el(box.dataset.level || "h3", null, title ? title.textContent.trim() : ""));
         if (text) item.appendChild(el("p", null, text.textContent.trim()));
         box.appendChild(item);
       });

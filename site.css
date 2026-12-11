@@ -2725,7 +2725,7 @@ html {
   background: var(--stone);
 }
 
-.notice h3 {
+.notice :is(h2, h3) {
   margin: 0 0 var(--gap-xs);
 }
 
@@ -2987,7 +2987,7 @@ h1, h2, h3 { font-weight: 400; letter-spacing: .02em; line-height: 1.15; }
 .notice-board .notice { padding: var(--gap-m) 0; background: none; border: 0; border-top: 1px solid #e6ded2; overflow-wrap: anywhere; }
 .notice-board .notice:first-child { padding-top: 0; border-top: 0; }
 .notice-board .notice:last-child { padding-bottom: 0; }
-.notice-board .notice h3 { font-size: var(--size-body); line-height: 1.25; margin-bottom: var(--gap-xs); }
+.notice-board .notice :is(h2, h3) { font-size: var(--size-body); line-height: 1.25; margin-bottom: var(--gap-xs); }
 .notice-board .notice p { font-size: var(--size-small); line-height: 1.6; }
 .board-status { margin: 0; color: var(--ink-soft); }
 /* Past events on Bygone days: kept notices as quiet rows */
@@ -3482,3 +3482,17 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
 footer.footer.m-foot { display: block; padding: var(--gap-xl) var(--edge); }
 .m-foot .footer-card { display: grid; gap: var(--gap-m); }
 @media (max-width: 600px) { footer.footer.m-foot { padding: var(--gap-l) var(--gap-s) var(--gap-s); } }
+
+/* ===== Controls behave like plain controls, 11 Dec 2026 (Tobi's ask) ===== */
+/* Links that stand on their own line are at least 24px tall to tap (WCAG 2.2, 2.5.8) */
+:where(:not(p, li, address, small)) > .text-link { display: inline-block; padding-block: var(--gap-xs); }
+/* Every button dips slightly when pressed, as .btn and the members buttons already do */
+:is(.btn-square, .nav-toggle, .m-google):active { scale: .97; }
+@media (min-width: 1024px) {
+  .masthead .nav > a[data-nav="donate"]:active, .masthead .nav-account:active { scale: .97; }
+}
+/* Touch screens wide enough for the desktop bar: no hover effects left stuck on after a tap */
+@media (hover: none) and (min-width: 1024px) {
+  .masthead .nav > a[data-nav="donate"]:hover:not(:focus-visible, :active), .masthead .nav-account:hover:not(:focus-visible, :active) { scale: none; }
+  .masthead .nav > a:not([data-nav="donate"]):hover:not(:focus-visible)::before, .masthead .nav-group-btn:hover:not(:focus-visible)::before { transform: scaleX(0); }
+}

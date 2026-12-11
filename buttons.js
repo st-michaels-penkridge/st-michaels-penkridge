@@ -177,13 +177,19 @@
     mast.style.setProperty("--toggle-l", r.left + "px");
     mast.style.setProperty("--toggle-r", (document.documentElement.clientWidth - r.right) + "px");
   }
+  // While the full-screen menu is open, the page under it can't be tabbed to or read out, like a dialog
+  function behind(off) {
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el !== mast && el.tagName !== "SCRIPT") el.inert = off;
+    });
+  }
   // Closing fades the panel out first (.is-closing), then the menu is put away
   var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function closeMenu(focus) {
     if (!mast.classList.contains("nav-open") || mast.classList.contains("is-closing")) return;
     toggle.setAttribute("aria-expanded", "false"); word(false);
     if (focus) toggle.focus();
-    function done() { mast.classList.remove("nav-open", "is-closing"); closeAll(); }
+    function done() { mast.classList.remove("nav-open", "is-closing"); closeAll(); behind(false); }
     if (still) return done();
     mast.classList.add("is-closing");
     setTimeout(done, 280);
@@ -193,6 +199,7 @@
       if (mast.classList.contains("is-closing")) return;
       if (mast.classList.contains("nav-open")) return closeMenu(false);
       mast.classList.add("nav-open");
+      behind(true);
       toggle.setAttribute("aria-expanded", "true");
       word(true);
     });
