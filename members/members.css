@@ -3,7 +3,7 @@
    so it is easy to read on a phone at any age */
 
 body[data-members] main {
-  font-size: 1.1875rem;
+  font-size: var(--size-body);
   line-height: 1.6;
 }
 
@@ -17,11 +17,11 @@ body[data-members] main :is(h1, h2, h3, legend) {
 }
 
 .members-head {
-  padding-bottom: 1.25rem;
+  padding-bottom: var(--gap-l);
 }
 
 .members-head h1 {
-  font-size: clamp(2rem, 6vw, 2.5rem);
+  font-size: var(--size-heading);
 }
 
 .m-app {
@@ -32,9 +32,9 @@ body[data-members] main :is(h1, h2, h3, legend) {
 /* The short footer on members pages: who to call, and the links people need */
 .m-foot {
   display: grid;
-  gap: 0.75rem;
-  padding: 2rem var(--edge);
-  font-size: 1.0625rem;
+  gap: var(--gap-m);
+  padding: var(--gap-xl) var(--edge);
+  font-size: var(--size-body);
 }
 
 .m-foot a {
@@ -49,7 +49,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 .m-foot p:last-child {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
+  gap: var(--gap-s) var(--gap-l);
 }
 
 .m-loading {
@@ -62,14 +62,14 @@ body[data-members] main :is(h1, h2, h3, legend) {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  margin: 0 0 1.5rem;
-  padding: 0.9rem 1.25rem;
+  gap: var(--gap-m) var(--gap-l);
+  margin: 0 0 var(--gap-l);
+  padding: var(--gap-m) var(--gap-l);
   border-radius: 1rem;
   corner-shape: squircle;
   background: var(--ink);
   color: #fff;
-  font-size: 1.0625rem;
+  font-size: var(--size-body);
   line-height: 1.45;
 }
 
@@ -85,13 +85,13 @@ body[data-members] main :is(h1, h2, h3, legend) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--gap-s);
 }
 
 .m-app .m-demo select {
   width: auto;
   min-height: 2.4rem;
-  padding: 0.3rem 0.6rem;
+  padding: var(--gap-xs) var(--gap-s);
   border-color: rgba(255, 255, 255, 0.4);
 }
 
@@ -111,8 +111,8 @@ body[data-members] main :is(h1, h2, h3, legend) {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem 2rem;
-  margin-bottom: 2.5rem;
+  gap: var(--gap-m) var(--gap-xl);
+  margin-bottom: var(--gap-xl);
 }
 
 .m-nav {
@@ -120,7 +120,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
-  gap: 0.5rem;
+  gap: var(--gap-s);
   max-width: 48rem;
 }
 
@@ -129,12 +129,12 @@ body[data-members] main :is(h1, h2, h3, legend) {
   align-items: center;
   justify-content: center;
   min-height: 3.25rem;
-  padding: 0.5rem 0.75rem;
+  padding: var(--gap-s) var(--gap-m);
   border: 2px solid var(--stone-line);
   border-radius: 0.75rem;
   color: var(--ink);
   font-weight: 600;
-  font-size: 1.125rem;
+  font-size: var(--size-body);
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
@@ -155,10 +155,10 @@ body[data-members] main :is(h1, h2, h3, legend) {
 .m-who {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: var(--gap-m);
   margin: 0;
   color: var(--ink-soft);
-  font-size: 1.0625rem;
+  font-size: var(--size-body);
 }
 
 /* Messages */
@@ -167,8 +167,8 @@ body[data-members] main :is(h1, h2, h3, legend) {
 }
 
 .m-flash {
-  margin: 0 0 1.5rem;
-  padding: 0.9rem 1.25rem;
+  margin: 0 0 var(--gap-l);
+  padding: var(--gap-m) var(--gap-l);
   border-radius: 1rem;
   corner-shape: squircle;
   background: var(--stone);
@@ -186,7 +186,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 /* Layout */
 .m-grid {
   display: grid;
-  gap: 1.5rem;
+  gap: var(--gap-l);
   align-items: start;
 }
 
@@ -198,7 +198,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 
 /* Panels: stone squircles with no border, like the cards on the public pages */
 .m-card {
-  padding: clamp(1.5rem, 4vw, 3rem);
+  padding: var(--gap-xl);
   border-radius: 1.75rem;
   corner-shape: squircle;
   background: var(--stone);
@@ -211,30 +211,30 @@ body[data-members] main :is(h1, h2, h3, legend) {
 
 .m-card h2,
 .m-section h2 {
-  font-size: var(--step-2);
-  margin-bottom: 0.75rem;
+  font-size: var(--size-heading);
+  margin-bottom: var(--gap-m);
 }
 
 .m-gate {
-  margin-bottom: 2rem;
+  margin-bottom: var(--gap-xl);
 }
 
 .m-hello {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--gap-l);
 }
 
 .m-hello h2 {
-  font-size: var(--step-3);
+  font-size: var(--size-display);
   margin: 0;
 }
 
 .m-section {
-  margin: 0 0 clamp(2.25rem, 5vw, 3.25rem);
+  margin: 0 0 var(--gap-xl);
   max-width: 64rem;
 }
 
 .m-section h3 {
-  font-size: 1.25rem;
+  font-size: var(--size-body);
 }
 
 .m-empty {
@@ -246,12 +246,12 @@ body[data-members] main :is(h1, h2, h3, legend) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--gap-s);
 }
 
 .m-row.m-wrap {
   align-items: flex-end;
-  gap: 0.6rem 1rem;
+  gap: var(--gap-s) var(--gap-m);
 }
 
 .m-row.m-wrap .m-field {
@@ -262,7 +262,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 /* Forms */
 .m-form {
   display: grid;
-  gap: 0.9rem;
+  gap: var(--gap-m);
   max-width: 40rem;
 }
 
@@ -272,20 +272,20 @@ body[data-members] main :is(h1, h2, h3, legend) {
 
 .m-field {
   display: grid;
-  gap: 0.3rem;
+  gap: var(--gap-xs);
 }
 
 .m-field label,
 .m-label,
 .m-fieldset legend {
   font-weight: 600;
-  font-size: 1.0625rem;
+  font-size: var(--size-body);
   line-height: 1.35;
 }
 
 .m-help,
 .m-count {
-  font-size: 1rem;
+  font-size: var(--size-body);
   color: var(--ink-soft);
   line-height: 1.45;
 }
@@ -305,13 +305,13 @@ body[data-members] main :is(h1, h2, h3, legend) {
 .m-demo select {
   width: 100%;
   min-height: 3.25rem;
-  padding: 0.55rem 1rem;
+  padding: var(--gap-s) var(--gap-m);
   border: 2px solid #8f877b;
   border-radius: 0.75rem;
   background: #fff;
   color: var(--ink);
   font: inherit;
-  font-size: 1.125rem;
+  font-size: var(--size-body);
   line-height: 1.4;
 }
 
@@ -343,16 +343,16 @@ body[data-members] main :is(h1, h2, h3, legend) {
 .m-check {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 1.125rem;
+  gap: var(--gap-s);
+  font-size: var(--size-body);
   cursor: pointer;
 }
 
 .m-fieldset {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--gap-s);
   margin: 0;
-  padding: 1rem 1.25rem;
+  padding: var(--gap-m) var(--gap-l);
   border: 0;
   border-radius: 1rem;
   corner-shape: squircle;
@@ -361,7 +361,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 
 .m-code {
   max-width: 11rem;
-  font-size: 1.4rem !important;
+  font-size: var(--size-heading) !important;
   letter-spacing: 0.3em;
   text-align: center;
 }
@@ -377,7 +377,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 }
 
 .m-inline-form + .m-inline-form {
-  margin-top: 0.9rem;
+  margin-top: var(--gap-m);
 }
 
 /* Buttons: burgundy for the main action, white with a dark edge for the rest. Plain words, no capitals */
@@ -385,14 +385,14 @@ body[data-members] main :is(h1, h2, h3, legend) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: var(--gap-s);
   min-height: 3.25rem;
-  padding: 0.45rem 1.5rem;
+  padding: var(--gap-s) var(--gap-l);
   border: 2px solid var(--crimson);
   border-radius: 0.75rem;
   background: var(--crimson);
   color: #fff;
-  font: 600 1.125rem/1.2 var(--body);
+  font: 700 var(--size-body)/1.2 var(--body);
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s ease-out, transform 0.15s ease;
@@ -422,8 +422,8 @@ body[data-members] main :is(h1, h2, h3, legend) {
 
 .m-btn-sm {
   min-height: 2.875rem;
-  padding: 0.35rem 1.15rem;
-  font-size: 1.0625rem;
+  padding: var(--gap-xs) var(--gap-m);
+  font-size: var(--size-body);
 }
 
 .m-btn-quiet {
@@ -460,8 +460,8 @@ body[data-members] main :is(h1, h2, h3, legend) {
 /* Labels */
 .m-tag {
   display: inline-block;
-  margin-left: 0.5rem;
-  font-size: 1rem;
+  margin-left: var(--gap-s);
+  font-size: var(--size-body);
   font-weight: 600;
   line-height: 1.5;
   color: var(--ink-soft);
@@ -491,26 +491,26 @@ body[data-members] main :is(h1, h2, h3, legend) {
 
 .m-date {
   display: grid;
-  gap: 0.75rem 1.5rem;
+  gap: var(--gap-m) var(--gap-l);
   align-items: center;
-  padding: 1.25rem 0;
+  padding: var(--gap-l) 0;
   border-bottom: 1px solid var(--stone-line);
 }
 
 .m-date h3 {
-  margin: 0 0 0.25rem;
-  font-size: 1.375rem;
+  margin: 0 0 var(--gap-xs);
+  font-size: var(--size-heading);
 }
 
 .m-date p {
-  margin: 0 0 0.25rem;
+  margin: 0 0 var(--gap-xs);
 }
 
 .m-date .m-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--gap-s);
 }
 
 @media (min-width: 760px) {
@@ -533,7 +533,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 }
 
 .m-more[open] > summary {
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--gap-l);
 }
 
 .m-swap-form {
@@ -542,10 +542,10 @@ body[data-members] main :is(h1, h2, h3, legend) {
 
 .m-away {
   list-style: none;
-  margin: 0 0 1.25rem;
+  margin: 0 0 var(--gap-l);
   padding: 0;
   display: grid;
-  gap: 0.5rem;
+  gap: var(--gap-s);
   max-width: 34rem;
 }
 
@@ -553,8 +553,8 @@ body[data-members] main :is(h1, h2, h3, legend) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 0.5rem 0.5rem 1.1rem;
+  gap: var(--gap-m);
+  padding: var(--gap-s) var(--gap-s) var(--gap-s) var(--gap-m);
   border-radius: 1rem;
   corner-shape: squircle;
   background: var(--stone);
@@ -563,18 +563,18 @@ body[data-members] main :is(h1, h2, h3, legend) {
 /* Rota cards */
 .m-rotas {
   list-style: none;
-  margin: 0 0 1.5rem;
+  margin: 0 0 var(--gap-l);
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: 1rem;
+  gap: var(--gap-m);
 }
 
 .m-rotas a {
   display: grid;
-  gap: 0.3rem;
+  gap: var(--gap-xs);
   height: 100%;
-  padding: 1.4rem 1.5rem;
+  padding: var(--gap-l) var(--gap-l);
   border-radius: 1.5rem;
   corner-shape: squircle;
   background: var(--stone);
@@ -589,7 +589,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 }
 
 .m-rotas strong {
-  font-size: 1.25rem;
+  font-size: var(--size-body);
 }
 
 .m-rotas span {
@@ -598,7 +598,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 
 .m-rotas .m-tag {
   justify-self: start;
-  margin: 0.3rem 0 0;
+  margin: var(--gap-xs) 0 0;
 }
 
 /* The rota itself */
@@ -607,36 +607,36 @@ body[data-members] main :is(h1, h2, h3, legend) {
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  gap: var(--gap-m);
+  margin-bottom: var(--gap-m);
 }
 
 .m-rota-head h2 {
-  font-size: var(--step-3);
+  font-size: var(--size-display);
   margin: 0;
 }
 
 .m-rota-head p {
-  margin: 0.4rem 0 0;
+  margin: var(--gap-s) 0 0;
 }
 
 .m-table-wrap {
   overflow-x: auto;
-  margin: 0 0 1rem;
+  margin: 0 0 var(--gap-m);
 }
 
 .m-rota,
 .m-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 1.125rem;
+  font-size: var(--size-body);
 }
 
 .m-rota th,
 .m-rota td,
 .m-table th,
 .m-table td {
-  padding: 0.75rem 0.9rem;
+  padding: var(--gap-m) var(--gap-m);
   border-bottom: 1px solid var(--stone-line);
   text-align: left;
   vertical-align: top;
@@ -645,7 +645,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 .m-rota thead th,
 .m-table thead th {
   border-bottom: 2px solid var(--ink);
-  font-size: 1rem;
+  font-size: var(--size-body);
   font-weight: 600;
 }
 
@@ -661,24 +661,24 @@ body[data-members] main :is(h1, h2, h3, legend) {
 
 .m-what {
   display: block;
-  font-size: 1rem;
+  font-size: var(--size-body);
   color: var(--ink-soft);
 }
 
 .m-chips {
   list-style: none;
-  margin: 0 0 0.4rem;
+  margin: 0 0 var(--gap-s);
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--gap-s);
 }
 
 .m-chip {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--gap-s);
 }
 
 .m-chip .m-tag {
@@ -686,7 +686,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 }
 
 .m-chip.is-mine {
-  padding: 0.15rem 0.65rem;
+  padding: 0.15rem var(--gap-s);
   border-radius: 0.6rem;
   background: color-mix(in oklch, var(--crimson) 12%, #fff);
   color: var(--crimson);
@@ -702,7 +702,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
   border-radius: 0.6rem;
   background: rgba(20, 20, 22, 0.07);
   color: var(--ink);
-  font-size: 1.25rem;
+  font-size: var(--size-body);
   line-height: 1;
   cursor: pointer;
 }
@@ -717,8 +717,8 @@ body[data-members] main :is(h1, h2, h3, legend) {
   width: auto;
   min-width: 11rem;
   min-height: 2.75rem;
-  padding: 0.25rem 0.6rem;
-  font-size: 1.0625rem;
+  padding: var(--gap-xs) var(--gap-s);
+  font-size: var(--size-body);
 }
 
 .m-nobody {
@@ -727,12 +727,12 @@ body[data-members] main :is(h1, h2, h3, legend) {
 }
 
 .m-mini-form {
-  margin-top: 0.6rem;
-  gap: 0.5rem;
+  margin-top: var(--gap-s);
+  gap: var(--gap-s);
 }
 
 .m-mini-form .m-field label {
-  font-size: 1rem;
+  font-size: var(--size-body);
 }
 
 /* On phones the rota is a simple list: the date on the left, who's on beside it */
@@ -756,8 +756,8 @@ body[data-members] main :is(h1, h2, h3, legend) {
   .m-rota tr {
     display: grid;
     grid-template-columns: 8.5rem minmax(0, 1fr);
-    column-gap: 1rem;
-    padding: 0.9rem 0;
+    column-gap: var(--gap-m);
+    padding: var(--gap-m) 0;
     border-bottom: 1px solid var(--stone-line);
   }
 
@@ -773,14 +773,14 @@ body[data-members] main :is(h1, h2, h3, legend) {
   }
 
   .m-rota td + td {
-    margin-top: 0.75rem;
+    margin-top: var(--gap-m);
   }
 
   /* Each job's name only when the rota has more than one job */
   .m-rota:has(thead th:nth-child(3)) td::before {
     content: attr(data-label);
     display: block;
-    font-size: 1rem;
+    font-size: var(--size-body);
     color: var(--ink-soft);
   }
 
@@ -800,12 +800,12 @@ body[data-members] main :is(h1, h2, h3, legend) {
   }
 
   .m-table tr {
-    padding: 0.75rem 0;
+    padding: var(--gap-m) 0;
     border-bottom: 1px solid var(--stone-line);
   }
 
   .m-table td {
-    padding: 0.2rem 0;
+    padding: var(--gap-xs) 0;
     border: 0;
   }
 
@@ -817,13 +817,13 @@ body[data-members] main :is(h1, h2, h3, legend) {
 
 /* Lead and admin tools */
 .m-tools {
-  margin: 2.5rem calc(var(--edge) * -1) 0;
-  padding: clamp(2rem, 5vw, 3rem) var(--edge) 0.5rem;
+  margin: var(--gap-xl) calc(var(--edge) * -1) 0;
+  padding: var(--gap-xl) var(--edge) var(--gap-s);
   background: var(--stone);
 }
 
 .m-tools .m-section {
-  padding-bottom: clamp(1.5rem, 4vw, 2.25rem);
+  padding-bottom: var(--gap-l);
   border-bottom: 1px solid var(--stone-line);
 }
 
@@ -832,15 +832,15 @@ body[data-members] main :is(h1, h2, h3, legend) {
 }
 
 .m-tools .m-form h3 {
-  margin-top: 1.25rem;
+  margin-top: var(--gap-l);
 }
 
 .m-people {
   list-style: none;
-  margin: 0 0 1.25rem;
+  margin: 0 0 var(--gap-l);
   padding: 0;
   display: grid;
-  gap: 0.6rem;
+  gap: var(--gap-s);
 }
 
 .m-people > li {
@@ -848,8 +848,8 @@ body[data-members] main :is(h1, h2, h3, legend) {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem 1rem;
-  padding: 0.85rem 1.1rem;
+  gap: var(--gap-s) var(--gap-m);
+  padding: var(--gap-m) var(--gap-m);
   border-radius: 1rem;
   corner-shape: squircle;
   background: var(--paper);
@@ -858,8 +858,8 @@ body[data-members] main :is(h1, h2, h3, legend) {
 .m-contact {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem 1rem;
-  font-size: 1.0625rem;
+  gap: var(--gap-xs) var(--gap-m);
+  font-size: var(--size-body);
 }
 
 .m-contact a {
@@ -869,7 +869,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 /* Editor lists */
 .m-items {
   list-style: none;
-  margin: 0 0 1rem;
+  margin: 0 0 var(--gap-m);
   padding: 0;
   display: grid;
 }
@@ -877,8 +877,8 @@ body[data-members] main :is(h1, h2, h3, legend) {
 .m-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.6rem 1.25rem;
-  padding: 1.25rem 0;
+  gap: var(--gap-s) var(--gap-l);
+  padding: var(--gap-l) 0;
   border-bottom: 1px solid var(--stone-line);
 }
 
@@ -899,7 +899,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 
 .m-item-date {
   display: grid;
-  font-size: 1.0625rem;
+  font-size: var(--size-body);
 }
 
 .m-item-date span {
@@ -907,17 +907,17 @@ body[data-members] main :is(h1, h2, h3, legend) {
 }
 
 .m-item-body h3 {
-  margin: 0 0 0.25rem;
+  margin: 0 0 var(--gap-xs);
 }
 
 .m-item-body p {
-  margin: 0 0 0.35rem;
+  margin: 0 0 var(--gap-xs);
 }
 
 .m-add-box,
 .m-past {
-  margin-top: 1.25rem;
-  padding: 1.1rem 1.5rem;
+  margin-top: var(--gap-l);
+  padding: var(--gap-m) var(--gap-l);
   border-radius: 1.5rem;
   corner-shape: squircle;
   background: var(--stone);
@@ -931,7 +931,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 
 .m-add-box[open] > summary,
 .m-past[open] > summary {
-  margin-bottom: 1rem;
+  margin-bottom: var(--gap-m);
 }
 
 .m-edit {
@@ -939,30 +939,30 @@ body[data-members] main :is(h1, h2, h3, legend) {
 }
 
 .m-section > .m-edit + .m-edit {
-  margin-top: 1.5rem;
+  margin-top: var(--gap-l);
 }
 
 .m-log td {
-  font-size: 1.0625rem;
+  font-size: var(--size-body);
 }
 
 /* Two-step setup */
 .m-steps {
   margin: 0;
-  padding-left: 1.3rem;
+  padding-left: var(--gap-l);
   display: grid;
-  gap: 0.9rem;
+  gap: var(--gap-m);
 }
 
 .m-qr {
-  margin: 0.75rem 0;
+  margin: var(--gap-m) 0;
   border-radius: 1rem;
   corner-shape: squircle;
   background: #fff;
 }
 
 .m-key code {
-  font-size: 1rem;
+  font-size: var(--size-body);
   letter-spacing: 0.05em;
   overflow-wrap: anywhere;
 }
@@ -979,17 +979,17 @@ body[data-members] main :is(h1, h2, h3, legend) {
 }
 
 .m-privacy h2 {
-  font-size: var(--step-2);
-  margin-top: 2.25rem;
+  font-size: var(--size-heading);
+  margin-top: var(--gap-xl);
 }
 
 .m-privacy ul {
-  padding-left: 1.2rem;
+  padding-left: var(--gap-m);
 }
 
 .m-draft {
   max-width: var(--measure);
-  padding: 1rem 1.25rem;
+  padding: var(--gap-m) var(--gap-l);
   border-radius: 1rem;
   corner-shape: squircle;
   background: var(--stone);
@@ -1014,7 +1014,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
   }
 
   .m-rota {
-    font-size: 11pt;
+    font-size: var(--size-small);
   }
 
   .m-chip {
@@ -1029,7 +1029,7 @@ body[data-members] main :is(h1, h2, h3, legend) {
 
 .m-privacy ul {
   list-style: none;
-  padding-left: 1.1rem;
+  padding-left: var(--gap-m);
 }
 
 .m-privacy li {
@@ -1043,12 +1043,12 @@ body[data-members] main :is(h1, h2, h3, legend) {
 }
 
 .m-section > .m-row {
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--gap-l);
 }
 
 .m-section > .m-form + .m-help,
 .m-section > .m-inline-form + .m-help {
-  margin-top: 0.9rem;
+  margin-top: var(--gap-m);
 }
 
 /* Page editor: notice board pictures. The frame and crop come from site.css, so the preview matches the home page */
@@ -1059,16 +1059,16 @@ body[data-members] main :is(h1, h2, h3, legend) {
 .m-thumb { width: 6rem; }
 
 /* Members home: shortcuts for admins, in a stone panel under the greeting */
-.m-shortcuts { margin: 0 0 clamp(2.25rem, 5vw, 3.25rem); padding: clamp(1.25rem, 3vw, 2rem) clamp(1.5rem, 4vw, 2.5rem); border-radius: 1.75rem; corner-shape: squircle; background: var(--stone); }
-.m-shortcuts h2 { margin: 0 0 .5rem; font-size: var(--step-1); }
-.m-shortcuts ul { display: grid; column-gap: 2rem; margin: 0; padding: 0; list-style: none; }
-.m-shortcuts a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--stone-line); color: var(--ink); font-weight: 600; text-decoration: none; }
+.m-shortcuts { margin: 0 0 var(--gap-xl); padding: var(--gap-l) var(--gap-l); border-radius: 1.75rem; corner-shape: squircle; background: var(--stone); }
+.m-shortcuts h2 { margin: 0 0 var(--gap-s); font-size: var(--size-heading); }
+.m-shortcuts ul { display: grid; column-gap: var(--gap-xl); margin: 0; padding: 0; list-style: none; }
+.m-shortcuts a { display: flex; justify-content: space-between; align-items: center; gap: var(--gap-m); padding: var(--gap-m) 0; border-bottom: 1px solid var(--stone-line); color: var(--ink); font-weight: 600; text-decoration: none; }
 .m-shortcuts a::after { content: ""; flex: none; width: .5rem; height: .5rem; border: solid var(--crimson); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .m-shortcuts a:hover, .m-shortcuts a:focus-visible { color: var(--crimson); }
 @media (min-width: 760px) { .m-shortcuts ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Sign in: Google and Apple under the email link, each a full-width white button */
-.m-providers { display: grid; gap: .75rem; margin-top: 1.75rem; }
+.m-providers { display: grid; gap: var(--gap-m); margin-top: var(--gap-l); }
 .m-providers .m-btn { justify-self: stretch; }
-.m-or { display: flex; align-items: center; gap: 1rem; margin: 0; color: var(--ink-soft); }
+.m-or { display: flex; align-items: center; gap: var(--gap-m); margin: 0; color: var(--ink-soft); }
 .m-or::before, .m-or::after { content: ""; flex: 1; border-top: 1px solid var(--stone-line); }
