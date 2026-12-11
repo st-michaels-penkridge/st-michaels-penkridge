@@ -349,7 +349,7 @@
 
 // Home: Your first Sunday journey. The line between the stops fills in gold as you scroll and stays filled,
 // starting once a good part of it is on screen and full once stop V reaches the middle; each stop's ring draws round when the line reaches it.
-// On wide screens the line is a curve through the points in data-points, and it leans gently towards the mouse.
+// On wide screens the line is a curve through the points in data-points, and it leans gently sideways towards the mouse.
 (function () {
   var wrap = document.querySelector(".journey-wrap");
   if (!wrap) return;
@@ -409,9 +409,14 @@
     var moving = false;
     for (var i = ends[0]; i <= ends[1]; i++) {
       var tx = 0, ty = 0;
-      if (mx !== null) {
-        var dx = mx - P[i][0], dy = my - P[i][1], dd = dx * dx + dy * dy, f = Math.exp(-dd / 12800);
-        if (f > 0.002) { var dist = Math.sqrt(dd) || 1, pull = Math.min(18, dist * 0.6) * f; tx = dx / dist * pull; ty = dy / dist * pull; }
+      if (mx !== null) { // the line only moves sideways off its path (across it, never along it)
+        var dx = mx - P[i][0], dy = my - P[i][1], dd = dx * dx + dy * dy, f = Math.exp(-dd / 8450);
+        if (f > 0.002) {
+          var a = P[Math.max(ends[0], i - 1)], b = P[Math.min(ends[1], i + 1)], gx = b[0] - a[0], gy = b[1] - a[1], gl = Math.hypot(gx, gy) || 1;
+          var nx = -gy / gl, ny = gx / gl, side = dx * nx + dy * ny; // how far the mouse is to one side of the line here
+          var pull = Math.max(-13, Math.min(13, side * 0.5)) * f;
+          tx = nx * pull; ty = ny * pull;
+        }
       }
       off[i][0] += (tx - off[i][0]) * 0.14; off[i][1] += (ty - off[i][1]) * 0.14;
       if (Math.abs(off[i][0] - tx) + Math.abs(off[i][1] - ty) > 0.05) moving = true;
