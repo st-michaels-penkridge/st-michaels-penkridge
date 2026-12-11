@@ -325,51 +325,6 @@
   else if (!stored()) ask();
 })();
 
-// Find a grave: example surnames roll down through the empty search field to prompt
-// a search. They stop once someone types, and stay still for people who turn motion off.
-(function () {
-  "use strict";
-  var form = document.querySelector(".grave-search");
-  var hint = form && form.querySelector(".grave-hint");
-  if (!hint) return;
-  var input = form.querySelector("input"), name = hint.querySelector(".grave-name");
-  // Surnames of a similar width, so the gap before the "…" stays small
-  var names = ["Smith", "Wright", "Walker", "Taylor", "Green", "Turner", "Harris", "Baker", "Clarke", "Morris", "Parker", "Lewis",
-    "Wilson", "Carter", "Mason", "Bailey", "Fisher", "Davies", "Evans", "Barker", "Moore", "Marsh", "Rogers", "Butler"];
-  var i = 0, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  input.placeholder = "";
-  hint.hidden = false;
-  function typed() { form.classList.toggle("typed", input.value !== ""); }
-  typed(); // a name the browser kept from last time
-  // Hold the name's space at the width of the longest surname, so the "…" after it never moves
-  function fit() {
-    var widest = 0, shown = name.textContent;
-    name.style.minWidth = "";
-    names.forEach(function (n) {
-      name.textContent = n;
-      widest = Math.max(widest, name.getBoundingClientRect().width);
-    });
-    name.textContent = shown;
-    name.style.minWidth = Math.ceil(widest) + "px";
-  }
-  fit();
-  if (document.fonts) document.fonts.ready.then(fit);
-  input.addEventListener("input", typed);
-  if (still) return;
-  setInterval(function () {
-    if (input.value) return;
-    name.classList.add("out");
-    setTimeout(function () {
-      i = (i + 1) % names.length;
-      name.textContent = names[i];
-      name.classList.remove("out");
-      name.classList.add("prep");
-      void name.offsetWidth;
-      name.classList.remove("prep");
-    }, 250);
-  }, 1560);
-})();
-
 // Home: if the visitor is still on the hero after 5 seconds (once the finger on the first Sunday tab has finished)
 // and hasn't scrolled or touched anything, the page lifts a little to show there is more below and drops back,
 // on the same spring as the menu. The CSS does the moving; this only sets the classes.
