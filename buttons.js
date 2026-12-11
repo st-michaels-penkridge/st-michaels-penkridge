@@ -347,8 +347,8 @@
   }, 5000);
 })();
 
-// Home: Your first Sunday journey. The line between the stops fills in silver as you scroll and stays filled,
-// starting once a good part of it is on screen and full once stop V reaches the middle; each stop's ring draws round when the line reaches it.
+// Home: Your first Sunday journey. The line between the stops fills in gold as you scroll and stays filled,
+// starting once a good part of it is on screen and full once stop V is near the top of the screen; each stop's ring draws round when the line reaches it.
 // On wide screens the line is a curve through the points in data-points, and it leans gently sideways towards the mouse.
 (function () {
   var wrap = document.querySelector(".journey-wrap");
@@ -393,9 +393,9 @@
   function onScroll() {
     if (prog >= 1) return;
     var vh = window.innerHeight, p;
-    if (wide.matches) { // starts once the top of the journey is 40% of the way up the screen, full when stop V is in the middle
+    if (wide.matches) { // starts once the top of the journey is 40% of the way up the screen, full when stop V is near the top
       var r = wrap.getBoundingClientRect(), y5 = P[at[at.length - 1]][1] * k, c5 = r.top + y5;
-      p = (vh * 0.4 + y5 - c5) / Math.max(120, y5 - vh * 0.1);
+      p = (vh * 0.4 + y5 - c5) / (y5 + vh * 0.2);
     } else { // stacked: as far as the last stop that has come up past the lower third of the screen
       var reached = 0;
       stops.forEach(function (li, k) { if (li.getBoundingClientRect().top < vh * 0.7) reached = k; });
