@@ -666,7 +666,7 @@ footer.footer h2 { margin: 0 0 var(--gap-m); font-family: var(--body); font-size
 .slip-card { position: relative; max-width: 30rem; padding: var(--gap-l) var(--gap-xl) var(--gap-xl); color: var(--ink); text-align: center; background: #f7f7f8; box-shadow: 0 .4rem 1.5rem rgba(0, 0, 0, .45); rotate: -1deg; }
 .slip-card h1 { margin: 0 0 var(--gap-m); font-size: var(--size-heading); }
 /* The big 404: Tobi's ask, the one size on this page outside the four */
-.slip-card h1 span { display: block; font-family: "Antic Didone", Georgia, serif; font-size: clamp(6rem, 4rem + 10vw, 11rem); line-height: .9; }
+.slip-card h1 span { display: block; font-family: "Cinzel", Georgia, serif; font-size: clamp(5rem, 3rem + 9vw, 9.5rem); line-height: 1; }
 .slip-card p { margin: 0; font-size: var(--size-small); }
 
 /* Churchyard page */
