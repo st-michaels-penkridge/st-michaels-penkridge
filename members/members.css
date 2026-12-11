@@ -1104,3 +1104,4 @@ main:has(.m-auth-grid) .m-app { min-height: 0; }
   background: var(--black); color: #fff;
   font-size: var(--size-small); line-height: 1.4;
 }
+.m-resend[disabled] { cursor: default; text-decoration: none; color: inherit; }

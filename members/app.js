@@ -260,6 +260,30 @@
       add(box, form, back(signInChoices));
       setTimeout(function () { email.focus(); }, 0);
     }
+    // Supabase allows one email a minute per address, so the button waits out that minute, counting down
+    function resendButton(address) {
+      var b = h("button", { type: "button", class: "m-link m-resend" });
+      var left = 0, timer = null;
+      function tick() {
+        b.disabled = left > 0;
+        b.textContent = left > 0 ? "Send the link again in " + left + "s" : "Send the link again";
+        if (left-- <= 0) { clearInterval(timer); timer = null; }
+      }
+      function wait() { left = 60; if (timer) clearInterval(timer); tick(); timer = setInterval(function () { if (!b.isConnected) return clearInterval(timer); tick(); }, 1000); }
+      b.addEventListener("click", async function () {
+        if (b.disabled) return;
+        b.disabled = true;
+        try {
+          await api.sendLink(address);
+          say("A new link and code are on their way. The newest one is the one that works.", "ok");
+        } catch (err) {
+          say(err.message || String(err), "error");
+        }
+        wait();
+      });
+      wait();
+      return b;
+    }
     function askCode(address) {
       clear(box);
       say("");
@@ -270,6 +294,7 @@
         h("p", null, "If ", h("strong", { text: address }), " is on our list, a sign-in link is on its way. It works once, for the next hour. Check your junk folder if it hasn't come in a minute or two."),
         h("p", { text: "Or type the 6-digit code from the email:" }),
         field("Code from the email", code), go,
+        h("p", { class: "m-help" }, resendButton(address)),
         h("p", { class: "m-help" }, h("button", { type: "button", class: "m-link", text: "Use a different email address", onclick: askEmail })));
       form.addEventListener("submit", act(go, async function () {
         var v = code.value.replace(/\D/g, "");
