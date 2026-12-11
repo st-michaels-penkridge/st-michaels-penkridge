@@ -191,12 +191,20 @@
 
   // Google's own button, drawn to its branding rules: white, grey edge, the four-colour G, dark text
   var G_LOGO = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
-  function googleButton(label) {
+  // Remember on this device only whether someone last signed in with Google or email,
+  // so the Sign in card can tag that button "Last used"
+  var LAST_KEY = "members-last-signin";
+  function lastUsed() { try { return localStorage.getItem(LAST_KEY); } catch (e) { return null; } }
+  function rememberUsed(way) { try { localStorage.setItem(LAST_KEY, way); } catch (e) {} }
+  function tagLastUsed(b, way) { if (lastUsed() === way) { b.classList.add("is-last"); add(b, h("span", { class: "m-last", text: "Last used" })); } return b; }
+
+  function googleButton(label, remember) {
     var b = h("button", { type: "button", class: "m-google" });
     b.innerHTML = G_LOGO;
     add(b, h("span", { text: label }));
     b.addEventListener("click", act(b, async function () {
       if (api.providers.indexOf("google") < 0) throw new Error("Google sign-in isn't switched on yet. Please use email for now.");
+      if (remember) rememberUsed("google");
       await api.signInWith("google");
       if (api.mode === "demo") { state.signedIn = null; route(); }
     }));
@@ -223,7 +231,7 @@
       clear(box);
       add(box, h("h2", { id: "signin-title", text: "Sign in" }),
         h("p", { text: "Already on the rotas? Sign in to see your dates." }),
-        h("div", { class: "m-choices" }, googleButton("Sign in with Google"), emailButton("Sign in with email", askEmail)),
+        h("div", { class: "m-choices" }, tagLastUsed(googleButton("Sign in with Google", true), "google"), tagLastUsed(emailButton("Sign in with email", askEmail), "email")),
         api.mode === "demo" ? h("p", { class: "m-help", text: "Demo: either way works. Choose who to be in the bar above." }) : null,
         h("p", { class: "m-help", text: "With Google, use the account with the same email address the church has for you." }));
     }
@@ -240,15 +248,41 @@
         var v = email.value.trim();
         if (api.mode === "demo") {
           await api.demoSignIn();
+          rememberUsed("email");
           state.signedIn = null;
           return route();
         }
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) throw new Error("Please put in a full email address, like name@example.com.");
         await api.sendLink(v);
+        rememberUsed("email");
         askCode(v);
       }));
       add(box, form, back(signInChoices));
       setTimeout(function () { email.focus(); }, 0);
+    }
+    // Supabase allows one email a minute per address, so the button waits out that minute, counting down
+    function resendButton(address) {
+      var b = h("button", { type: "button", class: "m-link m-resend" });
+      var left = 0, timer = null;
+      function tick() {
+        b.disabled = left > 0;
+        b.textContent = left > 0 ? "Send the link again in " + left + "s" : "Send the link again";
+        if (left-- <= 0) { clearInterval(timer); timer = null; }
+      }
+      function wait() { left = 60; if (timer) clearInterval(timer); tick(); timer = setInterval(function () { if (!b.isConnected) return clearInterval(timer); tick(); }, 1000); }
+      b.addEventListener("click", async function () {
+        if (b.disabled) return;
+        b.disabled = true;
+        try {
+          await api.sendLink(address);
+          say("A new link and code are on their way. The newest one is the one that works.", "ok");
+        } catch (err) {
+          say(err.message || String(err), "error");
+        }
+        wait();
+      });
+      wait();
+      return b;
     }
     function askCode(address) {
       clear(box);
@@ -260,6 +294,7 @@
         h("p", null, "If ", h("strong", { text: address }), " is on our list, a sign-in link is on its way. It works once, for the next hour. Check your junk folder if it hasn't come in a minute or two."),
         h("p", { text: "Or type the 6-digit code from the email:" }),
         field("Code from the email", code), go,
+        h("p", { class: "m-help" }, resendButton(address)),
         h("p", { class: "m-help" }, h("button", { type: "button", class: "m-link", text: "Use a different email address", onclick: askEmail })));
       form.addEventListener("submit", act(go, async function () {
         var v = code.value.replace(/\D/g, "");

@@ -1095,3 +1095,13 @@ main:has(.m-auth-grid) .m-app { min-height: 0; }
 .m-google:hover { background: #f8f9fa; box-shadow: 0 1px 2px rgba(60, 64, 67, .3), 0 1px 3px 1px rgba(60, 64, 67, .15); }
 .m-google:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
 .m-google[disabled] { opacity: .55; cursor: progress; }
+
+/* "Last used" tag on the sign-in way this device used last time */
+.m-choices .is-last { position: relative; }
+.m-last {
+  position: absolute; top: 0; right: var(--gap-m); translate: 0 -50%;
+  padding: .1rem var(--gap-s); border-radius: 999px;
+  background: var(--black); color: #fff;
+  font-size: var(--size-small); line-height: 1.4;
+}
+.m-resend[disabled] { cursor: default; text-decoration: none; color: inherit; }
