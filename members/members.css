@@ -1072,3 +1072,26 @@ body[data-members] main :is(h1, h2, h3, legend) {
 .m-providers .m-btn { justify-self: stretch; }
 .m-or { display: flex; align-items: center; gap: var(--gap-m); margin: 0; color: var(--ink-soft); }
 .m-or::before, .m-or::after { content: ""; flex: 1; border-top: 1px solid var(--stone-line); }
+
+/* Signed out: the title at the top in the middle, then Sign in and Ask to join side by side (Tobi, 11 Dec 2026) */
+main:has(.m-auth-grid) .members-head { padding-top: var(--gap-xl); padding-bottom: var(--gap-l); text-align: center; }
+main:has(.m-auth-grid) .members-head h1 { margin: 0; font-size: var(--size-display); }
+main:has(.m-auth-grid) .m-app { min-height: 0; }
+.m-auth-grid { max-width: 60rem; margin: 0 auto; }
+@media (min-width: 860px) { .m-auth-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } }
+.m-auth h2 { margin-top: 0; }
+.m-choices { display: grid; gap: var(--gap-m); margin: var(--gap-l) 0 var(--gap-m); }
+.m-choices .m-btn { justify-self: stretch; }
+.m-email-btn { gap: .75rem; }
+
+/* Google's button, to Google's branding rules (light theme): white fill, #747775 edge, #1F1F1F text, the standard G */
+.m-google {
+  display: inline-flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; min-height: 3.25rem; padding: 0 var(--gap-l);
+  border: 1px solid #747775; border-radius: 0.75rem; background: #fff; color: #1f1f1f; cursor: pointer;
+  font: 500 var(--size-body)/1.2 Roboto, Arial, sans-serif; letter-spacing: .01em;
+  transition: background-color .15s ease-out, box-shadow .15s ease-out;
+}
+.m-google svg { flex: none; }
+.m-google:hover { background: #f8f9fa; box-shadow: 0 1px 2px rgba(60, 64, 67, .3), 0 1px 3px 1px rgba(60, 64, 67, .15); }
+.m-google:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
+.m-google[disabled] { opacity: .55; cursor: progress; }
