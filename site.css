@@ -3422,7 +3422,7 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
   .nav.is-aiming .nav-group:not(.is-aim):hover > .nav-menu { visibility: hidden; clip-path: inset(0 -2rem 100% -2rem); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .masthead .nav > a[data-nav="donate"]:is(:hover, :focus-visible) { scale: none; }
+  .masthead :is(.nav > a[data-nav="donate"], .nav-account):is(:hover, :focus-visible) { scale: none; }
   .masthead .nav > a, .masthead .nav-group-btn, .masthead .nav > a::before, .masthead .nav-group-btn::before,
   .nav-menu, .nav .nav-group > .nav-menu { transition: none !important; }
 }
@@ -3435,6 +3435,9 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
     transition: scale .3s cubic-bezier(.2, .8, .2, 1), background-color .15s ease-out;
   }
   .masthead .nav > a[data-nav="donate"]:is(:hover, :focus-visible) { scale: 1.07; }
+  /* Sign in mirrors it: grows right, up and down from the line */
+  .masthead .nav-account { transform-origin: left center; transition: scale .3s cubic-bezier(.2, .8, .2, 1), background-color .15s ease-out, color .15s ease-out; }
+  .masthead .nav-account:is(:hover, :focus-visible) { scale: 1.07; }
   .masthead .nav-account { margin-left: calc(-1 * var(--gap-m)); }
   /* Same height as Sign in, so Donate's square edge runs the full length of the line */
   .masthead .nav > a[data-nav="donate"], .masthead .nav-account { box-sizing: border-box; height: 2.9rem; min-height: 0; }
