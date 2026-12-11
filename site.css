@@ -3506,30 +3506,3 @@ footer.footer.m-foot { display: block; padding: var(--gap-xl) var(--edge); }
   .masthead .nav > a[data-nav="donate"]:hover:not(:focus-visible, :active), .masthead .nav-account:hover:not(:focus-visible, :active) { scale: none; }
   .masthead .nav > a:not([data-nav="donate"]):hover:not(:focus-visible)::before, .masthead .nav-group-btn:hover:not(:focus-visible)::before { transform: scaleX(0); }
 }
-
-/* Pull past the page (buttons.js): drag or keep scrolling past the top and a dove flies down on a white-to-blue sky;
-   past the bottom the footer's night sky carries on into dark purple and a candle lights. Tobi's picks, 11 Dec. */
-@property --pull-top { syntax: "<length>"; inherits: true; initial-value: 0px; }
-@property --pull-bot { syntax: "<length>"; inherits: true; initial-value: 0px; }
-html.pulling body > :is(.masthead, main, .footer) { translate: 0 calc(var(--pull-top) - var(--pull-bot)); }
-html.pull-settle { transition: --pull-top .55s cubic-bezier(.2, .8, .2, 1), --pull-bot .55s cubic-bezier(.2, .8, .2, 1); }
-.pull-scene { position: fixed; left: 0; right: 0; z-index: 39; display: flex; flex-direction: column; align-items: center; gap: var(--gap-xs); overflow: hidden; pointer-events: none; }
-.pull-scene svg { flex: 1 1 auto; min-height: 0; width: min(80vw, 22rem); }
-.pull-say { position: relative; font-family: var(--display); font-size: var(--size-heading); line-height: 1.2; opacity: 0; translate: 0 .4rem; transition: opacity .3s, translate .3s; }
-.pull-scene.is-done .pull-say { opacity: 1; translate: none; }
-.pull-top { top: 0; height: max(var(--pull-top), 0px); justify-content: flex-end; color: var(--ink); background: linear-gradient(#a9c9e6, #fff); }
-.pull-bot { bottom: 0; height: max(var(--pull-bot), 0px); justify-content: flex-start; color: #f3e3c2; background: #0c0a10; }
-/* The footer photo, mirrored at the footer's bottom edge so the sky runs on without a seam, then fading to dark purple and black */
-.pull-bot::before, .pull-bot::after { content: ""; position: absolute; left: 0; right: 0; top: 0; }
-.pull-bot::before { height: var(--foot-h, 30rem); background: url("images/opt/footer-night-1600.webp") 46% 35% / cover no-repeat; transform: scaleY(-1); }
-.pull-bot::after { bottom: 0; background: linear-gradient(rgba(36, 20, 48, 0), rgba(36, 20, 48, .9) 5rem, #0c0a10 14rem); }
-.pull-bot :is(svg, .pull-say) { position: relative; z-index: 1; }
-.pull-top .pull-say { margin-bottom: var(--gap-s); }
-.pull-flame { transform-origin: 60px 58px; transform-box: view-box; animation: flicker 1.6s ease-in-out infinite alternate; }
-html:not(.pulling) .pull-flame { animation-play-state: paused; }
-@keyframes flicker { 30% { scale: .94 1.05; } 60% { scale: 1.04 .96; rotate: 2deg; } }
-@media (prefers-reduced-motion: reduce) {
-  html.pull-settle { transition: none; }
-  .pull-say { transition: none; }
-  .pull-flame { animation: none; }
-}
