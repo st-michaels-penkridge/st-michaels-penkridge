@@ -146,8 +146,8 @@
       for (var c = 0; c < cols; c++) {
         slips.push({
           x: c * sw - (row % 2) * sw / 2, y: y, tilt: (rand() - 0.5) * 0.05,
-          left: setVerse(READINGS[n++ % READINGS.length], sw / 2 - 10, font), // a different verse inside each half
-          right: setVerse(READINGS[n++ % READINGS.length], sw / 2 - 10, font),
+          // four verses to a slip: one faint on the picture side of each half, another on the back of each half
+          faces: [0, 1, 2, 3].map(function () { return setVerse(READINGS[n++ % READINGS.length], sw / 2 - 10, font); }),
           fold: 0, target: 0, delay: 0, changed: 0
         });
       }
@@ -160,6 +160,10 @@
     var ox = half * sw / 2;
     ctx.drawImage(art, (s.x + ox) * dpr, s.y * dpr, sw / 2 * dpr, sh * dpr, ox, 0, sw / 2, sh);
     ctx.fillStyle = "rgba(255, 255, 255, .06)"; ctx.fillRect(ox, 0, sw / 2, sh / 2); // the light catching the paper
+    var v = s.faces[half];
+    ctx.font = v.font + "px 'Bellota Text', sans-serif";
+    ctx.fillStyle = "rgba(235, 238, 245, .11)"; // faint, so the picture still reads first
+    v.lines.forEach(function (l, i) { ctx.fillText(l, ox + 5, v.font + 3 + i * v.font * 1.15); });
   }
   function back(v, x) {
     ctx.fillStyle = "#dfe1e6"; ctx.fillRect(x, 0, sw / 2, sh);
@@ -189,7 +193,7 @@
     ctx.scale(c, 1); // swings over the crease in the middle
     var at; // where the half sits in this squeezed space, so it can be shaded
     if (c >= 0) { ctx.translate(-mid, 0); front(s, moving); at = moving * mid; }
-    else { ctx.scale(-1, 1); at = moving === 0 ? 0 : -mid; back(moving === 0 ? s.left : s.right, at); } // turned over, so unmirror the words
+    else { ctx.scale(-1, 1); at = moving === 0 ? 0 : -mid; back(s.faces[2 + moving], at); } // turned over, so unmirror the words
     ctx.fillStyle = "rgba(0, 0, 0, " + (1 - Math.abs(c)) * 0.45 + ")"; ctx.fillRect(at, 0, mid, sh);
     ctx.restore();
     ctx.fillStyle = "rgba(0, 0, 0, .35)"; ctx.fillRect(mid - 0.5, 0, 1, sh); // the crease
