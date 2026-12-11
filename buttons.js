@@ -347,7 +347,7 @@
   }, 5000);
 })();
 
-// Home: Your first Sunday journey. The line between the stops fills in gold as you scroll and stays filled,
+// Home: Your first Sunday journey. The line between the stops fills in silver as you scroll and stays filled,
 // starting once a good part of it is on screen and full once stop V reaches the middle; each stop's ring draws round when the line reaches it.
 // On wide screens the line is a curve through the points in data-points, and it leans gently sideways towards the mouse.
 (function () {
