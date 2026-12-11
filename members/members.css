@@ -359,10 +359,15 @@ body[data-members] main :is(h1, h2, h3, legend) {
   background: var(--stone);
 }
 
+/* Sized from the font itself so 6 digits always fit at any text size: 6 digits, 6 letter-spaces, the padding and the border */
 .m-code {
-  max-width: 11rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(6ch + 7 * 0.3em + 2 * var(--gap-m) + 4px); /* 7 = six letter-spaces plus the indent */
   font-size: var(--size-heading) !important;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.3em;
+  text-indent: 0.3em; /* balances the space after the last digit so the code sits centred */
   text-align: center;
 }
 
