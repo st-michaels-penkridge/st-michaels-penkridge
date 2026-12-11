@@ -3495,7 +3495,7 @@ footer.footer.m-foot { display: block; padding: var(--gap-xl) var(--edge); }
 /* Home: Your first Sunday as a journey (Tobi, 11 Dec 2026), from his spiral drawing on the design canvas.
    Five stops in the season colour (the Donate colour), each bigger than the last. A faint line joins them and fills in gold
    as you scroll (buttons.js), full once stop V reaches the middle of the screen. The line never runs under a stop it is not visiting.
-   Wide screens (1200px up): the spiral, laid out in a 1200px box and zoomed down to fit. Narrower: the stops stacked down the page with a short line between each.
+   Wide screens (1200px up): the spiral, laid out in a 1200px box shown at 80%, or smaller to fit. Narrower: the stops stacked down the page with a short line between each.
    The gold is Tobi's pick (a brass gold, as the Church of England brand has no gold). */
 .first-sunday { --gold: #c9a13b; display: grid; justify-items: center; gap: var(--gap-2xl); padding: var(--space) var(--edge); background: #fff; text-align: center; }
 .first-sunday h2 { margin: 0; font-size: var(--size-display); }
@@ -3520,7 +3520,7 @@ footer.footer.m-foot { display: block; padding: var(--gap-xl) var(--edge); }
 .journey h3::after { content: ""; display: block; width: 1.4rem; height: 1px; margin: var(--gap-s) auto; background: var(--gold); }
 .journey p { margin: 0; font-size: var(--size-small); line-height: 1.4; color: rgb(255 255 255 / .9); text-wrap: balance; }
 @media (min-width: 75rem) {
-  .journey-wrap { width: 1200px; height: var(--h); zoom: var(--k, 1); } /* buttons.js sets --k below 1 when the screen is narrower than the box */
+  .journey-wrap { width: 1200px; height: var(--h); zoom: var(--k, .8); } /* buttons.js sets --k: 80% of the drawing, less if the screen is narrower */
   .journey-line { display: block; position: absolute; inset: 0; width: 1200px; height: var(--h); overflow: visible; }
   .journey-base, .journey-fill { fill: none; stroke-width: 3; stroke-linecap: round; }
   .journey-base { stroke: var(--crimson); stroke-opacity: .14; }
