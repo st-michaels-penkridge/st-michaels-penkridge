@@ -391,3 +391,141 @@
     }, 1400);
   }, 5000);
 })();
+
+// Pull past the page: drag down at the very top (or keep scrolling up with a wheel or trackpad) and the page stretches
+// away like rubber to show a dove flying down with an olive sprig; past the bottom, a candle lights under the footer's
+// night sky. Let go and it springs back. The CSS draws and moves everything from --pull-top and --pull-bot.
+(function () {
+  var root = document.documentElement;
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var max = Math.min(260, window.innerHeight * 0.38);
+  var scenes = null, pull = { top: 0, bot: 0 }, timer = null;
+
+  var dove =
+    '<svg viewBox="0 0 220 160" preserveAspectRatio="xMidYMax meet"><defs>' +
+    '<linearGradient id="pull-wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e4edf6"/></linearGradient>' +
+    '<linearGradient id="pull-wf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d5e2ef"/><stop offset="1" stop-color="#eef3f8"/></linearGradient></defs>' +
+    '<g class="pull-dove" stroke="#b7c6d6" stroke-width=".8" stroke-linejoin="round">' +
+    '<path class="pull-far" d="M108 82C116 58 136 34 172 18C170 26 172 30 179 32C174 38 176 42 183 45C176 50 176 54 182 58C164 68 142 78 124 86Z" fill="url(#pull-wf)"/>' +
+    '<path d="M150 88C164 86 180 80 196 74C198 80 197 84 194 86C200 88 200 92 196 94C200 97 199 101 194 102C180 100 164 98 150 96Z" fill="url(#pull-wb)"/>' +
+    '<path d="M156 92L192 80M156 94L194 92M156 96L192 100" stroke="#cfdbe7" stroke-width=".7"/>' +
+    '<path d="M44 80C44 70 52 64 61 65C70 66 76 74 84 80C100 90 128 90 152 88C156 92 156 96 152 98C134 106 112 108 92 104C74 100 60 94 52 88C48 86 45 84 44 80Z" fill="url(#pull-wb)"/>' +
+    '<path d="M45 77L36 80L45 82Z" fill="#e0a35b" stroke="none"/><circle cx="53" cy="74" r="1.9" fill="#1d2430" stroke="none"/>' +
+    '<path d="M38 81C34 88 30 92 22 98" stroke="#5c7a40" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+    '<g fill="#7a9a55" stroke="none"><ellipse cx="33" cy="88" rx="6" ry="2.3" transform="rotate(-60 33 88)"/><ellipse cx="27" cy="94" rx="6" ry="2.3" transform="rotate(-25 27 94)"/>' +
+    '<ellipse cx="24" cy="90" rx="5" ry="2" transform="rotate(-80 24 90)"/><ellipse cx="20" cy="99" rx="5.5" ry="2.1" transform="rotate(-10 20 99)"/>' +
+    '<circle cx="30" cy="97" r="2" fill="#3f4a2a"/><circle cx="35" cy="93" r="1.7" fill="#3f4a2a"/></g>' +
+    '<g class="pull-near"><path d="M80 84C84 58 98 30 128 6C128 15 131 19 138 19C134 26 137 30 145 30C139 37 141 41 150 42C143 48 144 52 152 55C136 68 114 80 98 90Z" fill="url(#pull-wb)"/>' +
+    '<path d="M96 70C104 58 116 48 132 40M92 60C100 46 112 34 126 26M101 80C112 72 126 64 142 56" stroke="#d3dfeb" fill="none"/></g></g></svg>';
+
+  var candle =
+    '<svg viewBox="0 0 120 150" preserveAspectRatio="xMidYMin meet"><defs>' +
+    '<radialGradient id="pull-glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="pull-wax" x1="0" x2="1"><stop offset="0" stop-color="#e9dfcb"/><stop offset=".45" stop-color="#fbf6ec"/><stop offset="1" stop-color="#d9ccb2"/></linearGradient></defs>' +
+    '<circle class="pull-glow" cx="60" cy="50" r="50" fill="url(#pull-glow)"/>' +
+    '<rect x="47" y="62" width="26" height="74" rx="2" fill="url(#pull-wax)"/>' +
+    '<path d="M47 64C47 62 49 61 52 62C54 63 54 72 56 72C58 72 57 64 60 63L73 63V66C71 66 70 78 68 78C66 78 67 68 65 66H47Z" fill="#fbf6ec"/>' +
+    '<path d="M60 62V54" stroke="#2a2420" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<g class="pull-light"><path class="pull-flame" d="M60 30C66 40 68 47 65 53C63 57 57 57 55 53C52 47 54 40 60 30Z" fill="#ffb347"/>' +
+    '<path class="pull-flame" d="M60 42C63 47 63 51 61 54C60 55 59 55 58 54C57 51 57 47 60 42Z" fill="#fff4d6"/></g>' +
+    '<path d="M36 138C36 134 46 132 60 132C74 132 84 134 84 138C84 142 74 144 60 144C46 144 36 142 36 138Z" fill="#b8913f"/>' +
+    '<path d="M42 137H78" stroke="#e3c48e" stroke-width="1.2" stroke-linecap="round"/></svg>';
+
+  function build() {
+    scenes = {};
+    [["top", dove, "Peace be with you"], ["bot", candle, "The light of Christ"]].forEach(function (s) {
+      var box = document.createElement("div");
+      box.className = "pull-scene pull-" + s[0];
+      box.setAttribute("aria-hidden", "true");
+      box.innerHTML = s[1] + '<p class="pull-say">' + s[2] + "</p>";
+      document.body.appendChild(box);
+      scenes[s[0]] = box;
+    });
+  }
+
+  // Easy at first, stiffer the further it goes, never past max
+  function stretch(distance) { return max * (1 - 1 / (distance / max * 0.9 + 1)); }
+
+  function show(edge, distance) {
+    if (!scenes) build();
+    clearTimeout(timer);
+    var footer = document.querySelector("body > .footer");
+    if (footer) root.style.setProperty("--foot-h", footer.offsetHeight + "px");
+    root.classList.remove("pull-settle");
+    root.classList.add("pulling");
+    pull[edge] = stretch(distance);
+    root.style.setProperty("--pull-" + edge, pull[edge] + "px");
+    var t = Math.min(1, pull[edge] / (max * 0.62));
+    scenes[edge].classList.toggle("is-done", t >= 0.82);
+    if (edge === "top") {
+      var flap = still ? 0 : Math.sin(t * 14) * 26 * (1 - t * 0.6);
+      scenes.top.querySelector(".pull-dove").setAttribute("transform", "translate(0 " + (-50 * (1 - t)) + ")");
+      scenes.top.querySelector(".pull-near").setAttribute("transform", "rotate(" + flap + " 84 84)");
+      scenes.top.querySelector(".pull-far").setAttribute("transform", "rotate(" + (-flap * 0.6) + " 112 84)");
+    } else {
+      var lit = Math.max(0, Math.min(1, (t - 0.45) / 0.4));
+      scenes.bot.querySelector(".pull-light").setAttribute("opacity", lit);
+      scenes.bot.querySelector(".pull-glow").setAttribute("transform", "translate(60 50) scale(" + lit + ") translate(-60 -50)");
+    }
+  }
+
+  function release() {
+    if (!pull.top && !pull.bot) return;
+    pull.top = pull.bot = 0;
+    root.classList.add("pull-settle");
+    root.style.setProperty("--pull-top", "0px");
+    root.style.setProperty("--pull-bot", "0px");
+    clearTimeout(timer);
+    timer = setTimeout(function () { root.classList.remove("pulling", "pull-settle"); }, still ? 0 : 560);
+  }
+
+  function atTop() { return window.scrollY <= 0; }
+  function atBottom() { return window.innerHeight + window.scrollY >= root.scrollHeight - 1; }
+  function busy(target) {
+    return root.matches(".hint-down, .hint-up") || document.querySelector(".masthead.nav-open, dialog[open]") ||
+      (target.closest && target.closest("dialog, input, textarea, select"));
+  }
+
+  // Touch: the pull only starts when the finger first moves towards an edge the page is already at
+  var y0 = null, x0 = 0, edge = null;
+  window.addEventListener("touchstart", function (e) {
+    y0 = e.touches.length === 1 && !busy(e.target) ? e.touches[0].clientY : null;
+    x0 = y0 === null ? 0 : e.touches[0].clientX;
+    edge = null;
+  }, { passive: true });
+  window.addEventListener("touchmove", function (e) {
+    if (y0 === null) return;
+    var dy = e.touches[0].clientY - y0;
+    if (!edge) {
+      if (Math.abs(e.touches[0].clientX - x0) > Math.abs(dy)) { y0 = null; return; }
+      if (dy > 0 && atTop()) edge = "top";
+      else if (dy < 0 && atBottom()) edge = "bot";
+      else { y0 = null; return; }
+    }
+    e.preventDefault();
+    show(edge, Math.max(0, edge === "top" ? dy : -dy));
+  }, { passive: false });
+  window.addEventListener("touchend", function () { if (edge) release(); y0 = null; edge = null; });
+  window.addEventListener("touchcancel", function () { release(); y0 = null; edge = null; });
+
+  // Wheel and trackpad: only a fresh scroll that starts at the edge pulls, so a fling that reaches the top just stops
+  var wheelEdge = null, sum = 0, lastWheel = 0;
+  window.addEventListener("wheel", function (e) {
+    var now = Date.now(), fresh = now - lastWheel > 150;
+    lastWheel = now;
+    if (fresh) {
+      sum = 0;
+      wheelEdge = null;
+      if (!e.ctrlKey && !busy(e.target) && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        if (e.deltaY < 0 && atTop()) wheelEdge = "top";
+        else if (e.deltaY > 0 && atBottom()) wheelEdge = "bot";
+      }
+    }
+    if (!wheelEdge) return;
+    e.preventDefault();
+    sum = Math.max(0, sum + (wheelEdge === "top" ? -e.deltaY : e.deltaY));
+    show(wheelEdge, sum);
+    clearTimeout(timer);
+    timer = setTimeout(release, 180);
+  }, { passive: false });
+})();
