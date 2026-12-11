@@ -3425,3 +3425,9 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
   .masthead .nav > a, .masthead .nav-group-btn, .masthead .nav > a::before, .masthead .nav-group-btn::before,
   .nav-menu, .nav .nav-group > .nav-menu { transition: none !important; }
 }
+
+/* Donate sits flush against the line before Sign in, its shape a mirror of Sign in's (Tobi, 11 Dec 2026) */
+@media (min-width: 1024px) {
+  .masthead .nav > a[data-nav="donate"] { border-radius: .6rem 0 0 .6rem; }
+  .masthead .nav-account { margin-left: calc(-1 * var(--gap-m)); }
+}
