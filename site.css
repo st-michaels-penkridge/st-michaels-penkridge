@@ -9,8 +9,8 @@
 @font-face { font-family: "Bellota Text"; src: url("fonts/bellota-text-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Bellota Text"; src: url("fonts/bellota-text-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Bellota Text"; src: url("fonts/bellota-text-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
-/* The church's name in the home page hero only: Antic Didone (SIL Open Font Licence, fonts/OFL-Antic-Didone.txt), chosen by Tobi 11 Dec 2026 */
-@font-face { font-family: "Antic Didone"; src: url("fonts/antic-didone-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+/* The church's name in the home page hero only: Cinzel (SIL Open Font Licence, fonts/OFL-Cinzel.txt), Tobi's pick 11 Dec 2026 */
+@font-face { font-family: "Cinzel"; src: url("fonts/cinzel-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 
 :root {
   --paper: #ffffff;
@@ -65,6 +65,8 @@ body {
   font-family: var(--body);
   font-size: var(--size-body);
   line-height: 1.7;
+  /* Bellota's ff, fi, fl ligatures are swashy and read as a gap ("dif ferent") */
+  font-variant-ligatures: no-common-ligatures;
 }
 
 img {
@@ -2218,14 +2220,6 @@ html {
 /* The age of the church: words left, photo right */
 
 /* Visit: a clean closing section on white */
-.visit-compact { display: grid; gap: var(--gap-xl) var(--space); align-items: center; padding: var(--space) max(var(--edge), calc((100% - 76rem) / 2)); background: #fff; }
-.visit-compact h2 { margin: 0 0 var(--gap-m); font-size: var(--size-display); }
-.visit-compact address { margin: 0 0 var(--gap-s); font-size: var(--size-body); font-style: normal; }
-.visit-compact p { margin: 0; color: var(--ink-soft); }
-.visit-compact .actions { gap: var(--gap-m); }
-.visit-compact .map-facade { min-height: clamp(14rem, 24vw, 18rem); border-radius: 8px; background: #f3f1ed; }
-.visit-compact .visit-map iframe, .visit-compact .visit-map .map-fallback { min-height: 0; height: clamp(14rem, 24vw, 18rem); border-radius: 8px; }
-@media (min-width: 900px) { .visit-compact { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 
 /* Lists use a plain dash instead of a bullet */
 
@@ -2917,9 +2911,9 @@ h1, h2, h3 { font-weight: 400; letter-spacing: .02em; line-height: 1.15; }
 .hero-altar-inner { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap-l); }
 .hero-mark { width: 3.75rem; height: 3.75rem; color: var(--brass); }
 .home-v1 .hero-altar h1 {
-  margin: 0; max-width: 26ch; color: #fff; font-family: "Antic Didone", Georgia, serif; font-weight: 400;
-  /* The one size outside the four tokens: Tobi set 140px at 1440 wide on the design canvas, 11 Dec 2026 */
-  font-size: clamp(2.75rem, 1rem + 8.6vw, 8.75rem); line-height: 1.05; letter-spacing: 0; text-wrap: balance;
+  margin: 0; max-width: 26ch; color: #fff; font-family: "Cinzel", Georgia, serif; font-weight: 400;
+  /* The one size outside the four tokens: Tobi set 125px at 1440 wide (Cinzel) on the design canvas, 11 Dec 2026 */
+  font-size: clamp(2.45rem, .9rem + 7.68vw, 7.8125rem); line-height: 1.05; letter-spacing: 0; text-wrap: balance;
 }
 .hero-pill {
   margin-top: var(--gap-s); display: inline-flex; align-items: center; min-height: 2.9rem; padding: var(--gap-s) var(--gap-l);
@@ -3179,20 +3173,12 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
 }
 @media (prefers-reduced-motion: reduce) { .welcome-dialog, .lightbox, .welcome-dialog::backdrop, .lightbox::backdrop { transition: none; } }
 
-/* Your first Sunday is now a plain inline section next to Visit, not a floating tab/panel (Will, 22 Nov) */
-.first-sunday-inline { display: grid; gap: var(--gap-xl) var(--space); align-items: center; padding: var(--space) max(var(--edge), calc((100% - 76rem) / 2)) 0; background: #fff; }
-.first-sunday-inline figure { margin: 0; aspect-ratio: 4 / 3; }
-.first-sunday-inline img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.first-sunday-inline h2 { margin: 0 0 var(--gap-m); font-size: var(--size-display); }
-.first-sunday-inline p { margin: 0 0 var(--gap-m); color: var(--ink-soft); }
-.first-sunday-inline .actions { margin-top: var(--gap-l); }
-@media (min-width: 900px) { .first-sunday-inline { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 
 /* Every photo set into a page (not full-bleed backgrounds) gets Apple-style smooth corners.
    corner-shape works in Chrome and Edge; Safari and Firefox show a plain rounded corner instead. */
 :root { --photo-corner: 1.25rem; }
 @supports (corner-shape: squircle) { :root { --photo-corner: 3rem; } }
-:is(.sun-intro-photo, .first-sunday-inline, .hist-photo, .album, .grave-photo) img,
+:is(.sun-intro-photo, .join, .hist-photo, .album, .grave-photo) img,
 .carousel-viewport .gallery-thumb { overflow: hidden; border-radius: var(--photo-corner); corner-shape: squircle; }
 
 /* ===== Header and main menu, 10 Dec 2026 =====
@@ -3504,4 +3490,20 @@ footer.footer.m-foot { display: block; padding: var(--gap-xl) var(--edge); }
 @media (hover: none) and (min-width: 1024px) {
   .masthead .nav > a[data-nav="donate"]:hover:not(:focus-visible, :active), .masthead .nav-account:hover:not(:focus-visible, :active) { scale: none; }
   .masthead .nav > a:not([data-nav="donate"]):hover:not(:focus-visible)::before, .masthead .nav-group-btn:hover:not(:focus-visible)::before { transform: scaleX(0); }
+}
+
+/* Home: Sunday time and the way there, together, straight after the Life rows */
+.join { display: grid; gap: var(--gap-xl) var(--space); align-items: center; padding: var(--space) max(var(--edge), calc((100% - 76rem) / 2)); background: #fff; }
+.join figure { margin: 0; aspect-ratio: 4 / 3; }
+.join img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.join h2 { margin: 0 0 var(--gap-l); font-size: var(--size-display); }
+.join-facts { margin: 0; display: grid; gap: var(--gap-m); }
+.join-facts > div { display: grid; gap: var(--gap-xs); padding-top: var(--gap-m); border-top: 1px solid var(--stone-line); }
+.join-facts dt { color: var(--ink); }
+.join-facts dd { margin: 0; color: var(--ink-soft); }
+.join-facts address { font-style: normal; color: var(--ink); }
+.join .actions { margin-top: var(--gap-l); gap: var(--gap-m); }
+@media (min-width: 900px) {
+  .join { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .join-facts > div { grid-template-columns: 6rem 1fr; gap: var(--gap-m); }
 }
