@@ -299,7 +299,7 @@
     bar.className = "cookie-bar";
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Cookies");
-    bar.innerHTML = '<p>We use optional cookies, such as Google Maps for our map. You can change your mind at any time on our <a href="privacy.html#cookies">privacy page</a>.</p>' +
+    bar.innerHTML = '<p>We use optional cookies, such as Google Maps for our map. You can change your mind at any time on our <a href="/privacy.html#cookies">privacy page</a>.</p>' +
       '<div class="actions"><button type="button" class="btn-square btn-line" data-choice="accepted">Accept all</button>' +
       '<button type="button" class="btn-square btn-line" data-choice="rejected">Reject all</button></div>';
     bar.addEventListener("click", function (e) {
