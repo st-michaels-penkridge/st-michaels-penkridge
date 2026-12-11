@@ -3053,10 +3053,10 @@ h1, h2, h3 { font-weight: 400; letter-spacing: .02em; line-height: 1.15; }
 @media (prefers-reduced-motion: reduce) { .grave-search, .grave-search button { transition: none; } }
 
 /* Life at St Michael's, after Estrela Studio's "What we do" list (Tobi, 10 Dec 2026): rows edge to edge over the
-   organ photo, each one closed. With a mouse, resting on a row opens it into a full-width photo band with a line
-   about it. The motion is slow and soft, and waits a moment so sweeping the pointer past rows doesn't set them all
-   off. Phones have no hover, and rows opening under a thumb make the page jump, so there every row is open and
-   each band fades in as it scrolls into view. Keyboard focus opens a row too. */
+   organ photo, each one closed. With a mouse, resting on a row opens it to show its photo on the left, filling the
+   block from top to bottom, with a line about it beside it. The motion is slow and soft, and waits a moment so
+   sweeping the pointer past rows doesn't set them all off. Phones have no hover, and rows opening under a thumb make the page jump, so there every row is open and
+   each one fades in as it scrolls into view. Keyboard focus opens a row too. */
 .life { position: relative; overflow: hidden; padding-top: clamp(2.5rem, 4vw, 3.25rem); color: #fff; background: var(--black); }
 .life > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; opacity: .5; }
 .life::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(17, 17, 19, .7), rgba(17, 17, 19, .15)); }
@@ -3070,10 +3070,10 @@ h1, h2, h3 { font-weight: 400; letter-spacing: .02em; line-height: 1.15; }
 .life-arrow svg { width: 1.15rem; height: 1.15rem; }
 /* The closed part: a grid row that grows from 0 to its own height, so nothing has to be measured */
 .life-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .7s var(--ease); }
-.life-more-inner { position: relative; min-height: 0; overflow: hidden; opacity: 0; transition: opacity .7s var(--ease); }
-.life-more img { display: block; width: 100%; height: clamp(11rem, 24vw, 20rem); object-fit: cover; }
-.life-more-inner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(17, 17, 19, .75), rgba(17, 17, 19, 0) 65%); }
-.life-line { position: absolute; z-index: 1; left: var(--gutter); right: var(--gutter); bottom: clamp(.9rem, 2vw, 1.5rem); max-width: 40ch; font-size: clamp(1rem, .94rem + .3vw, 1.2rem); line-height: 1.45; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+/* Photo on the left, from the top of the opened block to the bottom with no gap, the line beside it */
+.life-more-inner { display: flex; align-items: stretch; gap: clamp(1.25rem, 3vw, 2.5rem); min-height: 0; overflow: hidden; padding-left: var(--gutter); padding-right: var(--gutter); opacity: 0; transition: opacity .7s var(--ease); }
+.life-more img { display: block; flex: none; width: clamp(9rem, 30vw, 24rem); height: clamp(8rem, 15vw, 13rem); object-fit: cover; }
+.life-line { align-self: center; max-width: 34ch; padding: 1rem 0; font-size: clamp(1rem, .94rem + .3vw, 1.2rem); line-height: 1.45; color: rgba(255, 255, 255, .9); }
 /* With a mouse the photo stays display:none until its row opens, so nobody downloads five photos they never
    look at; allow-discrete keeps it shown until the row has finished closing */
 @media (hover: hover) {
@@ -3086,8 +3086,8 @@ h1, h2, h3 { font-weight: 400; letter-spacing: .02em; line-height: 1.15; }
 .life-rows a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 @media (hover: none) {
   .life-more { grid-template-rows: 1fr; }
-  .life-more-inner { opacity: 1; }
-  .life-more img { height: 12rem; }
+  .life-more-inner { gap: 1rem; opacity: 1; }
+  .life-more img { width: 42%; height: auto; min-height: 7.5rem; }
   @supports (animation-timeline: view()) {
     .life-more-inner { animation: life-in linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
   }
