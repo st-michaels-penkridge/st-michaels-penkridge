@@ -3095,9 +3095,9 @@ h1, h2, h3 { font-weight: 400; letter-spacing: .02em; line-height: 1.15; }
 }
 
 /* The age of the church: the counter is the whole point, so it is big */
-.age { display: flex; flex-direction: column; align-items: center; padding: var(--gap-l) var(--edge); text-align: center; color: var(--black); background: #fff; }
-.age h2 { max-width: 22ch; margin: 0; font-size: var(--size-display); text-wrap: balance; }
-.age .counter { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap-l) var(--space); width: 100%; max-width: 68rem; margin: var(--gap-m) 0 0; padding: var(--gap-m) 0; }
+.age { display: flex; flex-direction: column; align-items: center; padding: var(--gap-m) var(--edge); text-align: center; color: var(--black); background: #fff; }
+.age h2 { max-width: 22ch; margin: 0; font-size: var(--size-body); text-wrap: balance; }
+.age .counter { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap-l) var(--space); width: 100%; max-width: 68rem; margin: var(--gap-s) 0 0; padding: var(--gap-s) 0; }
 .age .counter div { align-items: center; min-width: 2ch; }
 .age .counter strong { font-size: var(--size-display); color: inherit; }
 .age .counter div > span { margin-top: var(--gap-s); font-size: var(--size-body); color: inherit; }
