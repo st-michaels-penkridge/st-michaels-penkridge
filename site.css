@@ -3430,4 +3430,6 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
 @media (min-width: 1024px) {
   .masthead .nav > a[data-nav="donate"] { border-radius: .6rem 0 0 .6rem; }
   .masthead .nav-account { margin-left: calc(-1 * var(--gap-m)); }
+  /* Same height as Sign in, so Donate's square edge runs the full length of the line */
+  .masthead .nav > a[data-nav="donate"], .masthead .nav-account { box-sizing: border-box; height: 2.9rem; min-height: 0; }
 }
