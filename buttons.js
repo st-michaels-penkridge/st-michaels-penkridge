@@ -348,7 +348,7 @@
 })();
 
 // Home: Your first Sunday journey. The line between the stops fills in gold as you scroll and stays filled,
-// full once stop V reaches the middle of the screen; each stop's ring draws round when the line reaches it.
+// starting once a good part of it is on screen and full once stop V reaches the middle; each stop's ring draws round when the line reaches it.
 // On wide screens the line is a curve through the points in data-points, and it leans gently towards the mouse.
 (function () {
   var wrap = document.querySelector(".journey-wrap");
@@ -387,15 +387,15 @@
   var k = 1;
   function fit() { // zoom the 1200px box down to the space there is
     var box = wrap.parentElement, cs = getComputedStyle(box);
-    k = Math.min(1, (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 1200);
+    k = Math.min(0.8, (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 1200); // 80% of the drawing (Tobi, 11 Dec)
     wrap.style.setProperty("--k", k.toFixed(4));
   }
   function onScroll() {
     if (prog >= 1) return;
     var vh = window.innerHeight, p;
-    if (wide.matches) { // from the journey coming into view until stop V is in the middle of the screen
+    if (wide.matches) { // starts once the top of the journey is 40% of the way up the screen, full when stop V is in the middle
       var r = wrap.getBoundingClientRect(), y5 = P[at[at.length - 1]][1] * k, c5 = r.top + y5;
-      p = (vh * 0.85 + y5 - c5) / (vh * 0.35 + y5);
+      p = (vh * 0.4 + y5 - c5) / Math.max(120, y5 - vh * 0.1);
     } else { // stacked: as far as the last stop that has come up past the lower third of the screen
       var reached = 0;
       stops.forEach(function (li, k) { if (li.getBoundingClientRect().top < vh * 0.7) reached = k; });
