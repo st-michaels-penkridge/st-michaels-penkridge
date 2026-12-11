@@ -3462,16 +3462,15 @@ html:is(.hint-down, .hint-up) body { background: var(--black); }
 }
 
 /* ===== See-through footer, 11 Dec 2026 (Tobi's ask) =====
-   The footer is a photo (the tower at sunset), and everything in it sits on a soft, rounded, see-through dark card.
+   The footer is a photo (the tower under a night sky with a shooting star, Tobi's pick), and everything in it sits on a soft, rounded, see-through dark card.
    No blur: the photo shows through the tint, so it stays clear and light to draw. */
 .footer {
   padding: var(--gap-2xl) var(--edge) var(--gap-l);
-  background: var(--black) url("images/opt/life-notices-800.webp") center 30% / cover no-repeat;
+  background: var(--black) url("images/opt/footer-night-1600.webp") 46% 35% / cover no-repeat;
 }
-@media (min-width: 900px) { .footer { background-image: url("images/opt/life-notices-1600.webp"); } }
 .footer-card {
   max-width: 80rem; margin: 0 auto; padding: var(--gap-xl) var(--gap-xl) var(--gap-l);
-  background: rgba(17, 17, 19, .66); border: 1px solid rgba(255, 255, 255, .14); border-radius: 1.25rem;
+  background: rgba(17, 17, 19, .74); border: 1px solid rgba(255, 255, 255, .14); border-radius: 1.25rem;
 }
 .footer-card > .footer-base { margin-top: var(--gap-xl); color: rgba(255, 255, 255, .74); } /* 4.5:1 or better over the brightest part of the photo */
 @media (max-width: 600px) {
