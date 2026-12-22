@@ -1,10 +1,56 @@
 ---
+import blossom from '../assets/photos/tower-blossom.jpg';
+import Giving from '../components/Giving.astro';
 import PageHead from '../components/PageHead.astro';
-import ToBuild from '../components/ToBuild.astro';
 import Layout from '../layouts/Layout.astro';
+import { church } from '../lib/church';
 ---
 
 <Layout title="Give" description="Give to St Michael and All Angels, Penkridge: a monthly gift through the Parish Giving Scheme, one-off gifts, Gift Aid, gifts in memory and gifts in wills.">
-  <PageHead title="Give to St Michael's" lead="St Michael's has been at the heart of Penkridge for about 800 years. It is paid for mainly by the people who give to it." />
-  <ToBuild />
+  <PageHead title="Give to St Michael's" lead="St Michael's has been at the heart of Penkridge for about 800 years. It is paid for mainly by the people who give to it." photo={blossom} />
+
+  <section class="section stone">
+    <div class="wrap stack">
+      <h2>Give online</h2>
+      <Giving />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap stack">
+      <h2>What your gift does</h2>
+      <ul class="rows">
+        <li>Keeps the church open, heated, lit and insured for worship and for visitors</li>
+        <li>Cares for a Grade I building, from the roof and windows to the organ</li>
+        <li>Supports Sunday services, Messy Church, music, baptisms, weddings and funerals</li>
+        <li>Looks after the churchyard and its records, so families can find the people they love</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section stone">
+    <div class="wrap stack">
+      <h2>Other ways to give</h2>
+      <div class="grid">
+        <div>
+          <h3>In church</h3>
+          <p>Give during a service or when you visit the church. To give another way, call the parish office on <a href={church.phone.link}>{church.phone.display}</a>.</p>
+        </div>
+        <div>
+          <h3>Add Gift Aid</h3>
+          <p>If you pay UK income tax, Gift Aid adds 25p to every £1 you give, at no cost to you. Ask the parish office for a form.</p>
+          <a href="https://www.gov.uk/donating-to-charity/gift-aid">How Gift Aid works</a>
+        </div>
+        <div>
+          <h3>In memory</h3>
+          <p>Give in memory of someone buried in the churchyard or remembered at St Michael's. The parish office can help.</p>
+        </div>
+        <div>
+          <h3>In your will</h3>
+          <p>A gift in your will helps St Michael's for generations to come. Please speak to the parish office in confidence.</p>
+        </div>
+      </div>
+      <p class="small">The Parochial Church Council of St Michael and All Angels, Penkridge is a registered charity, number {church.charityNumber}.</p>
+    </div>
+  </section>
 </Layout>

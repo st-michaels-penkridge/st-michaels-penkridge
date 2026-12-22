@@ -7,7 +7,6 @@
   font-weight: 400;
   font-display: swap;
 }
-/* TODO: add Switzer 400 and 500 here once the official files are downloaded from fontshare.com */
 
 :root {
   --ink: #141416;
@@ -17,6 +16,7 @@
   --brass: #e3c48e;
   --line: color-mix(in srgb, currentColor 15%, transparent);
 
+  /* Fonts are still being chosen. These two lines are the only place to change them. */
   --font: "Switzer", system-ui, sans-serif;
   --font-name: "Cinzel", serif; /* the church's name only */
   --small: 1rem;
@@ -26,7 +26,7 @@
   --display: clamp(2.625rem, 3vw + 1.75rem, 5.25rem);
 
   --radius: 6px;
-  --space: clamp(4rem, 8vw, 7rem);
+  --space: clamp(4.5rem, 9vw, 8rem);
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
   --ease: 200ms ease-out;
 }
@@ -51,7 +51,10 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 h1, h2, h3 { font-weight: 500; line-height: 1.05; text-wrap: balance; }
 h1 { font-size: var(--display); }
 h2 { font-size: var(--heading); }
-h3 { font-size: var(--lead); line-height: 1.25; }
+h3, .small-heading { font-size: var(--lead); line-height: 1.25; }
+dl { margin: 0; }
+dt { font-size: var(--small); }
+dd { margin: 0; font-size: var(--lead); font-weight: 500; line-height: 1.3; }
 p { max-width: 65ch; text-wrap: pretty; }
 a { color: inherit; text-underline-offset: 0.2em; }
 img { display: block; max-width: 100%; height: auto; }
@@ -65,6 +68,43 @@ address { font-style: normal; }
 .stone { background: var(--stone); }
 .ink { background: var(--ink); color: var(--paper); }
 .ink :focus-visible { outline-color: var(--brass); }
+
+.backed { position: relative; isolation: isolate; overflow: hidden; }
+/* Two halves side by side, or one above the other on phones */
+.split { display: grid; gap: 2.5rem 4rem; align-items: center; }
+/* As many equal columns as fit */
+.grid { display: grid; width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.5rem 4rem; }
+/* Heading on the left, words on the right */
+.split.top { align-items: start; }
+.hairlines > * { padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.stack { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+.grid > *:not(figure) { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+.plain { padding: 0; list-style: none; }
+
+/* Dates and notices: rows split by hairlines */
+.rows { width: 100%; padding: 0; list-style: none; }
+.rows > li { display: grid; gap: 0.5rem 2.5rem; padding-block: 1.5rem; border-top: 1px solid var(--line); }
+.rows time { display: block; }
+.rows time { font-size: var(--small); }
+.rows time strong { display: block; color: var(--accent); font-size: 2.5rem; font-weight: 500; line-height: 1.1; }
+a[data-shape] { display: block; overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--radius); }
+a[data-shape="square"] { aspect-ratio: 1; }
+a[data-shape="landscape"] { aspect-ratio: 4 / 3; }
+a[data-shape] img { width: 100%; height: 100%; object-fit: cover; }
+figure { margin: 0; }
+.rows h3 + p { margin-top: 0.25rem; }
+
+@media (min-width: 60rem) {
+  .split { grid-template-columns: 1fr 1fr; }
+  .rows > li:has(time) { grid-template-columns: 12rem 1fr; }
+}
+
+/* Long reading pages: privacy, accessibility */
+.prose { max-width: 65ch; }
+.prose > * + * { margin-top: 1rem; }
+.prose h2 { margin-top: 3rem; font-size: var(--lead); }
+.prose > h2:first-child { margin-top: 0; }
 
 /* Text */
 .lead { max-width: 40ch; font-size: var(--lead); line-height: 1.4; }

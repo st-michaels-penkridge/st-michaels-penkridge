@@ -1,0 +1,22 @@
+---
+// The last thing on an inner page: one action, just above the footer
+interface Props {
+  title: string;
+  href: string;
+  action: string;
+}
+const { title, href, action } = Astro.props;
+---
+
+<section class="ink">
+  <div class="wrap">
+    <h2>{title}</h2>
+    <a class="button" {href}>{action}</a>
+  </div>
+</section>
+
+<style>
+  section { padding-block: clamp(4rem, 8vw, 7rem); border-bottom: 1px solid var(--line); }
+  .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; }
+  h2 { max-width: 18ch; }
+</style>

@@ -1,0 +1,42 @@
+---
+// How long the present church has stood, counted from St Michael's Day, 29 September 1226
+import { churchAge } from '../../lib/age';
+
+const age = churchAge(new Date());
+---
+
+<section class="section">
+  <div class="wrap">
+    <p class="years" data-age="years">{age.years}</p>
+    <div>
+      <h2>years of prayer in this place</h2>
+      <p class="lead">
+        and <span data-age="days">{age.days}</span> days, <span data-age="hours">{age.hours}</span> hours,{' '}
+        <span data-age="minutes">{age.minutes}</span> minutes and <span data-age="seconds">{age.seconds}</span> seconds since 1226.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { churchAge } from '../../lib/age';
+
+  const parts = [...document.querySelectorAll<HTMLElement>('[data-age]')];
+  function tick() {
+    const age = churchAge(new Date());
+    for (const part of parts) {
+      const value = String(age[part.dataset.age as keyof typeof age]);
+      if (part.textContent !== value) part.textContent = value;
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+
+<style>
+  .wrap { display: flex; flex-wrap: wrap; align-items: end; gap: 1.5rem 4rem; }
+  .wrap > div { flex: 1 1 26rem; }
+  .years { color: var(--accent); font-size: clamp(7.5rem, 14vw + 2.5rem, 17.5rem); font-weight: 500; line-height: 0.8; letter-spacing: -0.02em; }
+  .lead { margin-top: 1rem; }
+  [data-age] { font-variant-numeric: tabular-nums; }
+</style>

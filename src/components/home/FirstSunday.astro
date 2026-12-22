@@ -1,0 +1,51 @@
+---
+// The morning in three moments, edge to edge
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import altar from '../../assets/photos/bishop-at-altar.webp';
+import spring from '../../assets/photos/churchyard-spring.webp';
+
+const moments: { time: string; title: string; words: string; src?: ImageMetadata; alt?: string; coming?: string }[] = [
+  { time: 'Before 10:30', title: 'Come in', words: 'Find a seat wherever you like. Someone will usually say hello.', src: spring, alt: 'The church seen across a churchyard full of crocuses' },
+  { time: '10:30', title: 'Join in', words: 'The service follows Common Worship, with the organ and hymns. All the words are on the screens, and everyone is welcome to come up to the rail, for communion or a blessing.', src: altar, alt: "Holy Communion at the altar of St Michael's" },
+  { time: 'Between 11:30 and 12', title: 'Stay for a chat', words: 'Stay and talk if you like, or slip away quietly.', coming: 'people talking after the service' },
+];
+---
+
+<section class="ink" id="first-sunday">
+  <div class="wrap intro">
+    <h2>Your first Sunday, at <em>half past ten</em></h2>
+    <p class="lead">No need to book, and nobody expects you to know what to do.</p>
+  </div>
+  <ol class="plain">
+    {moments.map((moment) => (
+      <li>
+        {moment.src ? <Image src={moment.src} alt={moment.alt!} widths={[600, 1000, 1600]} sizes="100vw" quality={70} /> : <p class="coming">Photo coming soon: {moment.coming}</p>}
+        <div class="wrap">
+          <p class="time">{moment.time}</p>
+          <h3>{moment.title}</h3>
+          <p>{moment.words}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div class="wrap actions">
+    <a class="button" href="/sundays.html">More about Sundays</a>
+    <a href="/sundays.html#third-sunday">Children and the third Sunday</a>
+  </div>
+</section>
+
+<style>
+  section { padding-block: var(--space); }
+  .intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem 4rem; padding-bottom: 3rem; }
+  .intro h2 { max-width: 14ch; }
+  em, .time { color: var(--brass); font-style: normal; }
+  li { position: relative; display: flex; align-items: flex-end; min-height: clamp(26rem, 48vw, 42rem); isolation: isolate; }
+  li > :global(img), .coming { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .coming { display: grid; place-items: start center; max-width: none; padding-top: 6rem; background: #3a3833; }
+  li::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(20 20 22 / 0.9), rgb(20 20 22 / 0.6) 40%, transparent 80%); }
+  li .wrap { padding-block: 10rem clamp(2rem, 4vw, 3.5rem); }
+  li h3 { margin-block: 0.5rem; font-size: var(--heading); }
+  li .wrap p { max-width: 46ch; }
+  .actions { padding-top: 3rem; }
+</style>

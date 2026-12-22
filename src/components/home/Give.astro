@@ -1,0 +1,58 @@
+---
+// Church photos turn slowly around the giving choices as you scroll past
+import { Image } from 'astro:assets';
+import angels from '../../assets/photos/angel-window.webp';
+import crocuses from '../../assets/photos/churchyard-crocus.webp';
+import spring from '../../assets/photos/churchyard-spring.webp';
+import window from '../../assets/photos/east-window.webp';
+import blossom from '../../assets/photos/tower-blossom.jpg';
+import sunset from '../../assets/photos/tower-sunset.webp';
+import { church } from '../../lib/church';
+import Giving from '../Giving.astro';
+
+const photos = [blossom, window, crocuses, angels, sunset, spring];
+---
+
+<section class="section stone" id="give">
+  <ul class="ring plain" aria-hidden="true">
+    {photos.map((src) => <li><Image {src} alt="" width={300} height={300} fit="cover" /></li>)}
+  </ul>
+  <div class="wrap">
+    <h2>Help keep St Michael's <em>open</em></h2>
+    <p class="lead">Your gift keeps a Grade I church warm, lit and open for worship and for everyone in Penkridge.</p>
+    <div class="card"><Giving /></div>
+    <p class="small">Gift Aid adds 25p to every £1 if you pay UK tax. Registered charity {church.charityNumber}.</p>
+    <a href="/donate.html">More ways to give</a>
+  </div>
+</section>
+
+<style>
+  section { position: relative; display: grid; align-items: center; overflow: clip; }
+  .wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; text-align: center; }
+  h2 { max-width: 12ch; }
+  em { color: var(--accent); font-style: normal; }
+  .card { width: min(100%, 40rem); padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--radius); background: var(--paper); text-align: left; }
+  .ring { display: none; }
+
+  @media (min-width: 75rem) {
+    section { min-height: 78rem; }
+    .ring { position: absolute; top: 50%; left: 50%; display: block; margin: 0; }
+    .ring li { position: absolute; margin: -4.5rem; rotate: var(--angle); transform: translateX(34rem); }
+    .ring li:nth-child(1) { --angle: 30deg; }
+    .ring li:nth-child(2) { --angle: 90deg; }
+    .ring li:nth-child(3) { --angle: 150deg; }
+    .ring li:nth-child(4) { --angle: 210deg; }
+    .ring li:nth-child(5) { --angle: 270deg; }
+    .ring li:nth-child(6) { --angle: 330deg; }
+    .ring img { width: 9rem; height: 9rem; max-width: none; border-radius: var(--radius); rotate: calc(var(--angle) * -1); }
+  }
+  @media (min-width: 75rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      section { view-timeline: --give; }
+      .ring { animation: turn linear both; animation-timeline: --give; }
+      .ring img { animation: upright linear both; animation-timeline: --give; }
+    }
+  }
+  @keyframes turn { to { rotate: 60deg; } }
+  @keyframes upright { to { rotate: calc(var(--angle) * -1 - 60deg); } }
+</style>

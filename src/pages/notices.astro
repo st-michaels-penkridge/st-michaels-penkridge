@@ -1,10 +1,29 @@
 ---
+import sunset from '../assets/photos/tower-sunset.webp';
 import PageHead from '../components/PageHead.astro';
-import ToBuild from '../components/ToBuild.astro';
 import Layout from '../layouts/Layout.astro';
+import { eventList, noticeList, orEmpty, pictureList, readEvents, readNotices, readPictures } from '../lib/live';
+
+const pictures = await orEmpty(readPictures());
 ---
 
 <Layout title="Notices" description="News and notices from St Michael and All Angels, Penkridge, including pictures pinned up by the parish office.">
-  <PageHead title="Notices" />
-  <ToBuild />
+  <PageHead title="Notices" lead="News from the parish." photo={sunset} />
+
+  <section class="section">
+    <div class="wrap split">
+      <ul class="rows" aria-label="Notices" data-live="notices" set:html={noticeList(await orEmpty(readNotices()))} />
+      <div data-live-section hidden={!pictures.length}>
+        <ul class="plain grid" aria-label="Pinned pictures" data-live="pictures" set:html={pictureList(pictures)} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section stone">
+    <div class="wrap stack">
+      <h2>Coming up</h2>
+      <ol class="rows" data-live="events" set:html={eventList(await orEmpty(readEvents()))} />
+      <a class="button" href="/events.html">What's on</a>
+    </div>
+  </section>
 </Layout>

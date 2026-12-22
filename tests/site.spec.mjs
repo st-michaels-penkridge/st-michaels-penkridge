@@ -93,6 +93,47 @@ test('every address the old site had still works', async ({ request }) => {
   }
 });
 
+test('the map loads nothing from Google until someone asks for it', async ({ page }) => {
+  const google = [];
+  page.on('request', (request) => { if (/google/.test(new URL(request.url()).hostname)) google.push(request.url()); });
+  await page.route(/google\.com/, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Map</title>' }));
+  await page.goto('/visit.html', { waitUntil: 'networkidle' });
+  expect(google).toEqual([]);
+  await page.getByRole('button', { name: 'Show the map' }).click();
+  await expect(page.locator('iframe[title^="Google map"]')).toBeVisible();
+  await expect.poll(() => google.length).toBeGreaterThan(0);
+});
+
+test('dates and notices from the office appear on the page, and their text stays text', async ({ page }) => {
+  const rows = {
+    events: [{ starts_on: '2030-12-24', start_time: '15:00:00', title: 'Carols <b>', summary: 'Everyone welcome.' }],
+    notices: [{ title: 'Flower rota', body: '<img src=x onerror=alert(1)>', show_until: null }],
+    board_pictures: [],
+  };
+  await page.route(/supabase\.co\/rest/, (route) => {
+    const table = new URL(route.request().url()).pathname.split('/').pop();
+    return route.fulfill({ json: rows[table] ?? [], headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.goto('/notices.html');
+  await expect(page.getByRole('heading', { name: 'Carols <b>' })).toBeVisible();
+  await expect(page.getByText('Tuesday at 15:00. Everyone welcome.')).toBeVisible();
+  await expect(page.getByText('<img src=x onerror=alert(1)>')).toBeVisible();
+  await expect(page.locator('main img[src="x"]')).toHaveCount(0);
+});
+
+test('the page keeps its words when the members database is down', async ({ page }) => {
+  await page.route(/supabase\.co/, (route) => route.abort());
+  await page.goto('/events.html');
+  await expect(page.locator('[data-live="events"] li').first()).toBeVisible();
+});
+
+test('the QR codes around Penkridge still open the welcome', async ({ page }) => {
+  await page.goto('/?welcome=1');
+  await expect(page.getByRole('dialog', { name: 'Come and visit us' })).toBeVisible();
+  await page.getByRole('button', { name: 'Not today' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
 test('the menu opens, closes with Escape and reaches every page', async ({ page }) => {
   await page.goto('/visit.html');
   const menu = page.getByRole('navigation', { name: 'All pages' });

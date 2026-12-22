@@ -1,10 +1,94 @@
 ---
 import PageHead from '../components/PageHead.astro';
-import ToBuild from '../components/ToBuild.astro';
 import Layout from '../layouts/Layout.astro';
+import { orEmpty, pastList, readPastNotices } from '../lib/live';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+// Every picture in the folder, by file name
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/bygone/*.webp', { eager: true });
+const picture = (name: string) => files[`../assets/bygone/${name}.webp`].default;
+
+const past = await orEmpty(readPastNotices());
+
+const groups = [
+  {
+    title: 'The church through the years',
+    pictures: [
+      { name: 'parish-church-1915', alt: 'Sepia postcard of St Michael\'s across the road, with bare trees and a low churchyard wall', caption: '"Parish Church, Penkridge", a postcard from 1915' },
+      { name: 'valentine-postcard-1936', alt: 'The church seen across the churchyard, with headstones and a stone cross in front', caption: 'A Valentine\'s postcard of 1936' },
+      { name: 'east-end-street', alt: 'The east end of the church from the street, with a lamp post at the churchyard gate', caption: '"The Church, Penkridge, Staffs."' },
+      { name: 'church-lane-postcard', alt: 'Hand-coloured view along the road to the church, with houses on the left', caption: '"St. Michael\'s Church, Penkridge", coloured by hand' },
+      { name: 'two-boys-church-wall', alt: 'Two boys standing by the churchyard wall in front of the church', caption: 'Two boys by the churchyard wall' },
+      { name: 'penkridge-church-postcard', alt: 'Coloured postcard of the church behind trees, with two figures among the graves', caption: '"Penkridge Church"' },
+      { name: 'coloured-postcard-churchyard', alt: 'Coloured postcard of the church across the churchyard on a summer day', caption: '"St Michael and All Angels\' Church, Penkridge"' },
+      { name: 'tower-and-nave', alt: 'The tower and nave from the churchyard, with railed tombs in front', caption: 'The tower and nave from the churchyard' },
+      { name: 'churchyard-sepia-postcard', alt: 'The tower framed by the trees of the churchyard', caption: '"St. Michael\'s Church, Penkridge"' },
+      { name: 'coloured-postcard-graves', alt: 'Tinted postcard of the church with headstones and a cross in the foreground', caption: 'The church and churchyard, tinted by hand' },
+    ],
+  },
+  {
+    title: 'The nave and chancel',
+    pictures: [
+      { name: 'nave-1905', alt: 'Looking east along the nave between rows of pews to the iron screen', caption: 'Looking east to the chancel screen, 1905' },
+      { name: 'interior-postcard', alt: 'The nave and the wrought-iron chancel screen, with the east window beyond', caption: '"Interior of Penkridge Parish Church". The iron screen was made in 1778 for a house in South Africa' },
+      { name: 'littleton-tombs', alt: 'Alabaster tomb chests with carved effigies either side of a pillar', caption: 'The alabaster tombs of the Littleton family' },
+      { name: 'nave-engraving', alt: 'Engraving of the nave arcades with visitors walking between the pillars', caption: 'The nave in an old engraving' },
+    ],
+  },
+  {
+    title: 'In old engravings',
+    pictures: [
+      { name: 'engraving-near-stafford', alt: 'Engraving of the church and churchyard, signed "Penkridge Church near Stafford"', caption: '"Penkridge Church near Stafford"' },
+      { name: 'engraving-churchyard', alt: 'Engraving of the church with visitors among the graves', caption: 'The church and churchyard' },
+      { name: 'engraving-sepia', alt: 'Sepia engraving of the church with the tower on the left', caption: 'The church from the churchyard' },
+      { name: 'engraving-trees', alt: 'Engraving of the church among tall trees, with a curving path', caption: 'The church among the trees' },
+      { name: 'engraving-bridge', alt: 'Engraving of the church above a stone bridge, with a covered wagon on the road', caption: 'The church above the bridge' },
+    ],
+  },
+  {
+    title: 'Penkridge in the past',
+    pictures: [
+      { name: 'war-memorial-1921', alt: 'A crowd gathered at the foot of the war memorial for its unveiling', caption: 'The unveiling of Penkridge War Memorial by Lord Hatherton, 27 March 1921' },
+      { name: 'from-church-tower', alt: 'Rooftops of Penkridge and the fields beyond, seen from high up', caption: '"Penkridge from Church Tower"' },
+      { name: 'viaduct', alt: 'The arches of the railway viaduct, with the church tower in the distance', caption: '"The Viaduct, Penkridge, Staffs."' },
+      { name: 'seven-arches', alt: 'Coloured postcard of the railway viaduct across the meadows, with the church tower beyond', caption: '"The Seven Arches", the railway viaduct' },
+      { name: 'crown-bridge', alt: 'A street of old buildings, with the church tower behind the rooftops', caption: '"Crown Bridge, Penkridge"' },
+    ],
+  },
+];
 ---
 
 <Layout title="Bygone days" description="Old postcards, engravings and photographs of St Michael and All Angels and Penkridge, from the parish's collection.">
   <PageHead title="Bygone days" lead="St Michael's and Penkridge on old postcards, in engravings and in photographs from the parish's collection." />
-  <ToBuild />
+
+  <section class="section stone" data-live-section hidden={!past.length}>
+    <div class="wrap stack">
+      <h2>Past events</h2>
+      <ol class="rows" data-live="past" set:html={pastList(past)} />
+    </div>
+  </section>
+
+  {groups.map((group, index) => (
+    <section class:list={['section', { stone: index % 2 }]}>
+      <div class="wrap stack">
+        <h2>{group.title}</h2>
+        <div class="album">
+          {group.pictures.map((item) => (
+            <figure>
+              <Image src={picture(item.name)} alt={item.alt} />
+              <figcaption class="small">{item.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <style>
+    .album { width: 100%; columns: 22rem; column-gap: 2.5rem; }
+    figure { margin-bottom: 2.5rem; break-inside: avoid; }
+    img { width: 100%; border-radius: var(--radius); }
+    figcaption { margin-top: 0.75rem; }
+  </style>
 </Layout>

@@ -12,7 +12,10 @@ export const church = {
   geo: { latitude: 52.72503, longitude: -2.11776 },
   // TODO: confirm service pattern with Greg
   sunday: { time: '10:30', summary: 'Holy Communion, Sundays at 10:30', exception: 'except the third Sunday of the month' },
+  // TODO: the PCC sets up both accounts, then their public payment page addresses go here
+  giving: { once: '', monthly: '' },
   links: {
+    directions: 'https://www.google.com/maps/dir/?api=1&destination=52.72503,-2.11776',
     facebook: 'https://www.facebook.com/penkridgeparishchurch',
     achurchnearyou: 'https://www.achurchnearyou.com/church/4431/',
     gravefindr: 'https://gravefindr.co.uk/graveyards/st-michaels-penkridge',

@@ -1,0 +1,19 @@
+---
+// The two ways to give online. Each button appears once its link is filled in in src/lib/church.ts.
+import { church } from '../lib/church';
+
+const ways = [
+  { id: 'monthly', title: 'Give monthly', words: 'A regular gift helps the parish plan ahead.', link: church.giving.monthly },
+  { id: 'once', title: 'Give once', words: 'A one-off gift of any size helps keep the church open.', link: church.giving.once },
+];
+---
+
+<ul class="grid plain">
+  {ways.map((way) => (
+    <li id={way.id}>
+      <h3>{way.title}</h3>
+      <p>{way.words}</p>
+      {way.link ? <a class="button" href={way.link}>{way.title}</a> : <p><strong>Online giving is coming soon.</strong> Until then, call the parish office on <a href={church.phone.link}>{church.phone.display}</a>.</p>}
+    </li>
+  ))}
+</ul>

@@ -1,10 +1,85 @@
 ---
+import spring from '../assets/photos/churchyard-spring.webp';
 import PageHead from '../components/PageHead.astro';
-import ToBuild from '../components/ToBuild.astro';
 import Layout from '../layouts/Layout.astro';
+import { church } from '../lib/church';
+import { eventList, orEmpty, readEvents } from '../lib/live';
+
+const year = [
+  { name: 'Winter', dates: ['6 January, Epiphany', '2 February, Candlemas'] },
+  { name: 'Lent', dates: ['Ash Wednesday, the start of Lent', 'Mothering Sunday, the fourth Sunday of Lent'] },
+  { name: 'Easter', dates: ['Holy Week, from Palm Sunday to Good Friday', 'Easter Day', 'Ascension and Pentecost, 40 and 50 days after Easter'] },
+  { name: 'Autumn', dates: ['29 September, Michaelmas, our patronal festival', 'October, Harvest festival'] },
+  { name: 'November', dates: ['1 and 2 November, All Saints and All Souls', 'Remembrance Sunday'] },
+  { name: 'Advent and Christmas', dates: ['Advent Sunday, the start of the church year', '24 and 25 December, Christmas Eve and Christmas Day'] },
+];
 ---
 
 <Layout title="What's on" description="Sunday worship, Messy Church, coffee mornings and the main dates of the church year at St Michael and All Angels, Penkridge.">
-  <PageHead title="What's on" />
-  <ToBuild />
+  <PageHead title="What's on" lead="Services, gatherings and dates for your diary." photo={spring} />
+
+  <section class="section">
+    <div class="wrap stack">
+      <h2>Coming up</h2>
+      <ol class="rows" data-live="events" set:html={eventList(await orEmpty(readEvents()))} />
+      <p>Concerts, fundraisers and other parish events are posted on the <a href={church.links.facebook}>parish Facebook page</a>.</p>
+    </div>
+  </section>
+
+  <section class="section stone">
+    <div class="wrap stack">
+      <h2>Sundays and services</h2>
+      <div class="grid">
+        <div>
+          <h3>Sunday, {church.sunday.time}</h3>
+          <p>Holy Communion on the first, second, fourth and fifth Sundays of the month, usually finishing between 11:30 and 12.</p>
+          <a href="/sundays.html">More about Sundays</a>
+        </div>
+        <div>
+          <h3>Third Sunday</h3>
+          <p data-text="third_sunday">The pattern changes, so check the parish Facebook page for that week.</p>
+          <a href={church.links.facebook}>Parish Facebook page</a>
+        </div>
+        <div>
+          <h3>By arrangement</h3>
+          <p>Baptisms, weddings and funerals. Speak to the Rector on <a href={church.phone.link}>{church.phone.display}</a>.</p>
+          <a href="/life-events.html">Baptisms, weddings and funerals</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* TODO: add the days and times for Messy Church and coffee mornings */}
+  <section class="section">
+    <div class="wrap stack">
+      <h2 id="month-title">Messy Church and coffee mornings</h2>
+      <div class="grid">
+        <div>
+          <h3>Messy Church</h3>
+          <p>Church for families, with crafts and activities, a short celebration together and food to share. It's free, and children come with their grown-ups.</p>
+          <p data-text="messy_church_when">Dates coming soon. Until then, they are on the parish Facebook page.</p>
+        </div>
+        <div>
+          <h3>Coffee mornings</h3>
+          <p>Tea, coffee, cake and a chat in the church. Everyone is welcome, whether or not you come on Sundays.</p>
+          <p data-text="coffee_morning_when">Dates coming soon. Until then, they are on the parish Facebook page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section stone">
+    <div class="wrap stack">
+      <h2>Through the year</h2>
+      <p class="lead">The church year follows the seasons. Easter moves each year, so the dates in spring change with it.</p>
+      <div class="grid">
+        {year.map((season) => (
+          <div>
+            <h3>{season.name}</h3>
+            <ul class="plain">{season.dates.map((date) => <li>{date}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
 </Layout>

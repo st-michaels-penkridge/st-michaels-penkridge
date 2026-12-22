@@ -1,21 +1,31 @@
 ---
-// The top of every inner page: an ink band with the title and one lead sentence.
-// TODO: add the photo behind it once the church's own photos arrive
+// The top of every page: the title and one lead sentence, over a church photo when there is one
+import type { ImageMetadata } from 'astro';
+import Backdrop from './Backdrop.astro';
+
 interface Props {
   title: string;
   lead?: string;
+  /** The page's name in the menu, when the title says something else */
+  crumb?: string;
+  photo?: ImageMetadata;
 }
-const { title, lead } = Astro.props;
+const { title, lead, photo, crumb = title } = Astro.props;
 ---
 
-<div class="head ink">
+<div class:list={['head', 'ink', 'backed', { tall: photo }]}>
+  {photo && <Backdrop src={photo} first />}
   <div class="wrap">
+    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">{crumb}</span></nav>
     <h1>{title}</h1>
     {lead && <p class="lead">{lead}</p>}
+    <slot />
   </div>
 </div>
 
 <style>
   .head { display: flex; align-items: flex-end; min-height: 24rem; padding-block: 8.5rem clamp(3rem, 6vw, 5rem); }
+  .tall { min-height: min(38rem, 80svh); }
+  nav { margin-bottom: 1rem; font-size: var(--small); }
   .lead { margin-top: 1.25rem; }
 </style>

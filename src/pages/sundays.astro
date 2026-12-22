@@ -1,10 +1,62 @@
 ---
+import east from '../assets/photos/east-window.webp';
+import Closing from '../components/Closing.astro';
 import PageHead from '../components/PageHead.astro';
-import ToBuild from '../components/ToBuild.astro';
+import Photo from '../components/Photo.astro';
 import Layout from '../layouts/Layout.astro';
+import { church } from '../lib/church';
 ---
 
 <Layout title="Sundays" description="Sunday Holy Communion at 10:30 at St Michael and All Angels, Penkridge. What to expect on your first visit, children, and the third Sunday of the month.">
-  <PageHead title="Holy Communion at 10:30" lead="Every Sunday except the third, with the organ, hymns and the words on the screens. Everyone is welcome, whether it's your first time or you come every week." />
-  <ToBuild />
+  <PageHead title="Holy Communion at 10:30" lead="Every Sunday except the third, with the organ, hymns and the words on the screens. Everyone is welcome, whether it's your first time or you come every week." crumb="Sundays" photo={east} />
+
+  {/* TODO: confirm service pattern, finish time and the details below with Greg */}
+  <section class="section stone">
+    <div class="wrap stack">
+      <dl class="grid">
+        <div><dt>When</dt><dd>Sundays at {church.sunday.time}, {church.sunday.exception}</dd></div>
+        <div><dt>Finishes</dt><dd>Usually between 11:30 and 12</dd></div>
+        <div><dt>Where</dt><dd>{church.address.street}, {church.address.town} {church.address.postcode}</dd></div>
+      </dl>
+      <div class="actions">
+        <a class="button" href={church.links.directions}>Get directions</a>
+        <a href="/sundays.ics">Add to your calendar</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split top">
+      <h2>Your first Sunday</h2>
+      <div class="stack">
+        <p class="lead">There's no need to book, and nobody expects you to know what to do. Come in, find a seat wherever you like, and someone will usually say hello.</p>
+        <p>The service follows Common Worship, and all the words are up on the screens, so you can join in or simply listen. When it comes to communion, everyone is welcome to come up to the rail, either to receive it or for a blessing, and it's just as fine to stay in your seat.</p>
+        <p>It usually finishes between 11:30 and 12. Stay and chat if you'd like to, or slip away quietly. Either way, you'll be very welcome back.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><Photo coming="the nave on a Sunday morning" shape="band" /></div>
+
+  <section class="section">
+    <div class="wrap grid hairlines">
+      <div>
+        <h2 class="small-heading">Children</h2>
+        <p>Children are welcome at every service. For something made for families, Messy Church meets once a month, with crafts, a short celebration and food to share.</p>
+        <a href="/events.html#month-title">See what's on</a>
+      </div>
+      <div id="third-sunday">
+        <h2 class="small-heading">The third Sunday</h2>
+        <p data-text="third_sunday">On the third Sunday of the month the pattern changes. Check the parish Facebook page for that week's service and time.</p>
+        <a href={church.links.facebook}>Parish Facebook page</a>
+      </div>
+      <div>
+        <h2 class="small-heading">Big moments</h2>
+        <p>For baptisms, weddings and funerals, talk to the Rector. Each one can be arranged around you and your family.</p>
+        <a href="/life-events.html">Baptisms, weddings and funerals</a>
+      </div>
+    </div>
+  </section>
+
+  <Closing title="See you on Sunday" href="/visit.html" action="Plan your visit" />
 </Layout>

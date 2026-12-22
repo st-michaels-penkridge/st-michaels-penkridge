@@ -6,9 +6,11 @@ This is the static website for St Michael's Church, Penkridge, built with Astro 
 The site is being rewritten in `src/`. Plan: https://claude.ai/artifact/TnzQuFCPS6PxCXhaywzip2
 - `src/lib/church.ts` holds the church's facts and `src/lib/pages.ts` holds the page list. Change them there, never in a page.
 - `src/styles/global.css` holds the design rules. Reuse its variables and classes. Styles for one component go in that component.
+- `src/lib/live.ts` reads the dates and notices the office publishes from the members area.
+- `Photo.astro` shows a "coming soon" space until there is a church photo to put in it.
 - `public/` is copied to the site as it is. Photos go in `src/assets/` so Astro can resize them.
 - Every public address stays the same, such as `/visit.html`.
-- The `.html` pages, `site.css`, scripts and `images/` in the top folder are the old site, kept to copy from. Delete each one once its page is rebuilt.
+- `members/`, `site.css`, `buttons.js` and `images/` in the top folder are what's left of the old site, kept to copy from until the members area is rebuilt.
 
 ## The site
 - The churchyard page loads the gravefindr widget from gravefindr.co.uk. Do not rebuild or restyle it.

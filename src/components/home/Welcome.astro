@@ -1,0 +1,25 @@
+---
+// The QR codes around Penkridge open the home page with ?welcome=1, which shows this greeting
+import { church } from '../../lib/church';
+---
+
+<dialog id="welcome" aria-labelledby="welcome-title">
+  <div class="stack">
+    <h2 id="welcome-title">Come and visit us</h2>
+    <p>We'd love to see you. Holy Communion is every Sunday at {church.sunday.time}, {church.sunday.exception}.</p>
+    <p>{church.address.street}, {church.address.town} {church.address.postcode}</p>
+    <form class="actions" method="dialog">
+      <a class="button" href="/sundays.html">Plan a visit</a>
+      <button class="button" type="submit">Not today</button>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  if (new URLSearchParams(location.search).get('welcome') === '1') document.querySelector<HTMLDialogElement>('#welcome')?.showModal();
+</script>
+
+<style>
+  dialog { width: min(100% - 2.5rem, 34rem); padding: clamp(1.75rem, 5vw, 3rem); border: 0; border-radius: var(--radius); background: var(--paper); color: var(--ink); }
+  dialog::backdrop { background: rgb(20 20 22 / 0.7); }
+</style>

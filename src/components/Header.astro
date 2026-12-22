@@ -17,24 +17,18 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
     <a class="button donate" href="/donate.html">Donate</a>
   </div>
 
-  <nav class="menu" id="menu" popover aria-label="All pages">
-    <div class="wrap">
-      <button class="menu-button close" type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
-      <div class="groups">
-        {menu.map((group) => (
-          <div>
-            <p class="small">{group.title}</p>
-            <ul>
-              {group.pages.map((page) => (
-                <li>
-                  <a href={page.href} aria-current={current(page)}>{page.label}</a>
-                  {page.note && <span class="small">{page.note}</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+  <nav class="menu ink" id="menu" popover aria-label="All pages">
+    <div class="wrap bar">
+      <span class="name">{church.shortName}</span>
+      <button class="menu-button" type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
+    </div>
+    <div class="wrap grid groups">
+      {menu.map((group) => (
+        <div>
+          <p>{group.title}</p>
+          {group.pages.map((page) => <a href={page.href} aria-current={current(page)}>{page.label}</a>)}
+        </div>
+      ))}
     </div>
   </nav>
 </header>
@@ -56,33 +50,26 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
     font: 500 var(--small) / 1.2 var(--font);
     cursor: pointer;
   }
-  .donate { min-height: 3rem; padding-inline: 1.25rem; font-size: var(--small); }
+  .ink .donate { min-height: 3rem; padding-inline: 1.25rem; background: var(--accent); color: var(--paper); font-size: var(--small); }
 
+  /* Fills the screen. The browser handles opening, closing, Escape and focus. */
   .menu {
-    inset: 0 0 auto;
     width: 100%;
     max-width: none;
-    max-height: 100dvh;
-    margin: 0;
-    padding: 0 0 3rem;
+    height: 100dvh;
+    max-height: none;
+    padding: 0 0 5rem;
     overflow-y: auto;
     border: 0;
-    background: var(--paper);
-    color: var(--ink);
-    translate: 0 -100%;
-    transition: translate var(--ease), display 200ms allow-discrete, overlay 200ms allow-discrete;
+    opacity: 0;
+    transition: opacity var(--ease), display 200ms allow-discrete, overlay 200ms allow-discrete;
   }
-  .menu:popover-open { translate: 0 0; transition-duration: 300ms; }
-  @starting-style { .menu:popover-open { translate: 0 -100%; } }
-  .menu::backdrop { background: rgb(20 20 22 / 0.55); }
-  .menu :focus-visible { outline-color: var(--accent); }
-  .close { display: block; min-height: 5.5rem; margin-left: auto; }
-  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 2rem 4rem; }
-  .groups p { padding-bottom: 0.5rem; }
-  ul { padding: 0; list-style: none; }
-  li { border-top: 1px solid var(--line); }
-  .menu a { display: block; padding-block: 0.75rem; font-size: var(--lead); font-weight: 500; line-height: 1.25; }
-  li span { display: block; margin-top: -0.5rem; padding-bottom: 0.75rem; }
+  .menu:popover-open { opacity: 1; }
+  @starting-style { .menu:popover-open { opacity: 0; } }
+  .groups { padding-top: 2.5rem; }
+  .groups > div { gap: 0; }
+  .groups p { margin-bottom: 0.5rem; color: var(--brass); font-size: var(--small); }
+  .menu a { padding-block: 0.4rem; font-size: clamp(1.75rem, 1.5vw + 1.125rem, 2.5rem); font-weight: 500; line-height: 1.2; }
 
   @media (min-width: 60rem) {
     .top-links { display: flex; }

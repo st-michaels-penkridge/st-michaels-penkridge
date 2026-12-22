@@ -1,10 +1,53 @@
 ---
+import angels from '../assets/photos/angel-window.webp';
 import PageHead from '../components/PageHead.astro';
-import ToBuild from '../components/ToBuild.astro';
+import Photo from '../components/Photo.astro';
 import Layout from '../layouts/Layout.astro';
+import { church } from '../lib/church';
 ---
 
 <Layout title="Baptisms, weddings and funerals" description="Arrange a baptism, wedding or funeral at St Michael and All Angels, Penkridge. Speak to the Rector on 01785 714344.">
-  <PageHead title="Baptisms, weddings and funerals" lead="St Michael's has marked the big moments of Penkridge life for centuries. Whatever you're planning, the Rector will talk it through with you." />
-  <ToBuild />
+  <PageHead title="Baptisms, weddings and funerals" lead="St Michael's has marked the big moments of Penkridge life for centuries. Whatever you're planning, the Rector will talk it through with you." photo={angels} />
+
+  {/* TODO: confirm details, fees and how to book with the parish */}
+  <section class="section" id="baptism">
+    <div class="wrap split">
+      <div class="stack">
+        <h2>Baptism</h2>
+        <p>Baptism, sometimes called christening, welcomes a child or an adult into the Christian family. To arrange one, for your child or for yourself, talk to the Rector.</p>
+      </div>
+      <Photo coming="the font" />
+    </div>
+  </section>
+
+  <section class="section stone" id="weddings">
+    <div class="wrap split">
+      <div class="stack">
+        <h2>Weddings</h2>
+        <p>You can marry at St Michael's if you live in the parish or come to church here. You can also marry here if you have a family connection to the church, for example if you were baptised here or a parent or grandparent was married here.</p>
+        <p>The Rector can tell you whether you qualify and what happens next.</p>
+      </div>
+      <Photo coming="the church ready for a wedding" />
+    </div>
+  </section>
+
+  <section class="section" id="funerals">
+    <div class="wrap split">
+      <div class="stack">
+        <h2>Funerals</h2>
+        <p>A funeral can be held at St Michael's whether or not the person came to church. Your funeral director can contact us for you, or you can call the Rector yourself.</p>
+        <a href="/churchyard.html">Looking for a grave?</a>
+      </div>
+      <Photo coming="candles in the church" />
+    </div>
+  </section>
+
+  <section class="section ink">
+    <div class="wrap stack">
+      {/* TODO: confirm Rector's name and number with the parish */}
+      <h2>Talk to the Rector</h2>
+      <p class="lead">Gregory Yerbury will talk it through with you.</p>
+      <a class="button" href={church.phone.link}>Call {church.phone.display}</a>
+    </div>
+  </section>
 </Layout>

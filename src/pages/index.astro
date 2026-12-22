@@ -1,6 +1,12 @@
 ---
-import PageHead from '../components/PageHead.astro';
-import ToBuild from '../components/ToBuild.astro';
+import Counter from '../components/home/Counter.astro';
+import FindGrave from '../components/home/FindGrave.astro';
+import FirstSunday from '../components/home/FirstSunday.astro';
+import Give from '../components/home/Give.astro';
+import Hero from '../components/home/Hero.astro';
+import Life from '../components/home/Life.astro';
+import Visit from '../components/home/Visit.astro';
+import Welcome from '../components/home/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
 import { church } from '../lib/church';
 
@@ -30,6 +36,12 @@ const schema = {
   schema={schema}
 >
   <meta slot="head" name="google-site-verification" content="DA2nkxlQ_jVZA5p9bUD8pM1uSelxjWdw9MyORwkXgKI" />
-  <PageHead title={church.name} lead={church.sunday.summary} />
-  <ToBuild />
+  <Hero />
+  <Counter />
+  <Life />
+  <FirstSunday />
+  <FindGrave />
+  <Give />
+  <Visit />
+  <Welcome />
 </Layout>

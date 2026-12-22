@@ -1,10 +1,41 @@
 ---
 import PageHead from '../components/PageHead.astro';
-import ToBuild from '../components/ToBuild.astro';
 import Layout from '../layouts/Layout.astro';
+import { church } from '../lib/church';
 ---
 
 <Layout title="Privacy and cookies" description="How the St Michael's Penkridge website handles your information and cookies.">
-  <PageHead title="Privacy and cookies" lead="This website doesn't ask for your name or email. The only cookies come from Google's map, and only if you agree to them." />
-  <ToBuild />
+  <PageHead title="Privacy and cookies" lead="This website doesn't ask for your name or email. The only cookies come from Google's map, and only if you ask to see it." />
+
+  {/* TODO: the PCC needs to approve this wording before the new site goes live */}
+  <section class="section">
+    <div class="wrap">
+      <div class="prose">
+        <h2>Who we are</h2>
+        <p>This website is run by the Parochial Church Council (PCC) of St Michael and All Angels, Penkridge, registered charity {church.charityNumber}. The PCC is responsible for any personal information the parish holds.</p>
+
+        <h2>What this site collects</h2>
+        <p>Reading the website doesn't need any personal information. The website is hosted by GitHub, and the dates and notices on it come from Supabase, a database service. Like every web service, they record technical details such as your IP address to keep the site running and secure.</p>
+        <p>If you contact the parish by phone or email, we use your details only to reply to you.</p>
+
+        <h2 id="cookies">Cookies</h2>
+        <p>Our own pages don't set cookies, and we don't use advertising or tracking.</p>
+        <p>The map on the home page and the Visit page comes from Google Maps, which sets its own cookies. Nothing loads from Google until you press "Show the map", and it asks again each time you open a page.</p>
+        <p>If you sign in to the members area, your browser remembers that you are signed in, on your device only.</p>
+
+        <h2>Other services on this site</h2>
+        <ul>
+          <li><strong>Google Maps</strong> loads only if you press "Show the map". Google then uses your information under its own <a href="https://policies.google.com/privacy">privacy policy</a>.</li>
+          {/* TODO: ask Gravefindr whether its search sets any cookies */}
+          <li><strong>Gravefindr</strong> runs the churchyard search on the Find a grave page. When you search, your search is sent to Gravefindr.</li>
+        </ul>
+
+        <h2>The members area</h2>
+        <p>The members area for rotas and notices has its own <a href="/members/privacy.html">privacy notice</a>, which explains what it stores and why.</p>
+
+        <h2>Your rights</h2>
+        <p>You can ask to see, correct or delete any information the parish holds about you. Contact the parish office on <a href={church.phone.link}>{church.phone.display}</a>. You can also complain to the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner's Office</a>.</p>
+      </div>
+    </div>
+  </section>
 </Layout>

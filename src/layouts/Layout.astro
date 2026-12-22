@@ -44,6 +44,7 @@ const address = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.si
     {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />}
     <script>
       import '../scripts/season';
+      import '../scripts/live';
     </script>
   </head>
   <body>
