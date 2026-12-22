@@ -19,10 +19,10 @@ The members area lets church members sign in, see the rotas, mark the dates they
 - `supabase/tests/members.test.mjs` - end-to-end checks of who can do what (local only)
 - `supabase/config.toml` - settings for running it all locally with the Supabase CLI
 - `src/pages/members/` - the pages: `index` (sign in, your dates, swaps, away dates), `rota`, `editor`, `people`, `account`, and `privacy` (draft notice for the PCC)
-- `src/lib/live.ts` - the project address and public key
+- `src/lib/live.ts` also holds the project address and public key
 - `src/scripts/members/live.js` - all reads and writes. `demo.js` is the practice version that runs in the browser
 - `src/scripts/members/app.js` and the files beside it, `src/styles/members.css` - drawing the pages
-- `live-content.js` - fills Coming up, notices and service details on `events.html`, the notices and pinned pictures on the Notices page, and the kept past notices on Bygone days, from the database. If the database is not set up or cannot be reached, the dates written in the HTML stay
+- `src/lib/live.ts` and `src/scripts/live.ts` - put dates, notices, pictures and service details on the public pages, at build time and again in the browser
 
 ## Who can do what
 
