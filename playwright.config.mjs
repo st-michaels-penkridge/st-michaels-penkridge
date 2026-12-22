@@ -12,6 +12,8 @@ export default defineConfig({
   reporter: CI ? [['github'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: `http://localhost:${PORT}`,
+    // Pages are checked as they settle. The motion has its own tests.
+    contextOptions: { reducedMotion: 'reduce' },
     channel: 'chrome', // uses the installed Google Chrome, no extra download
   },
   projects: [

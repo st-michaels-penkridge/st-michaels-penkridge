@@ -149,9 +149,47 @@ test('the menu opens, closes with Escape and reaches every page', async ({ page 
   await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
 });
 
-for (const [season, colour] of Object.entries({ advent: '#4f2d5c', lent: '#4f2d5c', easter: '#7a5518', ordinary: '#7a2428' })) {
+for (const [season, colour] of Object.entries({ advent: '#4f2d5c', lent: '#4f2d5c', easter: '#7a5518', christmas: '#1f3d2b', ordinary: '#7a2428' })) {
   test(`the site takes the colour of the season: ${season}`, async ({ page }) => {
     await page.goto(`/?season=${season}`);
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe(colour);
   });
 }
+
+test.describe('with motion on', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+  test('the home page moves as you scroll and ends up readable', async ({ page }) => {
+    await page.goto('/');
+    const title = page.locator('h1');
+    const seen = () => title.evaluate((el) => Number(getComputedStyle(el.closest('.copy')).opacity));
+    expect(await seen(), 'the photo comes first').toBeLessThan(0.1);
+    await page.evaluate(() => scrollTo({ top: innerHeight * 1.15, behavior: 'instant' }));
+    await expect.poll(seen, 'then the name').toBe(1);
+    await page.locator('#visit h2').scrollIntoViewIfNeeded();
+    await expect(page.locator('#visit h2')).toHaveCSS('opacity', '1');
+    await expect(page.locator('[data-header]')).toHaveClass(/solid/);
+  });
+
+  test('the circling photos can be paused', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#give').scrollIntoViewIfNeeded();
+    const place = () => page.locator('[data-orbit] li').first().evaluate((el) => el.style.transform);
+    const before = await place();
+    await expect.poll(place).not.toBe(before);
+    await page.getByRole('button', { name: 'Pause the photos' }).click();
+    const paused = await place();
+    await page.waitForTimeout(300);
+    expect(await place()).toBe(paused);
+  });
+});
+
+test('the cards at the foot of a page move one at a time', async ({ page }) => {
+  await page.goto('/sundays.html');
+  const middle = page.locator('[data-slider] li.mid strong');
+  await expect(middle).toHaveText("Life's big moments");
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(middle).toHaveText('Find a grave');
+  await page.getByRole('button', { name: 'Previous' }).click();
+  await expect(middle).toHaveText("Life's big moments");
+});

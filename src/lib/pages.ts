@@ -35,8 +35,12 @@ export const menu: { title: string; pages: Page[] }[] = [
 const everyPage = menu.flatMap((group) => group.pages);
 const pick = (href: string) => everyPage.find((page) => page.href === href)!;
 
-// The four links beside the Menu button on wide screens
+// The links beside the Menu button on wide screens
 export const topLinks = ['/sundays.html', '/events.html', '/churchyard.html', '/visit.html'].map(pick);
+
+// The full-screen menu: what most people come for in large letters, everything else beside it
+export const mainPages = ['/sundays.html', '/events.html', '/life-events.html', '/churchyard.html', '/donate.html'].map(pick);
+export const otherPages = everyPage.filter((page) => !mainPages.includes(page));
 
 export const policies: Page[] = [
   { href: '/privacy.html', label: 'Privacy and cookies' },

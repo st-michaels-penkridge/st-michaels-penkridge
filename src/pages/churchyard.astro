@@ -1,6 +1,7 @@
 ---
 import crocuses from '../assets/photos/churchyard-crocus.webp';
 import Closing from '../components/Closing.astro';
+import More from '../components/More.astro';
 import PageHead from '../components/PageHead.astro';
 import Layout from '../layouts/Layout.astro';
 import { church } from '../lib/church';
@@ -16,6 +17,8 @@ import { church } from '../lib/church';
       <a href={church.links.gravefindr}>Open the search in Gravefindr</a>
     </div>
   </section>
+
+  <More />
 
   <Closing title="Help look after the churchyard" href="/donate.html" action="Give to St Michael's" />
 

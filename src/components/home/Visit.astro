@@ -1,21 +1,26 @@
 ---
 import { church } from '../../lib/church';
-import Map from '../Map.astro';
-
-const { street, town, post, postcode } = church.address;
 ---
 
 <section class="section" id="visit">
   <div class="wrap split">
+    <h2>Come and see us</h2>
     <div class="stack">
-      <h2>Visit</h2>
-      <address class="lead">{street}, {town}, {post} {postcode}</address>
-      <p>On St Michael's Square in the centre of Penkridge, a short walk from the railway station.</p>
+      <dl>
+        <dt>Where</dt><dd>{church.address.street}, {church.address.town} {church.address.postcode}</dd>
+        <dt>Sundays</dt><dd>Holy Communion at {church.sunday.time}</dd>
+        <dt>Third Sunday</dt><dd>A different pattern, so check that week's notices</dd>
+      </dl>
       <div class="actions">
         <a class="button" href={church.links.directions}>Get directions</a>
-        <a href="/visit.html">Plan your visit</a>
+        <a class="button ghost" href="/visit.html">Plan your visit</a>
       </div>
     </div>
-    <Map />
   </div>
 </section>
+
+<style>
+  .split { align-items: end; }
+  h2 { font-size: clamp(2.5rem, 5vw + 1rem, 5.25rem); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem 1.75rem; align-items: baseline; }
+</style>

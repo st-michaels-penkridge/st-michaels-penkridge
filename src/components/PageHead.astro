@@ -1,7 +1,7 @@
 ---
 // The top of every page: the title and one lead sentence, over a church photo when there is one
 import type { ImageMetadata } from 'astro';
-import Backdrop from './Backdrop.astro';
+import { Image } from 'astro:assets';
 
 interface Props {
   title: string;
@@ -13,8 +13,8 @@ interface Props {
 const { title, lead, photo, crumb = title } = Astro.props;
 ---
 
-<div class:list={['head', 'ink', 'backed', { tall: photo }]}>
-  {photo && <Backdrop src={photo} first />}
+<div class:list={['head', 'ink', 'backed', { tall: photo }]} data-head>
+  {photo && <Image src={photo} alt="" widths={[600, 1000, photo.width]} sizes="max(100vw, 150vh)" quality={65} loading="eager" fetchpriority="high" data-drift />}
   <div class="wrap">
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">{crumb}</span></nav>
     <h1>{title}</h1>
@@ -24,8 +24,11 @@ const { title, lead, photo, crumb = title } = Astro.props;
 </div>
 
 <style>
-  .head { display: flex; align-items: flex-end; min-height: 24rem; padding-block: 8.5rem clamp(3rem, 6vw, 5rem); }
-  .tall { min-height: min(38rem, 80svh); }
-  nav { margin-bottom: 1rem; font-size: var(--small); }
-  .lead { margin-top: 1.25rem; }
+  .head { display: flex; align-items: flex-end; min-height: 24rem; padding-block: 8.5rem clamp(2.5rem, 6vw, 5.5rem); }
+  .tall { min-height: 78dvh; }
+  img { position: absolute; inset: -8% 0; z-index: -2; width: 100%; height: 116%; object-fit: cover; }
+  .tall::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.75) 70%); }
+  nav { font-size: var(--small); }
+  h1 { max-width: 14ch; margin-top: 1rem; }
+  .lead { max-width: 46ch; margin-top: 1.25rem; }
 </style>

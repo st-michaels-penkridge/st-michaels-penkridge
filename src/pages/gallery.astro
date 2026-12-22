@@ -3,6 +3,7 @@ import altar from '../assets/photos/bishop-at-altar.webp';
 import spring from '../assets/photos/churchyard-spring.webp';
 import blossom from '../assets/photos/tower-blossom.jpg';
 import sunset from '../assets/photos/tower-sunset.webp';
+import More from '../components/More.astro';
 import PageHead from '../components/PageHead.astro';
 import Photo from '../components/Photo.astro';
 import Layout from '../layouts/Layout.astro';
@@ -120,6 +121,8 @@ const eras = [
       <a class="button" href="/bygone.html">See old postcards and engravings</a>
     </div>
   </section>
+
+  <More />
 
   <style>
     ol li + li { margin-top: 1rem; }

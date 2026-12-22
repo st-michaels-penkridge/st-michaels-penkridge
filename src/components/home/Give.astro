@@ -1,58 +1,99 @@
 ---
-// Church photos turn slowly around the giving choices as you scroll past
+// Church photos circle slowly round the two ways to give, the near ones larger and clearer
 import { Image } from 'astro:assets';
 import angels from '../../assets/photos/angel-window.webp';
+import altar from '../../assets/photos/bishop-at-altar.webp';
 import crocuses from '../../assets/photos/churchyard-crocus.webp';
 import spring from '../../assets/photos/churchyard-spring.webp';
 import window from '../../assets/photos/east-window.webp';
 import blossom from '../../assets/photos/tower-blossom.jpg';
 import sunset from '../../assets/photos/tower-sunset.webp';
 import { church } from '../../lib/church';
-import Giving from '../Giving.astro';
 
-const photos = [blossom, window, crocuses, angels, sunset, spring];
+const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
 ---
 
-<section class="section stone" id="give">
-  <ul class="ring plain" aria-hidden="true">
-    {photos.map((src) => <li><Image {src} alt="" width={300} height={300} fit="cover" /></li>)}
+<section class="ink" id="give">
+  <ul class="orbit plain" aria-hidden="true" data-orbit>
+    {photos.map((src) => <li><Image {src} alt="" width={240} height={300} fit="cover" /></li>)}
   </ul>
   <div class="wrap">
-    <h2>Help keep St Michael's <em>open</em></h2>
-    <p class="lead">Your gift keeps a Grade I church warm, lit and open for worship and for everyone in Penkridge.</p>
-    <div class="card"><Giving /></div>
+    <h2 data-rise>Help keep St&nbsp;Michael's open</h2>
+    <p class="lead" data-rise>Your gift keeps a Grade I church warm, lit and open for worship and for everyone in Penkridge.</p>
+    <div class="ways" data-rise>
+      <a class="button brass" href="/donate.html#monthly">Give monthly</a>
+      <a class="button ghost" href="/donate.html#once">Give once</a>
+    </div>
     <p class="small">Gift Aid adds 25p to every £1 if you pay UK tax. Registered charity {church.charityNumber}.</p>
-    <a href="/donate.html">More ways to give</a>
   </div>
+  <button class="pause small" type="button" hidden data-pause>Pause the photos</button>
 </section>
 
-<style>
-  section { position: relative; display: grid; align-items: center; overflow: clip; }
-  .wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; text-align: center; }
-  h2 { max-width: 12ch; }
-  em { color: var(--accent); font-style: normal; }
-  .card { width: min(100%, 40rem); padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--radius); background: var(--paper); text-align: left; }
-  .ring { display: none; }
+<script>
+  const orbit = document.querySelector<HTMLElement>('[data-orbit]')!;
+  const pause = document.querySelector<HTMLButtonElement>('[data-pause]')!;
+  const photos = [...orbit.children] as HTMLElement[];
+  const lap = 90_000;
+  let turned = 0;
 
-  @media (min-width: 75rem) {
-    section { min-height: 78rem; }
-    .ring { position: absolute; top: 50%; left: 50%; display: block; margin: 0; }
-    .ring li { position: absolute; margin: -4.5rem; rotate: var(--angle); transform: translateX(34rem); }
-    .ring li:nth-child(1) { --angle: 30deg; }
-    .ring li:nth-child(2) { --angle: 90deg; }
-    .ring li:nth-child(3) { --angle: 150deg; }
-    .ring li:nth-child(4) { --angle: 210deg; }
-    .ring li:nth-child(5) { --angle: 270deg; }
-    .ring li:nth-child(6) { --angle: 330deg; }
-    .ring img { width: 9rem; height: 9rem; max-width: none; border-radius: var(--radius); rotate: calc(var(--angle) * -1); }
+  function place() {
+    const wide = innerWidth >= 1000;
+    const across = wide ? Math.min(660, innerWidth * 0.45) : innerWidth * 0.4;
+    const down = wide ? Math.min(310, innerHeight * 0.4) : 90;
+    photos.forEach((photo, i) => {
+      const angle = (turned / lap + i / photos.length) * Math.PI * 2;
+      const near = (Math.sin(angle) + 1) / 2;
+      photo.style.transform = `translate(${Math.cos(angle) * across}px, ${Math.sin(angle) * down}px) scale(${0.7 + near * 0.4})`;
+      photo.style.opacity = String(0.35 + near * 0.6);
+      photo.style.zIndex = String(Math.round(near * 10));
+    });
   }
-  @media (min-width: 75rem) and (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      section { view-timeline: --give; }
-      .ring { animation: turn linear both; animation-timeline: --give; }
-      .ring img { animation: upright linear both; animation-timeline: --give; }
-    }
+  place();
+  addEventListener('resize', place);
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let seen = false;
+    let paused = false;
+    let last = 0;
+    let frame = 0;
+    const turn = (now: number) => {
+      turned += Math.min(now - last, 100);
+      last = now;
+      place();
+      frame = requestAnimationFrame(turn);
+    };
+    const update = () => {
+      cancelAnimationFrame(frame);
+      last = performance.now();
+      if (seen && !paused) frame = requestAnimationFrame(turn);
+    };
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      update();
+    }).observe(orbit.closest('section')!);
+    // Anything that moves for more than five seconds needs a way to stop it
+    pause.hidden = false;
+    pause.addEventListener('click', () => {
+      paused = !paused;
+      pause.textContent = paused ? 'Move the photos' : 'Pause the photos';
+      update();
+    });
   }
-  @keyframes turn { to { rotate: 60deg; } }
-  @keyframes upright { to { rotate: calc(var(--angle) * -1 - 60deg); } }
+</script>
+
+<style>
+  section { --size: 4rem; position: relative; overflow: hidden; padding-block: 19rem clamp(6rem, 14vw, 12.5rem); }
+  .orbit { position: absolute; top: 10.5rem; left: 50%; margin: 0; }
+  .orbit li { position: absolute; top: calc(var(--size) * -0.625); left: calc(var(--size) / -2); width: var(--size); }
+  .orbit img { width: 100%; aspect-ratio: 4 / 5; border-radius: var(--radius); object-fit: cover; }
+  .wrap { position: relative; z-index: 20; display: grid; justify-items: center; gap: 1.25rem; max-width: 40rem; text-align: center; }
+  h2 { font-size: clamp(2.5rem, 4vw + 1rem, 4.5rem); }
+  .ways { display: grid; gap: 0.6rem; width: 100%; max-width: 32rem; margin-top: 1rem; }
+  .pause { position: absolute; right: var(--gutter); bottom: 1rem; z-index: 20; min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+
+  @media (min-width: 33rem) { .ways { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1000px) {
+    section { --size: clamp(4.75rem, 8vw, 7.5rem); display: grid; align-content: center; min-height: 54rem; padding-block: 9rem; }
+    .orbit { top: 50%; }
+  }
 </style>

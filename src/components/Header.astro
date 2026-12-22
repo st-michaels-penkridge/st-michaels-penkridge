@@ -1,76 +1,88 @@
 ---
 import { church } from '../lib/church';
-import { menu, topLinks, type Page } from '../lib/pages';
+import { mainPages, otherPages, topLinks, type Page } from '../lib/pages';
 
 // Astro.url is /visit in development and /visit.html once built
 const here = Astro.url.pathname.replace(/(index)?(\.html)?$/, '');
 const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'page' : undefined);
 ---
 
-<header class="ink">
+<header data-header>
   <div class="wrap bar">
     <a class="name" href="/">{church.shortName}</a>
     <nav class="top-links" aria-label="Main">
       {topLinks.map((page) => <a href={page.href} aria-current={current(page)}>{page.label}</a>)}
     </nav>
-    <button class="menu-button" type="button" popovertarget="menu">Menu</button>
-    <a class="button donate" href="/donate.html">Donate</a>
+    <button class="menu-button" type="button" popovertarget="menu"><i aria-hidden="true"></i>Menu</button>
+    <a class="button give" href="/donate.html">Give</a>
   </div>
 
   <nav class="menu ink" id="menu" popover aria-label="All pages">
-    <div class="wrap bar">
-      <span class="name">{church.shortName}</span>
-      <button class="menu-button" type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
-    </div>
-    <div class="wrap grid groups">
-      {menu.map((group) => (
-        <div>
-          <p>{group.title}</p>
-          {group.pages.map((page) => <a href={page.href} aria-current={current(page)}>{page.label}</a>)}
-        </div>
-      ))}
+    <div class="wrap">
+      <div class="bar">
+        <span class="name">{church.shortName}</span>
+        <button class="menu-button" type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
+      </div>
+      <div class="pages">
+        <div class="large">{mainPages.map((page) => <a href={page.href} aria-current={current(page)}>{page.label}</a>)}</div>
+        <div class="others">{otherPages.map((page) => <a href={page.href} aria-current={current(page)}>{page.label}</a>)}</div>
+      </div>
+      <p class="facts"><span>{church.address.street}, {church.address.town} {church.address.postcode}</span> <span>{church.sunday.summary}</span></p>
     </div>
   </nav>
 </header>
 
+<script>
+  // The menu grows out of the button that opened it
+  const menu = document.querySelector<HTMLElement>('#menu')!;
+  const button = document.querySelector<HTMLElement>('[popovertarget="menu"]')!;
+  menu.addEventListener('beforetoggle', () => {
+    const { left, top, width, height } = button.getBoundingClientRect();
+    menu.style.setProperty('--x', `${left + width / 2}px`);
+    menu.style.setProperty('--y', `${top + height / 2}px`);
+  });
+</script>
+
 <style>
-  /* Lies over the photo at the top of each page */
-  header { position: absolute; inset: 0 0 auto; z-index: 2; background: none; }
-  .bar { display: flex; align-items: center; gap: 1.75rem; min-height: 5.5rem; }
-  .name { margin-right: auto; font: 400 1.25rem / 1.2 var(--font-name); text-decoration: none; }
-  .top-links { display: none; gap: 1.75rem; }
+  /* Clear over the photo at the top of each page, solid once you scroll past it */
+  header { position: fixed; inset: 0 0 auto; z-index: 40; color: var(--paper); transition: background-color 300ms, color 300ms; }
+  header.solid { background: rgb(255 255 255 / 0.95); color: var(--ink); box-shadow: 0 1px 0 var(--line); }
+  .bar { display: flex; align-items: center; gap: 1.75rem; min-height: 4.75rem; }
+  .name { margin-right: auto; font: 400 1.375rem / 1.2 var(--font-name); letter-spacing: 0.02em; text-decoration: none; white-space: nowrap; }
+  .top-links { display: none; gap: 1.625rem; }
+  .top-links a { padding-block: 0.75rem; font-size: var(--small); font-weight: 400; }
   .top-links a:not([aria-current], :hover), .menu a:not([aria-current], :hover) { text-decoration: none; }
-  .top-links a { padding-block: 0.75rem; font-size: var(--small); }
-  .menu-button {
-    min-height: 3rem;
-    padding: 0 0.25rem;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: 500 var(--small) / 1.2 var(--font);
-    cursor: pointer;
-  }
-  .ink .donate { min-height: 3rem; padding-inline: 1.25rem; background: var(--accent); color: var(--paper); font-size: var(--small); }
+  .menu-button { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 400 var(--small) / 1.2 var(--font); cursor: pointer; }
+  i { width: 1.375rem; height: 0.5rem; border-block: 1.5px solid; }
+  .give { min-height: 2.75rem; padding-inline: 1.125rem; }
 
   /* Fills the screen. The browser handles opening, closing, Escape and focus. */
   .menu {
+    --shut: circle(0 at var(--x, 90%) var(--y, 2.4rem));
     width: 100%;
     max-width: none;
     height: 100dvh;
     max-height: none;
-    padding: 0 0 5rem;
+    padding: 0;
     overflow-y: auto;
     border: 0;
-    opacity: 0;
-    transition: opacity var(--ease), display 200ms allow-discrete, overlay 200ms allow-discrete;
+    clip-path: var(--shut);
+    transition: clip-path 320ms cubic-bezier(0.55, 0, 0.75, 0.2), display 320ms allow-discrete, overlay 320ms allow-discrete;
   }
-  .menu:popover-open { opacity: 1; }
-  @starting-style { .menu:popover-open { opacity: 0; } }
-  .groups { padding-top: 2.5rem; }
-  .groups > div { gap: 0; }
-  .groups p { margin-bottom: 0.5rem; color: var(--brass); font-size: var(--small); }
-  .menu a { padding-block: 0.4rem; font-size: clamp(1.75rem, 1.5vw + 1.125rem, 2.5rem); font-weight: 500; line-height: 1.2; }
+  .menu:popover-open { clip-path: circle(150% at var(--x, 90%) var(--y, 2.4rem)); transition-duration: 500ms; transition-timing-function: var(--glide); }
+  @starting-style { .menu:popover-open { clip-path: var(--shut); } }
+  :global(html:has(#menu:popover-open)) { overflow: hidden; }
+  .menu > .wrap { display: grid; grid-template-rows: auto 1fr auto; min-height: 100%; padding-bottom: 2rem; }
+  .pages { display: grid; gap: 2rem 2.5rem; align-content: start; padding-block: 1.5rem; }
+  .large a { display: block; padding-block: 0.25rem; font: 400 clamp(2.375rem, 5vw + 1rem, 4.75rem) / 1.08 var(--font-head); }
+  .large a:hover { color: var(--brass); }
+  .others { display: grid; justify-items: start; align-content: start; gap: 0.25rem; }
+  .others a { padding-block: 0.4rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; max-width: none; font-size: var(--small); }
 
+  @media (min-width: 45rem) {
+    .pages { grid-template-columns: 1.3fr 1fr; align-content: center; }
+  }
   @media (min-width: 60rem) {
     .top-links { display: flex; }
   }

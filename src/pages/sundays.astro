@@ -1,6 +1,7 @@
 ---
 import east from '../assets/photos/east-window.webp';
 import Closing from '../components/Closing.astro';
+import More from '../components/More.astro';
 import PageHead from '../components/PageHead.astro';
 import Photo from '../components/Photo.astro';
 import Layout from '../layouts/Layout.astro';
@@ -11,8 +12,8 @@ import { church } from '../lib/church';
   <PageHead title="Holy Communion at 10:30" lead="Every Sunday except the third, with the organ, hymns and the words on the screens. Everyone is welcome, whether it's your first time or you come every week." crumb="Sundays" photo={east} />
 
   {/* TODO: confirm service pattern, finish time and the details below with Greg */}
-  <section class="section stone">
-    <div class="wrap stack">
+  <section class="stone facts">
+    <div class="wrap">
       <dl class="grid">
         <div><dt>When</dt><dd>Sundays at {church.sunday.time}, {church.sunday.exception}</dd></div>
         <div><dt>Finishes</dt><dd>Usually between 11:30 and 12</dd></div>
@@ -20,7 +21,7 @@ import { church } from '../lib/church';
       </dl>
       <div class="actions">
         <a class="button" href={church.links.directions}>Get directions</a>
-        <a href="/sundays.ics">Add to your calendar</a>
+        <a class="button ghost" href="/sundays.ics">Add to calendar</a>
       </div>
     </div>
   </section>
@@ -58,5 +59,13 @@ import { church } from '../lib/church';
     </div>
   </section>
 
-  <Closing title="See you on Sunday" href="/visit.html" action="Plan your visit" />
+  <More />
+
+  <Closing title="See you on Sunday" words={`${church.address.street}, ${church.address.town}. Everyone is welcome.`} href="/visit.html" action="Plan your visit" />
+
+  <style>
+    .facts .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 1.75rem 3rem; padding-block: 2.25rem; }
+    .facts dl { flex: 1 1 36rem; gap: 1.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+    .facts dl > div { gap: 0.25rem; }
+  </style>
 </Layout>
