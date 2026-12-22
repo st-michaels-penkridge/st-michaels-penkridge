@@ -1,0 +1,90 @@
+---
+import { church } from '../lib/church';
+import { menu, topLinks, type Page } from '../lib/pages';
+
+// Astro.url is /visit in development and /visit.html once built
+const here = Astro.url.pathname.replace(/(index)?(\.html)?$/, '');
+const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'page' : undefined);
+---
+
+<header class="ink">
+  <div class="wrap bar">
+    <a class="name" href="/">{church.shortName}</a>
+    <nav class="top-links" aria-label="Main">
+      {topLinks.map((page) => <a href={page.href} aria-current={current(page)}>{page.label}</a>)}
+    </nav>
+    <button class="menu-button" type="button" popovertarget="menu">Menu</button>
+    <a class="button donate" href="/donate.html">Donate</a>
+  </div>
+
+  <nav class="menu" id="menu" popover aria-label="All pages">
+    <div class="wrap">
+      <button class="menu-button close" type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
+      <div class="groups">
+        {menu.map((group) => (
+          <div>
+            <p class="small">{group.title}</p>
+            <ul>
+              {group.pages.map((page) => (
+                <li>
+                  <a href={page.href} aria-current={current(page)}>{page.label}</a>
+                  {page.note && <span class="small">{page.note}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </nav>
+</header>
+
+<style>
+  /* Lies over the photo at the top of each page */
+  header { position: absolute; inset: 0 0 auto; z-index: 2; background: none; }
+  .bar { display: flex; align-items: center; gap: 1.75rem; min-height: 5.5rem; }
+  .name { margin-right: auto; font: 400 1.25rem / 1.2 var(--font-name); text-decoration: none; }
+  .top-links { display: none; gap: 1.75rem; }
+  .top-links a:not([aria-current], :hover), .menu a:not([aria-current], :hover) { text-decoration: none; }
+  .top-links a { padding-block: 0.75rem; font-size: var(--small); }
+  .menu-button {
+    min-height: 3rem;
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 500 var(--small) / 1.2 var(--font);
+    cursor: pointer;
+  }
+  .donate { min-height: 3rem; padding-inline: 1.25rem; font-size: var(--small); }
+
+  .menu {
+    inset: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0 0 3rem;
+    overflow-y: auto;
+    border: 0;
+    background: var(--paper);
+    color: var(--ink);
+    translate: 0 -100%;
+    transition: translate var(--ease), display 200ms allow-discrete, overlay 200ms allow-discrete;
+  }
+  .menu:popover-open { translate: 0 0; transition-duration: 300ms; }
+  @starting-style { .menu:popover-open { translate: 0 -100%; } }
+  .menu::backdrop { background: rgb(20 20 22 / 0.55); }
+  .menu :focus-visible { outline-color: var(--accent); }
+  .close { display: block; min-height: 5.5rem; margin-left: auto; }
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 2rem 4rem; }
+  .groups p { padding-bottom: 0.5rem; }
+  ul { padding: 0; list-style: none; }
+  li { border-top: 1px solid var(--line); }
+  .menu a { display: block; padding-block: 0.75rem; font-size: var(--lead); font-weight: 500; line-height: 1.25; }
+  li span { display: block; margin-top: -0.5rem; padding-bottom: 0.75rem; }
+
+  @media (min-width: 60rem) {
+    .top-links { display: flex; }
+  }
+</style>

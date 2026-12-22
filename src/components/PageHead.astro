@@ -1,0 +1,21 @@
+---
+// The top of every inner page: an ink band with the title and one lead sentence.
+// TODO: add the photo behind it once the church's own photos arrive
+interface Props {
+  title: string;
+  lead?: string;
+}
+const { title, lead } = Astro.props;
+---
+
+<div class="head ink">
+  <div class="wrap">
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+  </div>
+</div>
+
+<style>
+  .head { display: flex; align-items: flex-end; min-height: 24rem; padding-block: 8.5rem clamp(3rem, 6vw, 5rem); }
+  .lead { margin-top: 1.25rem; }
+</style>

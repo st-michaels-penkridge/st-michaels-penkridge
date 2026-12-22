@@ -1,6 +1,14 @@
 # St Michael's Penkridge website - rules for every agent
 
-This is the static website for St Michael's Church, Penkridge: plain HTML, CSS and JavaScript, no build step. Tobi and Will look after it. Every agent working in this repo follows these rules.
+This is the static website for St Michael's Church, Penkridge, built with Astro into plain HTML, CSS and JavaScript. Tobi and Will look after it. Every agent working in this repo follows these rules.
+
+## The rebuild
+The site is being rewritten in `src/`. Plan: https://claude.ai/artifact/TnzQuFCPS6PxCXhaywzip2
+- `src/lib/church.ts` holds the church's facts and `src/lib/pages.ts` holds the page list. Change them there, never in a page.
+- `src/styles/global.css` holds the design rules. Reuse its variables and classes. Styles for one component go in that component.
+- `public/` is copied to the site as it is. Photos go in `src/assets/` so Astro can resize them.
+- Every public address stays the same, such as `/visit.html`.
+- The `.html` pages, `site.css`, scripts and `images/` in the top folder are the old site, kept to copy from. Delete each one once its page is rebuilt.
 
 ## The site
 - The churchyard page loads the gravefindr widget from gravefindr.co.uk. Do not rebuild or restyle it.
@@ -11,10 +19,10 @@ This is the static website for St Michael's Church, Penkridge: plain HTML, CSS a
 ## The four standards - every change meets all four
 
 ### 1. Fast
-- Plain HTML/CSS/JS only. No frameworks, libraries, build steps or new dependencies.
+- Astro builds the pages, and visitors get plain HTML, CSS and very little JavaScript. No other frameworks, libraries or new dependencies.
 - Write the least code that does the job cleanly. Readable beats clever: no golfed one-liners.
 - Reuse existing classes, components and CSS variables before adding new ones. Delete any code you replace. No duplicate rules, unused selectors or inline styles.
-- JavaScript only when HTML/CSS can't do it. Scripts load with `defer`. No JS for layout.
+- JavaScript only when HTML/CSS can't do it. No JS for layout.
 - Images: photos under 250KB, `width` and `height` set, `loading="lazy"` on anything below the first screen.
 - No new web fonts, third-party scripts or embeds unless the plan says so.
 
@@ -29,7 +37,7 @@ Agents flag legal issues. They never decide them. Tobi and the PCC sign off.
 ### 3. Errorless
 - Valid HTML, no broken internal links, no console errors, no missing files.
 - Works at 375px (phone) and desktop widths.
-- `npm test` re-tests the whole site: HTML validity, links, and every page on a phone and a desktop (errors, missing files, images, accessibility, page weight, members pages hidden from Google). No task is ticked until it passes, and nothing reaches main unless the same tests pass again on GitHub.
+- `npm run dev` shows the site while you work. `npm test` builds and re-tests the whole site: HTML validity, links, and every page on a phone and a desktop (errors, missing files, images, accessibility, page weight, members pages hidden from Google). No task is ticked until it passes, and nothing reaches main unless the same tests pass again on GitHub.
 - Never weaken, skip or delete a test to make it pass. Only Tobi changes `tests/site.config.mjs`.
 
 ### 4. Tasteful

@@ -1,0 +1,46 @@
+---
+import { church } from '../lib/church';
+import { menu, policies } from '../lib/pages';
+
+const { address, office, phone, links } = church;
+---
+
+<footer class="ink">
+  <div class="wrap">
+    <div class="columns">
+      <div>
+        <p class="name">{church.name}</p>
+        <address>{address.street}, {address.town}<br />{address.post} {address.postcode}</address>
+        <p>{church.sunday.summary}, {church.sunday.exception}</p>
+      </div>
+      <div>
+        <h2>Parish office</h2>
+        <address>{office.street}<br />{office.town} {office.postcode}</address>
+        <a href={phone.link}>{phone.display}</a>
+        <a href={links.facebook}>Parish Facebook page</a>
+      </div>
+      {menu.map((group) => (
+        <nav aria-label={`${group.title}, footer`}>
+          <h2>{group.title}</h2>
+          {group.pages.map((page) => <a href={page.href}>{page.label}</a>)}
+        </nav>
+      ))}
+    </div>
+    <div class="base">
+      {policies.map((page) => <a href={page.href}>{page.label}</a>)}
+      <a href={links.achurchnearyou}>Safeguarding</a>
+      <p>{church.legalName}. Registered charity {church.charityNumber}.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer { padding-block: 5rem 2.5rem; font-size: var(--small); }
+  .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 2.5rem; }
+  .columns > * { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  .name { font: 400 1.25rem / 1.3 var(--font-name); }
+  h2 { font-size: var(--small); line-height: 1.55; }
+  a { padding-block: 0.25rem; }
+  .base { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .base p { padding-block: 0.25rem; }
+</style>

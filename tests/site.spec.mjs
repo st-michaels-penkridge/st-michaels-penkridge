@@ -6,15 +6,14 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { LAUNCHED, PAGE_WEIGHT_KB, PRIVATE, SKIP_PAGES } from './site.config.mjs';
 
-const NOT_SITE = new Set(['node_modules', 'tests', 'test-results', 'playwright-report', 'supabase', 'scripts']);
+const SITE = 'dist';
 
-function findPages(dir = '.') {
+function findPages(dir = SITE) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    if (e.name.startsWith('.') || NOT_SITE.has(e.name)) return [];
     const path = join(dir, e.name);
     if (e.isDirectory()) return findPages(path);
     if (!e.name.endsWith('.html') || /^google[\w-]*\.html$/.test(e.name)) return [];
-    return ['/' + relative('.', path).split(sep).join('/')];
+    return ['/' + relative(SITE, path).split(sep).join('/')];
   });
 }
 
@@ -54,6 +53,16 @@ for (const path of pages) {
     if (PRIVATE.some((p) => path.startsWith(p))) expect.soft(noindex, 'private page stays hidden from Google (noindex)').toBeGreaterThan(0);
     else if (LAUNCHED) expect.soft(noindex, 'public page is not hidden from Google after launch').toBe(0);
 
+    const canonical = page.locator('link[rel="canonical"]');
+    if (noindex) expect.soft(await canonical.count(), 'hidden page has no canonical link').toBe(0);
+    else {
+      const address = `https://stmichaelspenkridge.co.uk${path.replace(/index\.html$/, '')}`;
+      expect.soft(await canonical.getAttribute('href'), 'canonical link is this page').toBe(address);
+      expect.soft(await page.locator('meta[name="description"]').getAttribute('content'), 'page has a description').toBeTruthy();
+      expect.soft(await page.locator('meta[property="og:image"]').count(), 'page has a sharing picture').toBe(1);
+    }
+    expect.soft(await page.locator('h1').count(), 'page has one main heading').toBe(1);
+
     if (project.name === 'phone') {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect.soft(overflow, 'no sideways scrolling on a phone').toBeLessThanOrEqual(1);
@@ -73,5 +82,35 @@ for (const path of pages) {
         .map((v) => `${v.id}: ${v.help} (${v.nodes.length}x, e.g. ${v.nodes[0]?.target.join(' ')})`);
       expect.soft(serious, 'no serious accessibility problems (WCAG 2.2 AA)').toEqual([]);
     }
+  });
+}
+
+test('every address the old site had still works', async ({ request }) => {
+  const old = ['', 'index', 'sundays', 'events', 'life-events', 'notices', 'bygone', 'gallery', 'visit', 'churchyard', 'donate', 'privacy', 'accessibility'];
+  for (const name of old) {
+    const path = name && `${name}.html`;
+    expect.soft((await request.get(`/${path}`)).status(), `/${path}`).toBe(200);
+  }
+});
+
+test('the menu opens, closes with Escape and reaches every page', async ({ page }) => {
+  await page.goto('/visit.html');
+  const menu = page.getByRole('navigation', { name: 'All pages' });
+  await expect(menu).toBeHidden();
+  await page.getByRole('button', { name: 'Menu' }).press('Enter');
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('link')).toHaveCount(10);
+  await expect(menu.getByRole('link', { name: 'Visit' })).toHaveAttribute('aria-current', 'page');
+  const { violations } = await new AxeBuilder({ page }).include('#menu').analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
+});
+
+for (const [season, colour] of Object.entries({ advent: '#4f2d5c', lent: '#4f2d5c', easter: '#7a5518', ordinary: '#7a2428' })) {
+  test(`the site takes the colour of the season: ${season}`, async ({ page }) => {
+    await page.goto(`/?season=${season}`);
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe(colour);
   });
 }

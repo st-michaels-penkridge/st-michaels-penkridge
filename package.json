@@ -2,22 +2,31 @@
   "name": "st-michaels-penkridge",
   "private": true,
   "scripts": {
-    "start": "npx --yes serve -l 3000",
-    "test:members": "node --test supabase/tests/members.test.mjs",
-    "test": "npm run test:html && npm run test:links && npm run test:pages",
-    "test:html": "html-validate \"**/*.html\"",
-    "test:links": "linkinator .",
-    "test:pages": "playwright test"
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "node tests/serve.mjs",
+    "test": "npm run build && npm run test:html && npm run test:links && npm run test:unit && npm run test:pages",
+    "test:html": "html-validate \"dist/**/*.html\"",
+    "test:links": "linkinator dist",
+    "test:unit": "node --test tests/*.test.mjs",
+    "test:pages": "playwright test",
+    "test:members": "node --test supabase/tests/members.test.mjs"
   },
   "devDependencies": {
-    "@supabase/supabase-js": "2.117.2",
-    "otplib": "12.0.1",
+    "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "^1.65.1",
+    "@supabase/supabase-js": "2.117.2",
     "html-validate": "^11.21.1",
-    "linkinator": "^8.1.0"
+    "linkinator": "^8.1.0",
+    "otplib": "12.0.1",
+    "typescript": "^5.9.3"
   },
   "engines": {
-    "node": ">=20"
-  }
+    "node": ">=22.23.4"
+  },
+  "dependencies": {
+    "astro": "^7.5.3"
+  },
+  "type": "module"
 }

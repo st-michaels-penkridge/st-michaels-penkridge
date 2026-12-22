@@ -5,6 +5,7 @@ const CI = !!process.env.CI;
 
 export default defineConfig({
   testDir: 'tests',
+  testMatch: '*.spec.mjs',
   fullyParallel: true,
   forbidOnly: CI,
   retries: 0, // a flaky pass is not a pass
