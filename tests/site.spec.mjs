@@ -93,15 +93,21 @@ test('every address the old site had still works', async ({ request }) => {
   }
 });
 
-test('the map loads nothing from Google until someone asks for it', async ({ page }) => {
-  const google = [];
-  page.on('request', (request) => { if (/google/.test(new URL(request.url()).hostname)) google.push(request.url()); });
-  await page.route(/google\.com/, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Map</title>' }));
-  await page.goto('/visit.html', { waitUntil: 'networkidle' });
-  expect(google).toEqual([]);
-  await page.getByRole('button', { name: 'Show the map' }).click();
-  await expect(page.locator('iframe[title^="Google map"]')).toBeVisible();
-  await expect.poll(() => google.length).toBeGreaterThan(0);
+test('the map is part of the site and loads nothing from anyone else', async ({ page }) => {
+  const others = [];
+  page.on('request', (request) => {
+    const { hostname, protocol } = new URL(request.url());
+    // The dates and notices come from the church's own database. Everything else should be this website.
+    if (protocol.startsWith('http') && hostname !== 'localhost' && !hostname.endsWith('.supabase.co')) others.push(request.url());
+  });
+  for (const path of ['/', '/visit.html']) {
+    await page.goto(path, { waitUntil: 'networkidle' });
+    const map = page.getByRole('img', { name: /^Map of Penkridge/ });
+    await map.scrollIntoViewIfNeeded();
+    await expect(map).toBeVisible();
+    await expect(page.getByRole('link', { name: 'OpenStreetMap contributors' })).toBeVisible();
+  }
+  expect(others).toEqual([]);
 });
 
 test('dates and notices from the office appear on the page, and their text stays text', async ({ page }) => {
@@ -169,6 +175,15 @@ test.describe('with motion on', () => {
     await page.locator('#visit h2').scrollIntoViewIfNeeded();
     await expect(page.locator('#visit h2')).toHaveCSS('opacity', '1');
     await expect(page.locator('[data-header]')).toHaveClass(/solid/);
+  });
+
+  test('scrolling down moves the row of old photos sideways', async ({ page }) => {
+    await page.goto('/');
+    const last = page.locator('[data-row] > :last-child');
+    await page.locator('[data-years]').evaluate((el) => scrollTo({ top: el.offsetTop, behavior: 'instant' }));
+    await expect(last).not.toBeInViewport();
+    await page.locator('[data-years]').evaluate((el) => scrollTo({ top: el.offsetTop + el.offsetHeight - innerHeight, behavior: 'instant' }));
+    await expect(last).toBeInViewport();
   });
 
   test('the circling photos can be paused', async ({ page }) => {

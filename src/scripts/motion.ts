@@ -9,6 +9,10 @@ const head = document.querySelector<HTMLElement>('[data-hero], [data-head]');
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 const drifting = all('[data-drift]');
 const moments = all('[data-moment]');
+const years = document.querySelector<HTMLElement>('[data-years]');
+const row = document.querySelector<HTMLElement>('[data-row]');
+// Without motion the row is swiped or scrolled by hand, so only then does it need to take the keyboard
+if (row && !still) row.removeAttribute('tabindex');
 
 function draw() {
   // The header is clear over the photo at the top of the page, and solid after it
@@ -21,6 +25,20 @@ function draw() {
     const name = clamp((grown - 0.35) / 0.4);
     hero.style.setProperty('--frame', String(1 - grown));
     hero.style.setProperty('--name', String(name));
+  }
+
+  // Scrolling down moves the row of old photos sideways, and each photo drifts a little inside its frame
+  if (years && row) {
+    const { top, bottom } = years.getBoundingClientRect();
+    if (bottom > 0 && top < innerHeight) {
+      const along = clamp(-top / Math.max(1, years.offsetHeight - innerHeight));
+      row.style.transform = `translateX(${-along * (row.scrollWidth - innerWidth)}px)`;
+      for (const photo of row.querySelectorAll<HTMLElement>('img')) {
+        const frame = photo.parentElement!.getBoundingClientRect();
+        const across = clamp((frame.left + frame.width / 2) / innerWidth - 0.5, -0.7, 0.7);
+        photo.style.setProperty('--drift', `${across * -10}%`);
+      }
+    }
   }
 
   // Photos drift slower than the page

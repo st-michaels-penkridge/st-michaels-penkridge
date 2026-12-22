@@ -31,6 +31,7 @@
   --radius: 6px;
   --space: clamp(4.5rem, 9vw, 8rem);
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --wrap: 85rem;
   --ease: 200ms ease-out;
   --glide: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -73,7 +74,7 @@ address { font-style: normal; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 /* Layout */
-.wrap { width: 100%; max-width: 85rem; margin-inline: auto; padding-inline: var(--gutter); }
+.wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--gutter); }
 .section { padding-block: var(--space); }
 .stone { background: var(--stone); }
 .ink { background: var(--ink); color: var(--paper); }
@@ -142,7 +143,6 @@ figure { margin: 0; }
 .button:hover { text-decoration: underline; }
 .button:active { scale: 0.97; }
 :is(.ink, .accent) .button { background: var(--paper); color: var(--ink); }
-.button.brass { background: var(--brass); color: var(--ink); }
 .button.ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
 
 /* Space held for a church photo that hasn't been taken yet */

@@ -16,6 +16,7 @@ export const church = {
   giving: { once: '', monthly: '' },
   links: {
     directions: 'https://www.google.com/maps/dir/?api=1&destination=52.72503,-2.11776',
+    map: 'https://www.openstreetmap.org/?mlat=52.72503&mlon=-2.11776#map=17/52.72503/-2.11776',
     facebook: 'https://www.facebook.com/penkridgeparishchurch',
     achurchnearyou: 'https://www.achurchnearyou.com/church/4431/',
     gravefindr: 'https://gravefindr.co.uk/graveyards/st-michaels-penkridge',

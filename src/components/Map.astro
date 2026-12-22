@@ -1,32 +1,22 @@
 ---
-// Google's map sets cookies, so nothing loads from Google until someone presses the button
+// A drawing of the streets round the church, kept on this site so that looking at it tells no other company anything.
+// Made from OpenStreetMap data (through Overture Maps, December 2026), which must always be credited.
+import Drawing from '../assets/map.svg';
 import { church } from '../lib/church';
-
-const { latitude, longitude } = church.geo;
-const map = `https://www.google.com/maps?${new URLSearchParams({ q: `${latitude},${longitude}`, z: '16', hl: 'en', output: 'embed' })}`;
 ---
 
-<div class="map" data-map={map}>
-  <p>The map comes from Google, which sets its own cookies, so it only loads if you ask for it.</p>
-  <button class="button" type="button">Show the map</button>
+<div class="map">
+  <Drawing role="img" aria-label="Map of Penkridge with St Michael's marked, a short walk north-east of the railway station" />
+  <p class="small"><a href={church.links.map}>Open a bigger map</a> <span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></p>
 </div>
 
-<script>
-  for (const box of document.querySelectorAll<HTMLElement>('[data-map]')) {
-    box.querySelector('button')?.addEventListener('click', () => {
-      const frame = document.createElement('iframe');
-      frame.title = "Google map showing St Michael's Church, Penkridge";
-      frame.src = box.dataset.map!;
-      box.replaceChildren(frame);
-      frame.focus();
-    });
-  }
-</script>
-
 <style>
-  .map { display: grid; place-content: center; justify-items: center; gap: 1rem; min-height: 22rem; padding: 2rem; border-radius: var(--radius); background: var(--stone); text-align: center; overflow: hidden; }
-  :global(.stone) .map { background: var(--paper); }
-  .map p { max-width: 34ch; }
-  .map:has(:global(iframe)) { display: block; padding: 0; }
-  .map :global(iframe) { display: block; width: 100%; height: 22rem; border: 0; }
+  .map { position: relative; min-height: 26rem; overflow: hidden; border-radius: var(--radius); background: var(--stone); color: var(--accent); }
+  .map :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; font-family: var(--font); }
+  p { position: absolute; right: 0; bottom: 0; left: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; max-width: none; padding: 0.6rem 1rem; background: rgb(255 255 255 / 0.92); color: var(--ink); }
+
+  /* The drawing shrinks on phones, so its street names grow to stay readable */
+  @media (max-width: 45rem) {
+    .map :global(text) { font-size: 1.4rem; }
+  }
 </style>

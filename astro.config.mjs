@@ -12,7 +12,7 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self' data: blob: https://stqfkdwxexrdwqvjhizh.supabase.co",
         "connect-src 'self' https://stqfkdwxexrdwqvjhizh.supabase.co",
-        "frame-src https://www.google.com https://gravefindr.co.uk",
+        "frame-src https://gravefindr.co.uk",
         "form-action 'self' https://gravefindr.co.uk",
         "object-src 'none'",
         "base-uri 'self'",

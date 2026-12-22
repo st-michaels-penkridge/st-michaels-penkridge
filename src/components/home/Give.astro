@@ -13,7 +13,7 @@ import { church } from '../../lib/church';
 const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
 ---
 
-<section class="ink" id="give">
+<section id="give">
   <ul class="orbit plain" aria-hidden="true" data-orbit>
     {photos.map((src) => <li><Image {src} alt="" width={240} height={300} fit="cover" /></li>)}
   </ul>
@@ -21,7 +21,7 @@ const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
     <h2 data-rise>Help keep St&nbsp;Michael's open</h2>
     <p class="lead" data-rise>Your gift keeps a Grade I church warm, lit and open for worship and for everyone in Penkridge.</p>
     <div class="ways" data-rise>
-      <a class="button brass" href="/donate.html#monthly">Give monthly</a>
+      <a class="button" href="/donate.html#monthly">Give monthly</a>
       <a class="button ghost" href="/donate.html#once">Give once</a>
     </div>
     <p class="small">Gift Aid adds 25p to every £1 if you pay UK tax. Registered charity {church.charityNumber}.</p>
