@@ -39,7 +39,7 @@ const privacy = () => h('a', { href: 'privacy.html', text: 'How we look after yo
 
 /** Swap what's in the form side for something else */
 function show(title, ...content) {
-  add(clear(main), h('h1', { text: title }), ...content);
+  add(clear(main), h('p', { class: 'm-help' }, h('a', { href: '/', text: '← Back to the website' })), h('h1', { text: title }), ...content);
 }
 
 export function signInPage() {
@@ -67,9 +67,7 @@ function choices() {
     h('p', { text: 'For rotas, notices and your details. No password needed.' }),
     api.google && [googleButton(), h('p', { class: 'm-or', text: 'or' })],
     form,
-    h('p', { class: 'm-help' }, 'New to the members area? ', link('Ask to join', askToJoin)),
-    h('p', { class: 'm-help' }, privacy()),
-    h('p', { class: 'm-help' }, h('a', { href: '/', text: 'Back to the website' })),
+    h('p', { class: 'm-help' }, 'New to the members area? ', link('Ask to join', askToJoin), '. ', privacy()),
   );
 }
 
