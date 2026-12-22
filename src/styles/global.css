@@ -2,8 +2,8 @@
    Five colours, five text sizes, one radius, one gap between sections. Nothing else gets added here without changing the rules. */
 
 @font-face {
-  font-family: "EB Garamond";
-  src: url("../assets/fonts/eb-garamond-400.woff2") format("woff2");
+  font-family: "Cinzel";
+  src: url("../assets/fonts/cinzel-400.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
@@ -19,7 +19,7 @@
   /* Fonts are still being chosen. These lines and the @font-face above are the only place to change them.
      Switzer's files join the site once it is chosen. Until then body text uses the device's own font. */
   --font: "Switzer", system-ui, sans-serif;
-  --font-head: "EB Garamond", Georgia, serif;
+  --font-head: "Cinzel", Georgia, serif;
   --font-name: var(--font-head);
   --text: #3a3a40;
   --small: 1rem;
@@ -61,7 +61,7 @@ h2 { font-size: var(--heading); }
 h3, .small-heading { font-size: clamp(1.5rem, 1vw + 1.125rem, 1.75rem); line-height: 1.2; letter-spacing: 0; }
 dl { margin: 0; }
 dt { font-size: var(--small); }
-dd { margin: 0; font: 400 1.5rem / 1.25 var(--font-head); }
+dd { margin: 0; font-size: var(--lead); font-weight: 400; line-height: 1.35; }
 p { max-width: 65ch; text-wrap: pretty; }
 :is(p, li) { color: var(--text); }
 .ink :is(p, li), .accent :is(p, li) { color: inherit; }
