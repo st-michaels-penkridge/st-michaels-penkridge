@@ -1,0 +1,163 @@
+// The members area, using its practice copy (/members/?demo) so no real data is touched.
+// The live version's sign-in is checked against a pretend Supabase.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const signIn = async (page, role) => {
+  await page.goto('/members/?demo');
+  if (role) await page.getByLabel('See it as').selectOption(role);
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(/^Good (morning|afternoon|evening), /);
+};
+const unlock = async (page) => {
+  await page.getByLabel('Code from your authenticator app').fill('123456');
+  await page.getByRole('button', { name: 'Unlock admin tools' }).click();
+  await expect(page.getByText('Admin tools unlocked.')).toBeVisible();
+};
+const checkAccessible = async (page) => {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+};
+const checkFits = async (page) => {
+  const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(extra, 'no sideways scroll').toBeLessThanOrEqual(0);
+};
+
+test('signs in with an emailed code and signs out', async ({ page }) => {
+  await page.goto('/members/?demo');
+  await checkAccessible(page);
+  await page.getByLabel('Email').fill('not an email');
+  await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+  await expect(page.getByText('Please put in a full email address')).toBeVisible();
+  await page.getByLabel('Email').fill('daniel@example.org');
+  await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Send the link again in \d+s/ })).toBeDisabled();
+  await checkAccessible(page);
+  await page.getByLabel(/6-digit code/).fill('123456');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Daniel');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+});
+
+test('someone new can ask to join', async ({ page }) => {
+  await page.goto('/members/?demo');
+  await page.getByRole('button', { name: 'Ask to join' }).click();
+  await page.getByLabel('Your name').fill('Alex Green');
+  await page.getByLabel('Email').fill('alex@example.org');
+  await checkAccessible(page);
+  await page.getByRole('button', { name: 'Ask to join' }).click();
+  await expect(page.getByRole('heading', { name: 'Thank you' })).toBeVisible();
+});
+
+test('a member asks for cover, changes their mind, and adds away dates', async ({ page }) => {
+  await signIn(page);
+  await expect(page.getByRole('link', { name: 'People' })).toHaveCount(0);
+  await page.getByRole('button', { name: "I can't make this" }).first().click();
+  await page.getByLabel(/^Why\?/).fill('Away that weekend');
+  await page.getByRole('button', { name: 'Ask the team' }).click();
+  await expect(page.getByText('Looking for cover')).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel the swap' }).click();
+  await expect(page.getByText('Looking for cover')).toHaveCount(0);
+
+  await page.getByText("Add dates you're away").click();
+  await page.getByLabel('From').fill('2099-08-01');
+  await page.getByLabel('To', { exact: true }).fill('2099-08-14');
+  await page.getByRole('button', { name: 'Add these dates' }).click();
+  await expect(page.getByRole('button', { name: /^Remove .*2099/ })).toBeVisible();
+});
+
+test('a member takes a date someone else can not make', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('button', { name: "I'll do it" }).click();
+  await page.getByRole('button', { name: "Yes, I'll do it" }).click();
+  await expect(page.getByText(/is now yours/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Can you cover?' })).toHaveCount(0);
+});
+
+test('a rota lead adds dates and puts someone on', async ({ page }) => {
+  await signIn(page, 'lead');
+  await page.goto('/members/rota.html');
+  await expect(page.getByRole('heading', { level: 1, name: 'AV team' })).toBeVisible();
+  await checkAccessible(page);
+  await checkFits(page);
+  await page.getByRole('button', { name: 'Add the dates' }).click();
+  await expect(page.getByText('Added 8 dates.')).toBeVisible();
+  const empty = page.getByRole('row').filter({ hasNot: page.locator('.m-chip') }).filter({ has: page.locator('select') }).first();
+  await empty.locator('select').selectOption({ label: 'Joy Bennett' });
+  await expect(page.locator('.m-chip', { hasText: 'Joy Bennett' }).last()).toBeVisible();
+});
+
+test('admin pages stay locked until the two-step code, then work', async ({ page }) => {
+  await signIn(page, 'admin');
+  await page.goto('/members/editor.html');
+  await expect(page.getByRole('heading', { name: 'Admin tools are locked' })).toBeVisible();
+  await unlock(page);
+
+  await page.getByText('Add a notice').click();
+  const form = page.locator('form', { has: page.getByRole('button', { name: 'Add the notice' }) });
+  await form.getByLabel('Title').fill('Choir <b>practice</b>');
+  await form.getByLabel('The notice', { exact: true }).fill('All welcome.');
+  await form.getByRole('button', { name: 'Add the notice' }).click();
+  await expect(page.getByRole('heading', { name: 'Choir <b>practice</b>' })).toBeVisible();
+
+  await page.getByText('Pin a picture').click();
+  await page.getByLabel('Picture', { exact: true }).setInputFiles('src/assets/photos/tower-blossom.jpg');
+  await expect.poll(() => page.locator('.m-crop img').evaluate((img) => img.naturalWidth), 'the preview shows').toBeGreaterThan(0);
+  await checkAccessible(page);
+  await checkFits(page);
+
+  await page.goto('/members/');
+  await expect(page.getByRole('link', { name: 'Choir <b>practice</b>' })).toBeVisible();
+  await checkAccessible(page);
+  await checkFits(page);
+
+  await page.goto('/members/people.html');
+  await page.getByLabel('Name', { exact: true }).fill('Alex Green');
+  await page.getByLabel('Email address').fill('alex@example.org');
+  await page.getByRole('button', { name: 'Send the invite' }).click();
+  await expect(page.getByText('Invite sent to alex@example.org.')).toBeVisible();
+  await checkAccessible(page);
+  await checkFits(page);
+});
+
+test('members can not open admin pages', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/members/people.html');
+  await expect(page.getByText('This page is for the parish office and other admins.')).toBeVisible();
+  await expect(page.getByLabel('Name')).toHaveCount(0);
+});
+
+test('my details saves a phone number', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/members/account.html');
+  await page.getByLabel('Phone (optional)').fill('07700 900456');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Saved.')).toBeVisible();
+  await checkAccessible(page);
+  await checkFits(page);
+});
+
+test.describe('the live version', () => {
+  test('never says whether an email address is a member', async ({ page }) => {
+    let asked;
+    await page.route(/supabase\.co\/auth\/v1\/otp/, (route) => {
+      const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+      asked = route.request().postDataJSON();
+      return route.fulfill({ status: 422, headers, json: { code: 'otp_disabled', msg: 'Signups not allowed for otp' } });
+    });
+    await page.goto('/members/');
+    await expect(page.getByText('Demo with made-up names')).toHaveCount(0);
+    await page.getByLabel('Email').fill('stranger@example.org');
+    await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+    expect(asked).toMatchObject({ email: 'stranger@example.org', create_user: false });
+  });
+
+  test('explains a sign-in link that has run out', async ({ page }) => {
+    await page.goto('/members/#error=access_denied&error_description=Email+link+is+invalid+or+has+expired');
+    await expect(page.getByText('That sign-in link has run out')).toBeVisible();
+  });
+});

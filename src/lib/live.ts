@@ -2,9 +2,9 @@
 // The build writes these into the pages so Google can read them, and src/scripts/live.ts refreshes them in the browser.
 // Both use the functions below, so there is only one version of each piece of HTML.
 
-const project = 'https://stqfkdwxexrdwqvjhizh.supabase.co';
+export const project = 'https://stqfkdwxexrdwqvjhizh.supabase.co';
 // This key is public by design. The database's own rules decide what it can read.
-const key = 'sb_publishable_TCvsk5QRMml5RV5M5urXDA_0c-ycHN9';
+export const key = 'sb_publishable_TCvsk5QRMml5RV5M5urXDA_0c-ycHN9';
 
 export interface ChurchEvent { starts_on: string; start_time: string | null; title: string; summary: string }
 export interface Notice { title: string; body: string; show_until: string | null }

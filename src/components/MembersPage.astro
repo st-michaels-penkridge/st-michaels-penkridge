@@ -1,0 +1,44 @@
+---
+// Every members page is this one, with a different `page`. src/scripts/members/app.js draws what's inside, once it knows who is signed in.
+import '../styles/members.css';
+import { Image } from 'astro:assets';
+import tower from '../assets/photos/tower-sunset.webp';
+import Layout from '../layouts/Layout.astro';
+import { church } from '../lib/church';
+
+interface Props {
+  title: string;
+  page: 'home' | 'rota' | 'editor' | 'people' | 'account';
+}
+const { title, page } = Astro.props;
+---
+
+<Layout {title} description={`The members area for people on the rotas at ${church.name}, Penkridge.`} hidden bare>
+  <div id="members-app" data-page={page}>
+    <main class="wrap m-loading" id="main">
+      <h1>Members area</h1>
+      <p>Loading the members area.</p>
+      <noscript><p>The members area needs JavaScript switched on in your browser.</p></noscript>
+    </main>
+  </div>
+  <template id="members-photo">
+    <div class="m-photo ink">
+      <Image src={tower} alt="" widths={[600, 1000, 1600]} sizes="(min-width: 60rem) 50vw, 100vw" quality={70} loading="eager" />
+      <p>{church.shortName}</p>
+      <p>Members area for the church family</p>
+    </div>
+  </template>
+  <footer class="m-foot m-no-print">
+    <div class="wrap">
+      <p>Stuck? Call the parish office on <a href={church.phone.link}>{church.phone.display}</a>.</p>
+      <a href="/members/privacy.html">How we look after your details</a>
+      <a href="/accessibility.html">Accessibility</a>
+      <a href="/">Church website</a>
+    </div>
+  </footer>
+</Layout>
+
+<script>
+  import { start } from '../scripts/members/app.js';
+  start();
+</script>

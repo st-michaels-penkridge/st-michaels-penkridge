@@ -10,7 +10,8 @@ The site is being rewritten in `src/`. Plan: https://claude.ai/artifact/TnzQuFCP
 - `Photo.astro` shows a "coming soon" space until there is a church photo to put in it.
 - `public/` is copied to the site as it is. Photos go in `src/assets/` so Astro can resize them.
 - Every public address stays the same, such as `/visit.html`.
-- `members/`, `site.css`, `buttons.js` and `images/` in the top folder are what's left of the old site, kept to copy from until the members area is rebuilt.
+- `src/scripts/members/` is the members area. `app.js` decides who sees what, `live.js` talks to Supabase and `demo.js` is a practice copy with made-up names, opened with `/members/?demo`. Both must offer the same functions.
+- `site.css`, `buttons.js`, `fonts/`, `images/` and `graveyard/` in the top folder are left over from the old site. Nothing in `src/` uses them.
 
 ## The site
 - The churchyard page loads the gravefindr widget from gravefindr.co.uk. Do not rebuild or restyle it.

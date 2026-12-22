@@ -10,10 +10,12 @@ interface Props {
   description: string;
   /** Keeps the page out of Google. Always set on members pages. */
   hidden?: boolean;
+  /** Leaves out the website's header and footer, for pages that bring their own <main> */
+  bare?: boolean;
   /** Facts for search engines, as schema.org data */
   schema?: Record<string, unknown>;
 }
-const { title, description, hidden = false, schema } = Astro.props;
+const { title, description, hidden = false, bare = false, schema } = Astro.props;
 const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/index.html';
 const fullTitle = isHome ? title : `${title}, ${church.shortName} Church, ${church.address.town}`;
 const address = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.site);
@@ -49,10 +51,14 @@ const address = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.si
   </head>
   <body>
     <a class="skip-link button" href="#main">Skip to content</a>
-    <Header />
-    <main id="main">
-      <slot />
-    </main>
-    <Footer />
+    {bare ? <slot /> : (
+      <>
+        <Header />
+        <main id="main">
+          <slot />
+        </main>
+        <Footer />
+      </>
+    )}
   </body>
 </html>
