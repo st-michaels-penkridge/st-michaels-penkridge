@@ -3,12 +3,12 @@
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import altar from '../../assets/photos/bishop-at-altar.webp';
-import spring from '../../assets/photos/churchyard-spring.webp';
+import window from '../../assets/photos/east-window.webp';
 
 const moments: { time: string; title: string; words: string; src?: ImageMetadata; alt?: string; coming?: string }[] = [
-  { time: 'Before 10:30', title: 'Come in', words: 'Find a seat wherever you like. Someone will usually say hello.', src: spring, alt: 'The church seen across a churchyard full of crocuses' },
+  { time: 'Before 10:30', title: 'Come in', words: 'Find a seat wherever you like. Someone will usually say hello.', coming: 'the church door on a Sunday' },
   { time: '10:30', title: 'Holy Communion', words: 'The service follows Common Worship, with the organ and hymns. All the words are on the screens, and everyone is welcome to come up to the rail, for communion or a blessing.', src: altar, alt: "Holy Communion at the altar of St Michael's" },
-  { time: 'By 12', title: 'Stay for a chat', words: 'It usually finishes between 11:30 and 12. Stay and talk if you like, or slip away quietly.', coming: 'people talking after the service' },
+  { time: 'By 12', title: 'Stay for a chat', words: 'It usually finishes between 11:30 and 12. Stay and talk if you like, or slip away quietly.', src: window, alt: 'The east window above the altar' },
 ];
 ---
 

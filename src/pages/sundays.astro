@@ -1,6 +1,7 @@
 ---
-import east from '../assets/photos/east-window.webp';
+import altar from '../assets/photos/bishop-at-altar.webp';
 import Closing from '../components/Closing.astro';
+import Facts from '../components/Facts.astro';
 import More from '../components/More.astro';
 import PageHead from '../components/PageHead.astro';
 import Photo from '../components/Photo.astro';
@@ -9,22 +10,13 @@ import { church } from '../lib/church';
 ---
 
 <Layout title="Sundays" description="Sunday Holy Communion at 10:30 at St Michael and All Angels, Penkridge. What to expect on your first visit, children, and the third Sunday of the month.">
-  <PageHead title="Holy Communion at 10:30" lead="Every Sunday except the third, with the organ, hymns and the words on the screens. Everyone is welcome, whether it's your first time or you come every week." crumb="Sundays" photo={east} />
+  <PageHead title="Holy Communion at 10:30" lead="Every Sunday except the third, with the organ, hymns and the words on the screens. Everyone is welcome, whether it's your first time or you come every week." crumb="Sundays" photo={altar} />
 
   {/* TODO: confirm service pattern, finish time and the details below with Greg */}
-  <section class="stone facts">
-    <div class="wrap">
-      <dl class="grid">
-        <div><dt>When</dt><dd>Sundays at {church.sunday.time}, {church.sunday.exception}</dd></div>
-        <div><dt>Finishes</dt><dd>Usually between 11:30 and 12</dd></div>
-        <div><dt>Where</dt><dd>{church.address.street}, {church.address.town} {church.address.postcode}</dd></div>
-      </dl>
-      <div class="actions">
-        <a class="button" href={church.links.directions}>Get directions</a>
-        <a class="button ghost" href="/sundays.ics">Add to calendar</a>
-      </div>
-    </div>
-  </section>
+  <Facts facts={[['When', `Sundays at ${church.sunday.time}, ${church.sunday.exception}`], ['Finishes', 'Usually between 11:30 and 12'], ['Where', `${church.address.street}, ${church.address.town} ${church.address.postcode}`]]}>
+    <a class="button" href={church.links.directions}>Get directions</a>
+    <a class="button ghost" href="/sundays.ics">Add to calendar</a>
+  </Facts>
 
   <section class="section">
     <div class="wrap split top">
@@ -44,7 +36,7 @@ import { church } from '../lib/church';
       <div>
         <h2 class="small-heading">Children</h2>
         <p>Children are welcome at every service. For something made for families, Messy Church meets once a month, with crafts, a short celebration and food to share.</p>
-        <a href="/events.html#month-title">See what's on</a>
+        <a href="/messy-church.html">Messy Church</a>
       </div>
       <div id="third-sunday">
         <h2 class="small-heading">The third Sunday</h2>
@@ -62,10 +54,4 @@ import { church } from '../lib/church';
   <More />
 
   <Closing title="See you on Sunday" words={`${church.address.street}, ${church.address.town}. Everyone is welcome.`} href="/visit.html" action="Plan your visit" />
-
-  <style>
-    .facts .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 1.75rem 3rem; padding-block: 2.25rem; }
-    .facts dl { flex: 1 1 36rem; gap: 1.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
-    .facts dl > div { gap: 0.25rem; }
-  </style>
 </Layout>

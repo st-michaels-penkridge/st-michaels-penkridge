@@ -6,20 +6,20 @@ import angels from '../../assets/photos/angel-window.webp';
 import altar from '../../assets/photos/bishop-at-altar.webp';
 import spring from '../../assets/photos/churchyard-spring.webp';
 import window from '../../assets/photos/east-window.webp';
-import blossom from '../../assets/photos/tower-blossom.jpg';
 import sunset from '../../assets/photos/tower-sunset.webp';
 
+// Each photo is the one its page opens with, because it grows into place there (src/scripts/leave.ts)
 const rows = [
   { href: '/sundays.html', title: 'Sundays', words: 'Holy Communion at 10:30, and what to expect on your first visit.', src: altar },
-  { href: '/events.html#month-title', title: 'Messy Church', words: 'Once a month: crafts, a short celebration and food to share.', src: angels },
-  { href: '/events.html#month-title', title: 'Coffee mornings', words: 'Tea, cake and a chat, for everyone.', src: spring },
-  { href: '/life-events.html', title: "Life's big moments", words: 'Baptisms, weddings and funerals.', src: blossom },
+  { href: '/messy-church.html', title: 'Messy Church', words: 'Once a month: crafts, a short celebration and food to share.', src: angels },
+  { href: '/coffee-mornings.html', title: 'Coffee mornings', words: 'Tea, cake and a chat, for everyone.', src: window },
+  { href: '/life-events.html', title: "Life's big moments", words: 'Baptisms, weddings and funerals.', src: spring },
   { href: '/notices.html', title: 'Notices', words: 'News and pictures from the parish office.', src: sunset },
 ];
 ---
 
 <section class="section ink backed">
-  <Image class="photo" src={window} alt="" widths={[600, 1000, 1600]} sizes="max(100vw, 150vh)" quality={65} data-drift />
+  <Image class="photo" src={sunset} alt="" widths={[600, 1000, 1600]} sizes="max(100vw, 150vh)" quality={65} data-drift />
   <div class="wrap">
     <div>
       <h2>Life at St&nbsp;Michael's</h2>
@@ -35,10 +35,10 @@ const rows = [
         ))}
       </ul>
     </div>
-    <ul class="strip plain" aria-hidden="true">
+    <ul class="strip plain" aria-hidden="true" data-strip>
       {rows.map((row, i) => (
         <li class:list={{ on: i === 0 }}>
-          <Image src={row.src} alt="" widths={[600, 1000].filter((width) => width <= row.src.width)} sizes="32rem" />
+          <Image src={row.src} alt="" widths={[600, 1000, row.src.width]} sizes="32rem" quality={65} />
           <span>{row.title}</span>
         </li>
       ))}
@@ -57,7 +57,10 @@ const rows = [
     link.addEventListener('mouseenter', () => open(i));
     link.addEventListener('focus', () => open(i));
   });
-  photos.forEach((photo, i) => photo.addEventListener('mouseenter', () => open(i)));
+  photos.forEach((photo, i) => {
+    photo.addEventListener('mouseenter', () => open(i));
+    photo.addEventListener('click', () => links[i].click());
+  });
 </script>
 
 <style>
@@ -75,7 +78,7 @@ const rows = [
 
   /* The open photo takes most of the width and the others wait beside it */
   .strip { display: flex; gap: 0.6rem; height: clamp(24rem, 60vh, 36rem); margin: 0; }
-  .strip li { position: relative; flex: 1 1 0; overflow: hidden; border-radius: var(--radius); opacity: 0.55; transition: flex-grow 600ms var(--glide), opacity 400ms; }
+  .strip li { position: relative; cursor: pointer; flex: 1 1 0; overflow: hidden; border-radius: var(--radius); opacity: 0.55; transition: flex-grow 600ms var(--glide), opacity 400ms; }
   .strip li.on { flex-grow: 5; opacity: 1; }
   .strip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.08; transition: scale 800ms var(--glide); }
   .strip .on img { scale: 1; }

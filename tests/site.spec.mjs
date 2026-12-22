@@ -202,9 +202,49 @@ test.describe('with motion on', () => {
 test('the cards at the foot of a page move one at a time', async ({ page }) => {
   await page.goto('/sundays.html');
   const middle = page.locator('[data-slider] li.mid strong');
-  await expect(middle).toHaveText("Life's big moments");
+  await expect(middle).toHaveText("Coffee mornings");
   await page.getByRole('button', { name: 'Next' }).click();
-  await expect(middle).toHaveText('Find a grave');
-  await page.getByRole('button', { name: 'Previous' }).click();
   await expect(middle).toHaveText("Life's big moments");
+  await page.getByRole('button', { name: 'Previous' }).click();
+  await expect(middle).toHaveText("Coffee mornings");
+});
+
+test.describe('moving between pages', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+  test('the colour sweeps from the button and the next page comes out from under it', async ({ page }) => {
+    await page.goto('/sundays.html');
+    await page.locator('[data-header]').getByRole('link', { name: 'Give' }).click();
+    await expect(page.locator('.cover.sweep')).toBeVisible();
+    await page.waitForURL('**/donate.html');
+    await expect(page.locator('html')).toHaveClass(/arriving-sweep/);
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement, '::after').visibility)).toBe('hidden');
+    await page.reload();
+    await expect(page.locator('html')).not.toHaveClass(/arriving/);
+  });
+
+  test('a card grows into the page it opens', async ({ page }) => {
+    await page.goto('/sundays.html');
+    await page.locator('[data-slider] .mid a').click();
+    await expect(page.locator('.cover.photo img')).toBeVisible();
+    await page.waitForURL('**/coffee-mornings.html');
+    await expect(page.locator('html')).toHaveClass(/arriving-photo/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+});
+
+test('sign in is one press away on every size of screen', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-header]').getByRole('link', { name: 'Members sign in' })).toBeInViewport();
+});
+
+test('a photo in the row opens large and closes again', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'The east window' }).click();
+  const photo = page.getByRole('dialog', { name: 'The east window' });
+  await expect(photo).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).include('#photo').analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(photo).toBeHidden();
 });

@@ -1,5 +1,6 @@
 ---
 import sunset from '../assets/photos/tower-sunset.webp';
+import More from '../components/More.astro';
 import PageHead from '../components/PageHead.astro';
 import Layout from '../layouts/Layout.astro';
 import { eventList, noticeList, orEmpty, pictureList, readEvents, readNotices, readPictures } from '../lib/live';
@@ -26,4 +27,6 @@ const pictures = await orEmpty(readPictures());
       <a class="button" href="/events.html">What's on</a>
     </div>
   </section>
+
+  <More />
 </Layout>

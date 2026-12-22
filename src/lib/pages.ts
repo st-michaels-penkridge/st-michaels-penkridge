@@ -36,7 +36,7 @@ const everyPage = menu.flatMap((group) => group.pages);
 const pick = (href: string) => everyPage.find((page) => page.href === href)!;
 
 // The links beside the Menu button on wide screens
-export const topLinks = ['/sundays.html', '/events.html', '/churchyard.html', '/visit.html'].map(pick);
+export const topLinks = ['/sundays.html', '/events.html', '/churchyard.html', '/members/'].map(pick);
 
 // The full-screen menu: what most people come for in large letters, everything else beside it
 export const mainPages = ['/sundays.html', '/events.html', '/life-events.html', '/churchyard.html', '/donate.html'].map(pick);
@@ -47,4 +47,7 @@ export const policies: Page[] = [
   { href: '/accessibility.html', label: 'Accessibility' },
 ];
 
-export const sitemapPaths = ['/', ...[...everyPage, ...policies].map((page) => page.href).filter((href) => !href.startsWith('/members/'))];
+// Pages reached from Life at St Michael's and What's on rather than from the menu
+const lifePages = ['/messy-church.html', '/coffee-mornings.html'];
+
+export const sitemapPaths = ['/', ...lifePages, ...[...everyPage, ...policies].map((page) => page.href).filter((href) => !href.startsWith('/members/'))];

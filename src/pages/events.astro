@@ -1,5 +1,5 @@
 ---
-import spring from '../assets/photos/churchyard-spring.webp';
+import blossom from '../assets/photos/tower-blossom.jpg';
 import More from '../components/More.astro';
 import PageHead from '../components/PageHead.astro';
 import Layout from '../layouts/Layout.astro';
@@ -17,7 +17,7 @@ const year = [
 ---
 
 <Layout title="What's on" description="Sunday worship, Messy Church, coffee mornings and the main dates of the church year at St Michael and All Angels, Penkridge.">
-  <PageHead title="What's on" lead="Services, gatherings and dates for your diary." photo={spring} />
+  <PageHead title="What's on" lead="Services, gatherings and dates for your diary." photo={blossom} />
 
   <section class="section">
     <div class="wrap stack">
@@ -59,11 +59,13 @@ const year = [
           <h3>Messy Church</h3>
           <p>Church for families, with crafts and activities, a short celebration together and food to share. It's free, and children come with their grown-ups.</p>
           <p data-text="messy_church_when">Dates coming soon. Until then, they are on the parish Facebook page.</p>
+          <a href="/messy-church.html">More about Messy Church</a>
         </div>
         <div>
           <h3>Coffee mornings</h3>
           <p>Tea, coffee, cake and a chat in the church. Everyone is welcome, whether or not you come on Sundays.</p>
           <p data-text="coffee_morning_when">Dates coming soon. Until then, they are on the parish Facebook page.</p>
+          <a href="/coffee-mornings.html">More about coffee mornings</a>
         </div>
       </div>
     </div>

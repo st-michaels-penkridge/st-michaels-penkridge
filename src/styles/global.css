@@ -129,9 +129,9 @@ figure { margin: 0; }
   justify-content: center;
   gap: 0.6rem;
   min-height: 3.25rem;
-  padding: 0.5rem 1.625rem;
+  padding: 0.5rem 1.75rem;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 99rem;
   background: var(--accent);
   color: var(--paper);
   font: 400 var(--small) / 1.2 var(--font);
@@ -161,7 +161,13 @@ figure { margin: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* A soft fade from one page to the next, in browsers that can */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-}
+/* Moving between pages: src/scripts/leave.ts covers the old page and public/arrive.js marks the new one */
+.cover { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: none; }
+.cover.sweep { background: var(--accent); }
+.cover.photo div { position: absolute; overflow: hidden; }
+.cover.photo img { position: absolute; width: 100%; max-width: none; object-fit: cover; }
+
+.arriving-sweep::after { content: ""; position: fixed; inset: 0; z-index: 100; background: var(--accent); pointer-events: none; animation: uncover 360ms 60ms ease-out both; }
+@keyframes uncover { to { opacity: 0; visibility: hidden; } }
+.arriving-photo :is([data-head] > .wrap, [data-head]::after, [data-head] ~ *, body > footer) { animation: arrive 450ms 100ms ease-out backwards; }
+@keyframes arrive { from { opacity: 0; } }

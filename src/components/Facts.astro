@@ -1,0 +1,20 @@
+---
+// The strip of quick facts under a page's heading, with one or two buttons beside it
+interface Props {
+  facts: [name: string, value: string][];
+}
+const { facts } = Astro.props;
+---
+
+<section class="stone">
+  <div class="wrap">
+    <dl class="grid">{facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+    <div class="actions"><slot /></div>
+  </div>
+</section>
+
+<style>
+  .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 1.75rem 3rem; padding-block: 2.25rem; }
+  dl { flex: 1 1 36rem; gap: 1.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+  dl > div { gap: 0.25rem; }
+</style>

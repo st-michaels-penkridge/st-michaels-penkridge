@@ -58,6 +58,16 @@ function draw() {
   });
 }
 
+// Moving to a photo in the row with the keyboard scrolls the page to where that photo is in view
+row?.addEventListener('focusin', ({ target }) => {
+  if (still || !years) return;
+  row.parentElement!.scrollLeft = 0;
+  const photo = (target as HTMLElement).closest('figure');
+  if (!photo || !(target as HTMLElement).matches(':focus-visible')) return;
+  const along = clamp((photo.offsetLeft + photo.offsetWidth / 2 - innerWidth / 2) / (row.scrollWidth - innerWidth));
+  scrollTo({ top: years.offsetTop + along * (years.offsetHeight - innerHeight), behavior: 'instant' });
+});
+
 let waiting = false;
 function redraw() {
   if (waiting) return;

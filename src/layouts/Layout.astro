@@ -42,12 +42,14 @@ const address = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.si
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline src="/arrive.js"></script>
     <slot name="head" />
     {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />}
     <script>
       import '../scripts/season';
       import '../scripts/live';
       import '../scripts/motion';
+      import '../scripts/leave';
     </script>
   </head>
   <body>

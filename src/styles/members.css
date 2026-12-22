@@ -29,12 +29,11 @@
 .m-sign-in .m-main > * + * { margin-top: 1.5rem; }
 .m-sign-in .m-main h1 { line-height: 1.05; }
 .m-sign-in .m-form { gap: 1rem; }
-#members-app .m-sign-in .m-form .m-field :is(input, textarea) { background: var(--stone); }
 .m-sign-in .button:not(.quiet) { width: 100%; }
 .m-sign-in .quiet { display: flex; }
 #members-app .m-sign-in p .quiet { display: inline; line-height: inherit; }
-/* Google's own colours for its dark button */
-#members-app .m-google { gap: 0.75rem; background: #131314; color: #e3e3e3; }
+/* Google's own colours for its light button */
+#members-app .m-google { gap: 0.75rem; border: 1px solid #747775; background: #fff; color: #1f1f1f; }
 .m-or { display: flex; align-items: center; gap: 0.75rem; font-size: var(--small); }
 .m-or::before, .m-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 
@@ -81,6 +80,7 @@ strong + .m-tag { margin-left: 0.6rem; }
 .m-static { font-weight: 500; }
 .m-count { justify-self: end; margin-top: -0.9rem; font-size: var(--small); }
 #members-app :is(input:not([type="checkbox"], [type="range"]), select, textarea) { width: 100%; min-height: 3.5rem; padding: 0.75rem 1.125rem; border: 1px solid #85827c; border-radius: var(--radius); background: var(--paper); color: var(--ink); font: inherit; font-size: 1.0625rem; }
+#members-app :is(input:not([type="checkbox"], [type="range"]), select) { padding-inline: 1.375rem; border-radius: 99rem; }
 #members-app textarea { resize: vertical; }
 #members-app input[type="range"] { width: 100%; min-height: 2.75rem; accent-color: var(--accent); }
 #members-app input[type="checkbox"] { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--accent); }
