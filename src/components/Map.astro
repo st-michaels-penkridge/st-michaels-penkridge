@@ -1,6 +1,7 @@
 ---
-// Google Maps, once the visitor says yes to its cookies. Until then, a drawing of the streets round the church that is
-// kept on this site and tells no other company anything. The answer is remembered on the visitor's own device.
+// Google Maps, once the visitor says yes to its cookies. They are asked as soon as they start to scroll, so the map is
+// ready by the time they reach it, and the answer is remembered on their own device. Without a yes they see a drawing
+// of the streets round the church, which is kept on this site and tells no other company anything.
 // The drawing is made from OpenStreetMap data (through Overture Maps, December 2026), which must always be credited.
 import Drawing from '../assets/map.svg';
 import { church } from '../lib/church';
@@ -8,22 +9,22 @@ import { church } from '../lib/church';
 
 <div class="map" data-map={church.links.embed}>
   <Drawing role="img" aria-label="Map of Penkridge with St Michael's marked, a short walk north-east of the railway station" />
-  <div class="ask" role="group" aria-label="Google Maps and cookies" data-ask hidden>
-    <p><strong>Use Google Maps here?</strong> Google will set cookies and see that you opened the map. <a href="/privacy.html#cookies">Read more</a></p>
-    <div>
-      <button class="button" type="button" data-answer="yes">Yes, use Google Maps</button>
-      <button class="button" type="button" data-answer="no">No, keep this map</button>
-    </div>
-  </div>
   <p class="bar small">
-    <button type="button" data-switch hidden></button>
+    <button type="button" data-switch></button>
     <span data-credit>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span>
   </p>
+</div>
+<div class="ask" role="region" aria-label="Cookies" data-ask hidden>
+  <p>We'd like to show you Google Maps, which sets cookies. Is that OK? <a href="/privacy.html#cookies">Read more</a></p>
+  <div>
+    <button class="button" type="button" data-answer="yes">Yes, that's fine</button>
+    <button class="button" type="button" data-answer="no">No thanks</button>
+  </div>
 </div>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-map]').forEach((map) => {
-    const ask = map.querySelector<HTMLElement>('[data-ask]')!;
+    const ask = document.querySelector<HTMLElement>('[data-ask]')!;
     const change = map.querySelector<HTMLButtonElement>('[data-switch]')!;
     const credit = map.querySelector<HTMLElement>('[data-credit]')!;
     const drawing = map.querySelector<SVGElement>('svg')!;
@@ -50,18 +51,25 @@ import { church } from '../lib/church';
       }
       drawing.toggleAttribute('hidden', google);
       credit.hidden = google;
-      ask.hidden = answer !== null;
-      change.hidden = answer === null;
+      if (answer) ask.hidden = true;
       change.textContent = google ? 'Stop using Google Maps' : 'Use Google Maps';
     }
 
     show(remembered());
+    if (!remembered()) {
+      const arrive = () => {
+        if (scrollY < innerHeight * 0.3 && map.getBoundingClientRect().top > innerHeight) return;
+        removeEventListener('scroll', arrive);
+        ask.hidden = remembered() !== null;
+      };
+      addEventListener('scroll', arrive, { passive: true });
+      arrive();
+    }
     ask.addEventListener('click', ({ target }) => {
       const answer = (target as HTMLElement).dataset.answer;
       if (!answer) return;
       remember(answer);
       show(answer);
-      change.focus({ preventScroll: true });
     });
     change.addEventListener('click', () => {
       const answer = remembered() === 'yes' ? 'no' : 'yes';
@@ -72,17 +80,16 @@ import { church } from '../lib/church';
 </script>
 
 <style>
-  .map { position: relative; min-height: 32rem; overflow: hidden; border-radius: var(--radius); background: var(--stone); color: var(--accent); }
+  .map { position: relative; min-height: 26rem; overflow: hidden; border-radius: var(--radius); background: var(--stone); color: var(--accent); }
   .map :global(svg), .map :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; font-family: var(--font); }
   .map :global(svg[hidden]) { display: none; }
 
-  .ask { position: absolute; right: 1rem; bottom: 4rem; z-index: 1; display: grid; gap: 1rem; width: min(27rem, 100% - 2rem); padding: 1.5rem; border-radius: var(--radius); background: var(--paper); color: var(--ink); box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.18); }
+  .ask { position: fixed; bottom: 1rem; left: 1rem; z-index: 30; display: grid; gap: 0.9rem; width: min(24rem, 100% - 2rem); padding: 1.25rem; border-radius: var(--radius); background: var(--paper); color: var(--ink); box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.25); }
   .ask[hidden] { display: none; }
-  .ask p { font-size: var(--small); }
-  .ask strong { display: block; font-size: var(--body); font-weight: 500; }
-  .ask div { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .ask p { font-size: var(--small); line-height: 1.45; }
+  .ask div { display: flex; gap: 0.6rem; }
   /* Yes and no look the same, so neither is pushed */
-  .ask .button { flex: 1 1 auto; min-height: 2.875rem; padding-inline: 1rem; background: var(--ink); color: var(--paper); }
+  .ask .button { flex: 1; min-height: 2.75rem; padding-inline: 0.75rem; background: var(--ink); color: var(--paper); }
 
   .bar { position: absolute; right: 0; bottom: 0; left: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 1.5rem; max-width: none; min-height: 2.75rem; padding: 0 1rem; background: rgb(255 255 255 / 0.94); color: var(--ink); }
   .bar button { min-height: 2.75rem; margin-right: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
@@ -92,5 +99,6 @@ import { church } from '../lib/church';
   /* The drawing shrinks on phones, so its street names grow to stay readable */
   @media (max-width: 45rem) {
     .map :global(text) { font-size: 1.4rem; }
+    .bar { flex-wrap: nowrap; font-size: 0.875rem; }
   }
 </style>

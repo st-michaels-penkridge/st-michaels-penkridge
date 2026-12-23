@@ -101,7 +101,8 @@ test('Google Maps loads only after a yes, remembers it, and can be switched off'
   });
   await page.goto('/visit.html');
   const google = page.frameLocator('[data-map] iframe').getByText('Google map');
-  await page.getByRole('button', { name: 'No, keep this map' }).click();
+  await page.mouse.wheel(0, 600);
+  await page.getByRole('button', { name: 'No thanks' }).click();
   await expect(page.getByRole('img', { name: /^Map of Penkridge/ })).toBeVisible();
   expect(asked, 'nothing goes to Google without a yes').toBe(0);
   await page.getByRole('button', { name: 'Use Google Maps' }).click();
@@ -109,6 +110,8 @@ test('Google Maps loads only after a yes, remembers it, and can be switched off'
   await page.goto('/');
   await page.locator('#visit').scrollIntoViewIfNeeded();
   await expect(google).toBeVisible();
+  const spare = await page.locator('#visit').evaluate((el) => innerHeight - document.querySelector('[data-header]').offsetHeight - el.offsetHeight);
+  expect(spare, 'the whole section fits on one screen').toBeGreaterThanOrEqual(-1);
   await page.getByRole('button', { name: 'Stop using Google Maps' }).click();
   await expect(page.locator('[data-map] iframe')).toHaveCount(0);
   await expect(page.getByRole('img', { name: /^Map of Penkridge/ })).toBeVisible();
