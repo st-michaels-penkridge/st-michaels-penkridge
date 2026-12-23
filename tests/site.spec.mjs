@@ -93,44 +93,23 @@ test('every address the old site had still works', async ({ request }) => {
   }
 });
 
-test('Google Maps loads only after a yes, remembers it, and can be switched off', async ({ page }) => {
-  let asked = 0;
-  await page.route('https://www.google.com/**', (route) => {
-    asked += 1;
-    return route.fulfill({ contentType: 'text/html', body: '<p>Google map</p>' });
-  });
-  await page.goto('/visit.html');
-  const google = page.frameLocator('[data-map] iframe').getByText('Google map');
-  await page.mouse.wheel(0, 600);
-  await page.getByRole('button', { name: 'No thanks' }).click();
-  await expect(page.getByRole('img', { name: /^Map of Penkridge/ })).toBeVisible();
-  expect(asked, 'nothing goes to Google without a yes').toBe(0);
-  await page.getByRole('button', { name: 'Use Google Maps' }).click();
-  await expect(google).toBeVisible();
-  await page.goto('/');
-  await page.locator('#visit').scrollIntoViewIfNeeded();
-  await expect(google).toBeVisible();
-  const spare = await page.locator('#visit').evaluate((el) => innerHeight - document.querySelector('[data-header]').offsetHeight - el.offsetHeight);
-  expect(spare, 'the whole section fits on one screen').toBeGreaterThanOrEqual(-1);
-  await page.getByRole('button', { name: 'Stop using Google Maps' }).click();
-  await expect(page.locator('[data-map] iframe')).toHaveCount(0);
-  await expect(page.getByRole('img', { name: /^Map of Penkridge/ })).toBeVisible();
-});
-
-test('the map is part of the site and loads nothing from anyone else', async ({ page }) => {
+test('Google Maps always shows, with no question first, and is the only outside service on these pages', async ({ page }) => {
   const others = [];
   page.on('request', (request) => {
     const { hostname, protocol } = new URL(request.url());
     // The dates and notices come from the church's own database. Everything else should be this website.
-    if (protocol.startsWith('http') && hostname !== 'localhost' && !hostname.endsWith('.supabase.co')) others.push(request.url());
+    if (protocol.startsWith('http') && !['localhost', 'www.google.com'].includes(hostname) && !hostname.endsWith('.supabase.co')) others.push(request.url());
   });
-  for (const path of ['/', '/visit.html']) {
-    await page.goto(path, { waitUntil: 'networkidle' });
-    const map = page.getByRole('img', { name: /^Map of Penkridge/ });
-    await map.scrollIntoViewIfNeeded();
-    await expect(map).toBeVisible();
-    await expect(page.getByRole('link', { name: 'OpenStreetMap contributors' })).toBeVisible();
+  await page.route('https://www.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<p>Google map</p>' }));
+  const google = page.frameLocator('[data-map] iframe').getByText('Google map');
+  for (const path of ['/visit.html', '/']) {
+    await page.goto(path);
+    await page.locator('[data-map]').scrollIntoViewIfNeeded();
+    await expect(google).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Cookies' })).toHaveCount(0);
   }
+  const spare = await page.locator('#visit').evaluate((el) => innerHeight - document.querySelector('[data-header]').offsetHeight - el.offsetHeight);
+  expect(spare, 'the whole section fits on one screen').toBeGreaterThanOrEqual(-1);
   expect(others).toEqual([]);
 });
 
