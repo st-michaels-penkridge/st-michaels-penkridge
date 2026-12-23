@@ -148,13 +148,15 @@ figure { margin: 0; }
 :is(.ink, .accent) .button { background: var(--paper); color: var(--ink); }
 .button.ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
 
-/* Everything that is pressed swells a little under the mouse or the keyboard and dips when pressed, without moving from
-   its place. Not the photos in a row, which grow in their own way. */
+/* Everything that is pressed swells and lifts under the mouse or the keyboard and dips when pressed, without moving from
+   its place. Small round ones swell more, or it would not show. Not the photos in a row, which grow in their own way. */
 @media (prefers-reduced-motion: no-preference) {
-  :is(button, .button, .sign-in, .tab):not([data-story], :disabled) { transition: scale 300ms var(--spring), background-color var(--ease); }
-  :is(button, .button, .sign-in, .tab):not([data-story], :disabled):focus-visible { scale: 1.05; }
-  @media (hover: hover) { :is(button, .button, .sign-in, .tab):not([data-story], :disabled):hover { scale: 1.05; } }
-  :is(button, .button, .sign-in, .tab):not([data-story], :disabled):active { scale: 0.95; transition-duration: 100ms; }
+  :is(button, .button, .sign-in, .tab):not([data-story], :disabled) { --swell: 1.08; transition: scale 350ms var(--spring), filter 350ms, background-color var(--ease); }
+  :is(.arrow, .sign-in, .tab, .menu-button, .give):not([data-story], :disabled) { --swell: 1.14; }
+  :is(button, .button, .sign-in, .tab):not([data-story], :disabled):focus-visible { scale: var(--swell); }
+  /* any-hover, because a computer with a touch screen can say that its main pointer is a finger */
+  @media (any-hover: hover) { :is(button, .button, .sign-in, .tab):not([data-story], :disabled):hover { scale: var(--swell); filter: drop-shadow(0 0.35rem 0.5rem rgb(0 0 0 / 0.28)); } .button.ghost:not([data-story], :disabled):hover { background: color-mix(in srgb, currentColor 10%, transparent); filter: none; } }
+  :is(button, .button, .sign-in, .tab):not([data-story], :disabled):active { scale: 0.92; filter: none; transition-duration: 100ms; }
 }
 
 /* Space held for a church photo that hasn't been taken yet */
