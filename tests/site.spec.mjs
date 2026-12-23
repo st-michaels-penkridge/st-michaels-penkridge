@@ -183,10 +183,14 @@ test.describe('with motion on', () => {
   test('scrolling down moves the row of photos sideways and keeps the number of years on screen', async ({ page, isMobile }) => {
     await page.goto('/');
     const last = page.locator('[data-row] figure').last();
-    await page.locator('[data-years]').evaluate((el) => scrollTo({ top: el.offsetTop, behavior: 'instant' }));
-    await expect(last).not.toBeInViewport();
-    await page.locator('[data-years]').evaluate((el) => scrollTo({ top: el.offsetTop + el.offsetHeight - innerHeight, behavior: 'instant' }));
-    await expect(last).toBeInViewport({ ratio: 1 });
+    const band = page.locator('[data-years]');
+    expect(await band.evaluate((el) => el.offsetHeight / innerHeight), 'it is a slim band').toBeLessThan(0.55);
+    await band.evaluate((el) => scrollTo({ top: el.offsetTop + el.offsetHeight - innerHeight, behavior: 'instant' }));
+    await expect(page.locator('[data-age="months"]')).toBeInViewport({ ratio: 1 });
+    await expect(last).not.toBeInViewport({ ratio: 1 });
+    await band.evaluate((el) => scrollTo({ top: el.offsetTop - 100, behavior: 'instant' }));
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+    await page.waitForTimeout(500);
     const number = await page.locator('[data-age="years"]').boundingBox();
     expect(number.x, 'partly off the left edge').toBeLessThan(0);
     expect(number.x + number.width / 2, 'but mostly still there').toBeGreaterThan(0);
