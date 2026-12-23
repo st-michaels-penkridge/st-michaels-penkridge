@@ -34,6 +34,8 @@ const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
   const orbit = document.querySelector<HTMLElement>('[data-orbit]')!;
   const pause = document.querySelector<HTMLButtonElement>('[data-pause]')!;
   const photos = [...orbit.children] as HTMLElement[];
+  const section = orbit.closest('section')!;
+  const words = section.querySelector<HTMLElement>('.wrap')!;
   const lap = 90_000;
   let turned = 0;
 
@@ -42,8 +44,31 @@ const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
   function measure() {
     const wide = innerWidth >= 1000;
     const across = wide ? Math.min(700, innerWidth * 0.45) : Math.min(200, innerWidth * 0.4);
-    const down = wide ? 365 : 84;
-    const tilt = wide ? 0.24 : 0.36;
+    let down = 84;
+    let tilt = 0.36;
+    if (wide) {
+      // The ring clears the words and never leaves the section, with as much of an angle as the height left allows.
+      // Photos are at their largest, 1.18 times their size, at the bottom right.
+      const half = (photos[0].offsetHeight * 1.18) / 2;
+      const room = section.clientHeight / 2 - half - 12;
+      const wordsAt = [...words.children].map((el) => {
+        const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = el as HTMLElement;
+        const x = offsetLeft + offsetWidth / 2 - words.offsetWidth / 2;
+        const y = offsetTop + offsetHeight / 2 - words.offsetHeight / 2;
+        return { x, y, w: offsetWidth / 2 + half * 0.8 + 8, h: offsetHeight / 2 + half + 4 };
+      });
+      const covers = () =>
+        Array.from({ length: 120 }, (_, i) => (i / 60) * Math.PI).some((angle) => {
+          const x = Math.cos(angle) * across;
+          const y = Math.sin(angle) * down - x * tilt;
+          return wordsAt.some((word) => Math.abs(x - word.x) < word.w && Math.abs(y - word.y) < word.h);
+        });
+      for (tilt = 0.24; tilt >= 0; tilt -= 0.02) {
+        down = Math.sqrt(Math.max(0, room ** 2 - (tilt * across) ** 2));
+        if (!covers()) break;
+      }
+      tilt = Math.max(0, tilt);
+    }
     let along = 0;
     path = Array.from({ length: 241 }, (_, i) => {
       const angle = (i / 240) * Math.PI * 2;
@@ -69,8 +94,9 @@ const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
       photo.style.zIndex = String(Math.round((between('corner') + 1) * 5));
     });
   }
-  measure();
-  addEventListener('resize', measure);
+  const sizes = new ResizeObserver(measure);
+  sizes.observe(section);
+  sizes.observe(words);
 
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let seen = false;
@@ -91,7 +117,7 @@ const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
     new IntersectionObserver(([entry]) => {
       seen = entry.isIntersecting;
       update();
-    }).observe(orbit.closest('section')!);
+    }).observe(section);
     // Anything that moves for more than five seconds needs a way to stop it
     pause.hidden = false;
     pause.addEventListener('click', () => {
@@ -115,7 +141,8 @@ const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
 
   @media (min-width: 33rem) { .ways { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1000px) {
-    section { --size: clamp(4.75rem, 8vw, 7.5rem); display: grid; align-content: center; min-height: 60rem; padding-block: 9rem; }
+    /* One screen under the header, with room above and below the words for a whole photo */
+    section { --size: clamp(4rem, min(8vw, 9.5vh), 7.5rem); display: grid; align-content: center; min-height: calc(100dvh - 4.75rem); padding-block: calc(var(--size) * 1.5 + 1.5rem); }
     .orbit { top: 50%; }
   }
 </style>

@@ -16,6 +16,13 @@ export function getApp() {
   );
 }
 
+// What the app is, for someone who has never heard of one
+export function aboutApp() {
+  return h('p', {
+    text: 'An authenticator app is a free app on your phone. It shows a 6-digit code for this website that changes every 30 seconds. Typing it here proves it is really you.',
+  });
+}
+
 // Admins type their two-step code before the admin tools open
 export function twoStepGate(where, after) {
   const card = h('div', { class: 'm-card m-gate' });
@@ -27,8 +34,10 @@ export function twoStepGate(where, after) {
           card,
           h('h2', { text: 'Turn on two-step sign-in' }),
           h('p', {
-            text: "You're an admin, so you need two-step sign-in before the admin tools open. It takes a minute with the free Google Authenticator app on your phone.",
+            text: "You're an admin, so you need a second code before the admin tools open. The code comes from an authenticator app. Setting it up takes about a minute.",
           }),
+          aboutApp(),
+          h('p', { text: 'We suggest Google Authenticator. Get it first:' }),
           getApp(),
           h('a', { class: 'button', href: 'account.html#two-step', text: 'Set it up' }),
         );
@@ -50,8 +59,15 @@ export function twoStepGate(where, after) {
       add(
         card,
         h('h2', { text: where === 'banner' ? 'Unlock the admin tools' : 'Admin tools are locked' }),
-        h('p', { text: 'Type the 6-digit code from your authenticator app.' }),
+        aboutApp(),
+        h('p', { text: 'Open the app you used when you set this up, find this website in it, and type the code it shows now.' }),
         form,
+        h('h3', { text: "Don't have the app on this phone?" }),
+        h('p', {
+          text: "Most people use Google Authenticator. Get it here, then sign in to it with the Google account you used before and your codes should come back. If you set this up in the iPhone's Passwords app, look there instead.",
+        }),
+        getApp(),
+        h('p', { class: 'm-help', text: 'Still no code for this website? Ask whoever looks after the website to reset it, and you can set it up again.' }),
       );
     })
     .catch((e) => {

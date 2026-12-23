@@ -298,6 +298,34 @@ test.describe('with motion on', () => {
     expect(await sizes('offsetWidth')).toEqual(widths);
   });
 
+  test('the circling photos stay whole, on one screen and clear of the words', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'on phones the photos circle above the words');
+    for (const [width, height] of [[1280, 720], [1440, 900], [2240, 1010]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      await page.locator('#give').scrollIntoViewIfNeeded();
+      const seen = await page.evaluate(async () => {
+        const box = (el) => el.getBoundingClientRect();
+        const section = document.querySelector('#give');
+        const worst = { cut: 0, over: 0, tall: section.offsetHeight + document.querySelector('[data-header]').offsetHeight - innerHeight };
+        const words = [...section.querySelectorAll('.wrap > *')];
+        for (let i = 0; i < 40; i++) {
+          await new Promise(requestAnimationFrame);
+          const edge = box(section);
+          for (const photo of section.querySelectorAll('[data-orbit] li')) {
+            const p = box(photo);
+            worst.cut = Math.max(worst.cut, edge.top - p.top, p.bottom - edge.bottom, edge.left - p.left, p.right - edge.right);
+            for (const w of words.map(box)) worst.over = Math.max(worst.over, Math.min(p.right, w.right) - Math.max(p.left, w.left) > 0 ? Math.min(p.bottom, w.bottom) - Math.max(p.top, w.top) : 0);
+          }
+        }
+        return worst;
+      });
+      expect.soft(seen.cut, `no photo is cut off at ${width} by ${height}`).toBe(0);
+      expect.soft(seen.over, `no photo covers the words at ${width} by ${height}`).toBe(0);
+      expect.soft(seen.tall, `the section fits the screen at ${width} by ${height}`).toBeLessThanOrEqual(1);
+    }
+  });
+
   test('the circling photos can be paused', async ({ page }) => {
     await page.goto('/');
     await page.locator('#give').scrollIntoViewIfNeeded();

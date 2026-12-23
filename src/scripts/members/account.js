@@ -1,7 +1,7 @@
 // My details, two-step sign-in, and a person's own data
 import { api } from './api.js';
 import { frame, main, route, state } from './app.js';
-import { getApp, twoStepGate } from './two-step.js';
+import { aboutApp, getApp, twoStepGate } from './two-step.js';
 import { act, add, button, clear, download, field, h, input, say, section } from './ui.js';
 
 export async function accountPage() {
@@ -73,10 +73,11 @@ export async function accountPage() {
       box,
       h('p', {
         text: a.admin_account
-          ? "You're an admin, so you need this. As well as the email link, you'll type a code from an app on your phone, so nobody can get into the admin tools with just your email."
-          : "Optional for members. As well as the email link, you'll type a code from an app on your phone.",
+          ? "You're an admin, so you need this. As well as the email link, you'll type a code from an authenticator app."
+          : "Optional for members. As well as the email link, you'll type a code from an authenticator app.",
       }),
-      h('p', { text: "You'll need the free Google Authenticator app on your phone. Get it first:" }),
+      aboutApp(),
+      h('p', { text: 'We suggest Google Authenticator. Get it first:' }),
       getApp(),
       h('p', { class: 'm-help', text: 'On an iPhone you can use the built-in Passwords app instead, if you prefer.' }),
     );
