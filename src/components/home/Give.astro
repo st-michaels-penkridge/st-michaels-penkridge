@@ -1,5 +1,5 @@
 ---
-// Church photos circle slowly round the two ways to give, the near ones larger and clearer
+// Church photos circle slowly round the two ways to give on a tilted path, the near ones larger
 import { Image } from 'astro:assets';
 import angels from '../../assets/photos/angel-window.webp';
 import altar from '../../assets/photos/bishop-at-altar.webp';
@@ -38,13 +38,13 @@ const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
 
   function place() {
     const wide = innerWidth >= 1000;
-    const across = wide ? Math.min(660, innerWidth * 0.45) : innerWidth * 0.4;
-    const down = wide ? Math.min(310, innerHeight * 0.4) : 90;
+    const across = wide ? Math.min(700, innerWidth * 0.45) : Math.min(200, innerWidth * 0.4);
+    const down = wide ? 365 : 84;
+    const tilt = wide ? 0.24 : 0.36;
     photos.forEach((photo, i) => {
       const angle = (turned / lap + i / photos.length) * Math.PI * 2;
       const near = (Math.sin(angle) + 1) / 2;
-      photo.style.transform = `translate(${Math.cos(angle) * across}px, ${Math.sin(angle) * down}px) scale(${0.7 + near * 0.4})`;
-      photo.style.opacity = String(0.35 + near * 0.6);
+      photo.style.transform = `translate(${Math.cos(angle) * across}px, ${Math.sin(angle) * down - Math.cos(angle) * across * tilt}px) scale(${0.7 + near * 0.4})`;
       photo.style.zIndex = String(Math.round(near * 10));
     });
   }
@@ -82,18 +82,19 @@ const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
 </script>
 
 <style>
-  section { --size: 4rem; position: relative; overflow: hidden; padding-block: 19rem clamp(6rem, 14vw, 12.5rem); }
+  section { --size: 4rem; position: relative; overflow: hidden; padding-block: 21rem clamp(6rem, 14vw, 12.5rem); }
   .orbit { position: absolute; top: 10.5rem; left: 50%; margin: 0; }
   .orbit li { position: absolute; top: calc(var(--size) * -0.625); left: calc(var(--size) / -2); width: var(--size); }
-  .orbit img { width: 100%; aspect-ratio: 4 / 5; border-radius: var(--radius); object-fit: cover; }
+  .orbit img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
   .wrap { position: relative; z-index: 20; display: grid; justify-items: center; gap: 1.25rem; max-width: 46rem; text-align: center; }
-  h2 { font-size: clamp(2.25rem, 3vw + 1rem, 3.75rem); }
+  .wrap .small { max-width: 36ch; text-wrap: balance; }
+  h2 { max-width: 17ch; text-wrap: balance; font-size: clamp(2.25rem, 3vw + 1rem, 3.75rem); }
   .ways { display: grid; gap: 0.6rem; width: 100%; max-width: 32rem; margin-top: 1rem; }
   .pause { position: absolute; right: var(--gutter); bottom: 1rem; z-index: 20; min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 
   @media (min-width: 33rem) { .ways { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1000px) {
-    section { --size: clamp(4.75rem, 8vw, 7.5rem); display: grid; align-content: center; min-height: 54rem; padding-block: 9rem; }
+    section { --size: clamp(4.75rem, 8vw, 7.5rem); display: grid; align-content: center; min-height: 60rem; padding-block: 9rem; }
     .orbit { top: 50%; }
   }
 </style>
