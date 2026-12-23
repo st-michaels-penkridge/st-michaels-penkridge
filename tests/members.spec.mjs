@@ -115,6 +115,11 @@ test('admin pages stay locked until the two-step code, then work', async ({ page
   await signIn(page, 'admin');
   await page.goto('/members/editor.html');
   await expect(page.getByRole('heading', { name: 'Admin tools are locked' })).toBeVisible();
+  await expect(page.getByText(/^An authenticator app is a free app on your phone/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Get it on the App Store' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Get it on Google Play' })).toBeVisible();
+  await checkAccessible(page);
+  await checkFits(page);
   await unlock(page);
 
   await page.getByText('Add a notice').click();

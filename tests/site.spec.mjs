@@ -93,44 +93,23 @@ test('every address the old site had still works', async ({ request }) => {
   }
 });
 
-test('Google Maps loads only after a yes, remembers it, and can be switched off', async ({ page }) => {
-  let asked = 0;
-  await page.route('https://www.google.com/**', (route) => {
-    asked += 1;
-    return route.fulfill({ contentType: 'text/html', body: '<p>Google map</p>' });
-  });
-  await page.goto('/visit.html');
-  const google = page.frameLocator('[data-map] iframe').getByText('Google map');
-  await page.mouse.wheel(0, 600);
-  await page.getByRole('button', { name: 'No thanks' }).click();
-  await expect(page.getByRole('img', { name: /^Map of Penkridge/ })).toBeVisible();
-  expect(asked, 'nothing goes to Google without a yes').toBe(0);
-  await page.getByRole('button', { name: 'Use Google Maps' }).click();
-  await expect(google).toBeVisible();
-  await page.goto('/');
-  await page.locator('#visit').scrollIntoViewIfNeeded();
-  await expect(google).toBeVisible();
-  const spare = await page.locator('#visit').evaluate((el) => innerHeight - document.querySelector('[data-header]').offsetHeight - el.offsetHeight);
-  expect(spare, 'the whole section fits on one screen').toBeGreaterThanOrEqual(-1);
-  await page.getByRole('button', { name: 'Stop using Google Maps' }).click();
-  await expect(page.locator('[data-map] iframe')).toHaveCount(0);
-  await expect(page.getByRole('img', { name: /^Map of Penkridge/ })).toBeVisible();
-});
-
-test('the map is part of the site and loads nothing from anyone else', async ({ page }) => {
+test('Google Maps always shows, with no question first, and is the only outside service on these pages', async ({ page }) => {
   const others = [];
   page.on('request', (request) => {
     const { hostname, protocol } = new URL(request.url());
     // The dates and notices come from the church's own database. Everything else should be this website.
-    if (protocol.startsWith('http') && hostname !== 'localhost' && !hostname.endsWith('.supabase.co')) others.push(request.url());
+    if (protocol.startsWith('http') && !['localhost', 'www.google.com'].includes(hostname) && !hostname.endsWith('.supabase.co')) others.push(request.url());
   });
-  for (const path of ['/', '/visit.html']) {
-    await page.goto(path, { waitUntil: 'networkidle' });
-    const map = page.getByRole('img', { name: /^Map of Penkridge/ });
-    await map.scrollIntoViewIfNeeded();
-    await expect(map).toBeVisible();
-    await expect(page.getByRole('link', { name: 'OpenStreetMap contributors' })).toBeVisible();
+  await page.route('https://www.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<p>Google map</p>' }));
+  const google = page.frameLocator('[data-map] iframe').getByText('Google map');
+  for (const path of ['/visit.html', '/']) {
+    await page.goto(path);
+    await page.locator('[data-map]').scrollIntoViewIfNeeded();
+    await expect(google).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Cookies' })).toHaveCount(0);
   }
+  const spare = await page.locator('#visit').evaluate((el) => innerHeight - document.querySelector('[data-header]').offsetHeight - el.offsetHeight);
+  expect(spare, 'the whole section fits on one screen').toBeGreaterThanOrEqual(-1);
   expect(others).toEqual([]);
 });
 
@@ -317,6 +296,34 @@ test.describe('with motion on', () => {
     await last.getByRole('button').hover();
     await expect.poll(async () => (await sizes('offsetHeight'))[2] / (await sizes('offsetHeight'))[0]).toBeGreaterThan(1.4);
     expect(await sizes('offsetWidth')).toEqual(widths);
+  });
+
+  test('the circling photos stay whole, on one screen and clear of the words', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'on phones the photos circle above the words');
+    for (const [width, height] of [[1280, 720], [1440, 900], [2240, 1010]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      await page.locator('#give').scrollIntoViewIfNeeded();
+      const seen = await page.evaluate(async () => {
+        const box = (el) => el.getBoundingClientRect();
+        const section = document.querySelector('#give');
+        const worst = { cut: 0, over: 0, tall: section.offsetHeight + document.querySelector('[data-header]').offsetHeight - innerHeight };
+        const words = [...section.querySelectorAll('.wrap > *')];
+        for (let i = 0; i < 40; i++) {
+          await new Promise(requestAnimationFrame);
+          const edge = box(section);
+          for (const photo of section.querySelectorAll('[data-orbit] li')) {
+            const p = box(photo);
+            worst.cut = Math.max(worst.cut, edge.top - p.top, p.bottom - edge.bottom, edge.left - p.left, p.right - edge.right);
+            for (const w of words.map(box)) worst.over = Math.max(worst.over, Math.min(p.right, w.right) - Math.max(p.left, w.left) > 0 ? Math.min(p.bottom, w.bottom) - Math.max(p.top, w.top) : 0);
+          }
+        }
+        return worst;
+      });
+      expect.soft(seen.cut, `no photo is cut off at ${width} by ${height}`).toBe(0);
+      expect.soft(seen.over, `no photo covers the words at ${width} by ${height}`).toBe(0);
+      expect.soft(seen.tall, `the section fits the screen at ${width} by ${height}`).toBeLessThanOrEqual(1);
+    }
   });
 
   test('the circling photos can be paused', async ({ page }) => {
