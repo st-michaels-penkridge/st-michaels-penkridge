@@ -281,7 +281,16 @@ test.describe('with motion on', () => {
     const last = page.locator('[data-years] figure').last();
     const band = page.locator('[data-years]');
     expect(await band.evaluate((el) => el.offsetHeight / innerHeight), 'it is a slim band').toBeLessThan(0.55);
-    await band.evaluate((el) => scrollTo({ top: el.offsetTop - 100, behavior: 'instant' }));
+    const photoPlaces = await band.evaluate(async (el) => {
+      scrollTo({ top: el.offsetTop - 100, behavior: 'instant' });
+      const photo = el.querySelector('figure');
+      const seen = new Set();
+      for (const start = performance.now(); performance.now() - start < 1100; await new Promise(requestAnimationFrame)) {
+        seen.add(Math.round(photo.getBoundingClientRect().left));
+      }
+      return seen.size;
+    });
+    expect(photoPlaces, 'the photos keep still while the number counts up').toBe(1);
     await expect(last).not.toBeInViewport({ ratio: 1 });
     const words = page.locator('[data-years] .count > *');
     const places = () => words.evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
