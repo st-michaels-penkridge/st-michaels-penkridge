@@ -84,11 +84,15 @@ export const pictureList = (pictures: Picture[]): string =>
     })
     .join('');
 
-/** For the build: if the members database can't be reached, carry on and let the browser fill the list in. */
+/**
+ * For the build: if the members database can't be reached, carry on and let the browser fill the list in.
+ * The build that goes live sets REQUIRE_LIVE, so it stops instead of publishing pages with the dates missing.
+ */
 export async function orEmpty<T>(reading: Promise<T[]>): Promise<T[]> {
   try {
     return await reading;
   } catch (error) {
+    if (import.meta.env.REQUIRE_LIVE) throw error;
     console.warn(`Live content left out of this build. ${error}`);
     return [];
   }

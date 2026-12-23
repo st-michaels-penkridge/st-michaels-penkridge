@@ -48,7 +48,7 @@ const tab = (label: string, ...pages: [href: string, note?: string][]): Tab => (
 export const tabs: Tab[] = [
   { label: 'Home', pages: [{ href: '/', label: 'Home' }] },
   tab('Worship', ['/sundays.html', 'Holy Communion at 10:30'], ['/events.html', 'Services, coffee mornings, Messy Church'], ['/life-events.html']),
-  tab('Notices', ['/notices.html', 'News from the parish'], ['/bygone.html', 'Old postcards and photographs']),
+  tab('Notices', ['/notices.html', 'News from the parish'], ['/bygone.html', 'The church and village as they were']),
   tab('About us', ['/gallery.html', "The story of St Michael's"], ['/visit.html', 'Where we are and how to get here']),
   tab('Find a grave', ['/churchyard.html']),
   {

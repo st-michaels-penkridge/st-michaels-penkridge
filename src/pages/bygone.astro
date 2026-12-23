@@ -9,6 +9,9 @@ import { Image } from 'astro:assets';
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/bygone/*.webp', { eager: true });
 const picture = (name: string) => files[`../assets/bygone/${name}.webp`].default;
 
+// TODO: the parish has to say it may publish these. Until then the page holds their place. Then set this to true.
+const cleared = false;
+
 const past = await orEmpty(readPastNotices());
 
 const groups = [
@@ -59,8 +62,8 @@ const groups = [
 ];
 ---
 
-<Layout title="Bygone days" description="Old postcards, engravings and photographs of St Michael and All Angels and Penkridge, from the parish's collection.">
-  <PageHead title="Bygone days" lead="St Michael's and Penkridge on old postcards, in engravings and in photographs from the parish's collection." />
+<Layout title="Bygone days" description="St Michael and All Angels and Penkridge as they used to be: past events now, with old pictures to come.">
+  <PageHead title="Bygone days" lead="St Michael's and Penkridge as they used to be." />
 
   <section class="section" data-live-section hidden={!past.length}>
     <div class="wrap stack">
@@ -69,7 +72,16 @@ const groups = [
     </div>
   </section>
 
-  {groups.map((group) => (
+  {!cleared && (
+    <section class="section">
+      <div class="wrap stack">
+        <h2>Pictures coming soon</h2>
+        <p>We're gathering old postcards, engravings and photographs of the church and the village. If you have one to share, <a href="/contact.html">please get in touch</a>.</p>
+      </div>
+    </section>
+  )}
+
+  {cleared && groups.map((group) => (
     <section class="section">
       <div class="wrap stack">
         <h2>{group.title}</h2>
