@@ -39,7 +39,7 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
         <div class="large">{mainPages.map((page) => <a href={page.href} aria-current={current(page)}>{page.label}</a>)}</div>
         <div class="others">{otherPages.map((page) => <a href={page.href} aria-current={current(page)}>{page.label}</a>)}</div>
       </div>
-      <p class="facts"><span>{church.address.street}, {church.address.town} {church.address.postcode}</span> <span>{church.sunday.summary}</span></p>
+      <p class="facts"><a href={church.phone.link}>Call {church.phone.display}</a> <span>{church.address.street}, {church.address.town} {church.address.postcode}</span> <span>{church.sunday.summary}</span></p>
     </div>
   </nav>
 </header>
@@ -151,7 +151,7 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
   @media (min-width: 45rem) {
     .pages { grid-template-columns: 1.3fr 1fr; align-content: center; }
   }
-  @media (min-width: 64rem) {
+  @media (min-width: 72rem) {
     .tabs { display: flex; }
     .bar [aria-label="Menu"] { display: none; }
   }

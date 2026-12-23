@@ -7,6 +7,13 @@ const { address, office, phone, links } = church;
 
 <footer class="ink">
   <div class="wrap">
+    <section class="contact" id="contact">
+      <h2>Contact us</h2>
+      <div class="actions">
+        <a class="button" href={phone.link}>Call {phone.display}</a>
+        <a class="button ghost" href={links.facebook}>Message us on Facebook</a>
+      </div>
+    </section>
     <div class="columns">
       <div>
         <p class="name">{church.name}</p>
@@ -16,8 +23,6 @@ const { address, office, phone, links } = church;
       <div>
         <h2>Parish office</h2>
         <address>{office.street}<br />{office.town} {office.postcode}</address>
-        <a href={phone.link}>{phone.display}</a>
-        <a href={links.facebook}>Parish Facebook page</a>
       </div>
       {menu.map((group) => (
         <nav aria-label={`${group.title}, footer`}>
@@ -36,6 +41,9 @@ const { address, office, phone, links } = church;
 
 <style>
   footer { padding-block: 5rem 2.5rem; font-size: var(--small); }
+  .contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; margin-bottom: 4rem; padding-bottom: 4rem; border-bottom: 1px solid var(--line); }
+  .contact h2 { font-size: var(--heading); line-height: 1.05; }
+  .contact .actions a { padding-block: 0; }
   .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 2.5rem; }
   .columns > * { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
   .name { font: 400 1.25rem / 1.3 var(--font-name); }

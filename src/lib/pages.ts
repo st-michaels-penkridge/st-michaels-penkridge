@@ -1,3 +1,5 @@
+import { church } from './church';
+
 // Every public page, once. The menu, footer and sitemap are all built from this list.
 export interface Page {
   href: string;
@@ -26,7 +28,7 @@ export const menu: { title: string; pages: Page[] }[] = [
     title: 'Get involved',
     pages: [
       { href: '/visit.html', label: 'Visit' },
-      { href: '/contact.html', label: 'Contact' },
+      { href: '/contact.html', label: 'Contact us' },
       { href: '/donate.html', label: 'Give' },
       { href: '/members/', label: 'Sign in' },
     ],
@@ -47,8 +49,16 @@ export const tabs: Tab[] = [
   { label: 'Home', pages: [{ href: '/', label: 'Home' }] },
   tab('Worship', ['/sundays.html', 'Holy Communion at 10:30'], ['/events.html', 'Services, coffee mornings, Messy Church'], ['/life-events.html']),
   tab('Notices', ['/notices.html', 'News from the parish'], ['/bygone.html', 'Old postcards and photographs']),
-  tab('About us', ['/gallery.html', "The story of St Michael's"], ['/visit.html', 'Where we are and how to get here'], ['/contact.html', 'Call, message or write to us']),
+  tab('About us', ['/gallery.html', "The story of St Michael's"], ['/visit.html', 'Where we are and how to get here']),
   tab('Find a grave', ['/churchyard.html']),
+  {
+    label: 'Contact us',
+    pages: [
+      { href: church.phone.link, label: `Call ${church.phone.display}`, note: 'The parish office' },
+      { href: church.links.facebook, label: 'Send a message', note: 'On our Facebook page' },
+      { href: '/contact.html', label: 'Write or visit', note: 'Our addresses and a map' },
+    ],
+  },
 ];
 
 // The full-screen menu on phones and small screens: what most people come for in large letters, everything else beside it
