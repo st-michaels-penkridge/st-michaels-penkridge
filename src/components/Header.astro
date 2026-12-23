@@ -89,7 +89,7 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
   .menu > .wrap { display: grid; grid-template-rows: auto 1fr auto; min-height: 100%; padding-bottom: 2rem; }
   .pages { display: grid; gap: 2rem 2.5rem; align-content: start; padding-block: 1.5rem; }
   .large a { display: block; padding-block: 0.25rem; font: 400 clamp(2.375rem, 5vw + 1rem, 4.75rem) / 1.08 var(--font-head); }
-  .large a:hover { color: var(--brass); }
+  .large a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
   .others { display: grid; justify-items: start; align-content: start; gap: 0.25rem; }
   .others a { padding-block: 0.4rem; }
   .facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; max-width: none; font-size: var(--small); }
