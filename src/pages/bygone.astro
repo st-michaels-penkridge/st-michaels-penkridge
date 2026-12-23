@@ -62,15 +62,15 @@ const groups = [
 <Layout title="Bygone days" description="Old postcards, engravings and photographs of St Michael and All Angels and Penkridge, from the parish's collection.">
   <PageHead title="Bygone days" lead="St Michael's and Penkridge on old postcards, in engravings and in photographs from the parish's collection." />
 
-  <section class="section stone" data-live-section hidden={!past.length}>
+  <section class="section" data-live-section hidden={!past.length}>
     <div class="wrap stack">
       <h2>Past events</h2>
       <ol class="rows" data-live="past" set:html={pastList(past)} />
     </div>
   </section>
 
-  {groups.map((group, index) => (
-    <section class:list={['section', { stone: index % 2 }]}>
+  {groups.map((group) => (
+    <section class="section">
       <div class="wrap stack">
         <h2>{group.title}</h2>
         <div class="album">

@@ -44,11 +44,11 @@
 .m-name { margin-right: auto; }
 #members-app main.wrap { padding-block: 3.5rem 6rem; }
 .m-hello > * + * { margin-top: 0.5rem; }
-.m-foot { padding-block: 2rem; background: var(--stone); font-size: var(--small); }
+.m-foot { padding-block: 2rem; border-top: 1px solid var(--line); font-size: var(--small); }
 .m-foot .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
 body:has([data-view="signed-out"]) .m-foot { display: none; }
 
-.m-flash:not(:empty) { margin-bottom: 1.75rem; padding: 0.875rem 1.125rem; border-radius: var(--radius); background: var(--stone); }
+.m-flash:not(:empty) { margin-bottom: 1.75rem; padding: 0.875rem 1.125rem; border-radius: var(--radius); border: 1px solid var(--line); }
 .m-flash.is-error { border-left: 4px solid var(--accent); }
 
 /* Sections and rows */
@@ -58,7 +58,7 @@ body:has([data-view="signed-out"]) .m-foot { display: none; }
 .m-row, .m-actions, .m-get-app { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
 .m-row.m-wrap { align-items: end; }
 .m-row.m-wrap .m-field { flex: 1 1 12rem; }
-.m-card { padding: 1.5rem; border-radius: var(--radius); background: var(--stone); }
+.m-card { padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--line); }
 .m-pair { display: grid; gap: 3.5rem 4rem; }
 .m-main ul:not(.m-steps) { padding: 0; list-style: none; }
 .m-tag { font-size: var(--small); font-weight: 500; }
@@ -85,7 +85,7 @@ strong + .m-tag { margin-left: 0.6rem; }
 
 /* Home */
 .m-dates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); gap: 1rem; }
-.m-date { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.5rem; border-radius: var(--radius); background: var(--stone); }
+.m-date { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--line); }
 .m-date h3 { font-size: 1.5rem; }
 .m-date p { font-size: var(--small); }
 .m-date .m-actions { margin-top: auto; padding-top: 0.75rem; }
@@ -97,7 +97,7 @@ strong + .m-tag { margin-left: 0.6rem; }
 .m-more > summary, .m-add-box > summary { list-style: none; }
 .m-more[open] > summary { margin-bottom: 1rem; }
 .m-rotas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); gap: 1rem; }
-.m-rotas a { display: grid; gap: 0.25rem; height: 100%; padding: 1.5rem; border-radius: var(--radius); background: var(--stone); text-decoration: none; }
+.m-rotas a { display: grid; gap: 0.25rem; height: 100%; padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--line); text-decoration: none; }
 .m-rotas a:hover strong { text-decoration: underline; }
 .m-rotas strong { font-size: var(--lead); font-weight: 500; }
 .m-rotas span { font-weight: 400; font-size: var(--small); }
@@ -114,9 +114,9 @@ strong + .m-tag { margin-left: 0.6rem; }
 .m-when { font-weight: 500; }
 .m-what { font-size: var(--small); }
 .m-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-height: 2.25rem; margin-right: 1rem; }
-.m-chip.is-mine { padding-inline: 0.75rem; border-radius: var(--radius); background: var(--stone); font-weight: 500; }
+.m-chip.is-mine { padding-inline: 0.75rem; border-radius: var(--radius); background: var(--shade); font-weight: 500; }
 .m-x { width: 2.75rem; height: 2.75rem; border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
-.m-x:hover { background: var(--stone); }
+.m-x:hover { background: var(--shade); }
 #members-app select.m-add { width: auto; min-width: 11rem; min-height: 2.75rem; padding-block: 0.4rem; font-size: var(--small); }
 .m-nobody { font-size: var(--small); }
 .m-mini-form { margin-top: 0.75rem; }
@@ -134,7 +134,7 @@ strong + .m-tag { margin-left: 0.6rem; }
 .m-add-box > summary, .m-past > summary { width: fit-content; padding-block: 0.6rem; color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .m-add-box[open] > summary { margin-bottom: 1rem; }
 .m-crop-preview { width: 18rem; max-width: 100%; }
-.board-frame { overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--radius); background: var(--stone); }
+.board-frame { overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--radius); background: var(--shade); }
 [data-shape="square"] .board-frame { aspect-ratio: 1; }
 [data-shape="landscape"] .board-frame { aspect-ratio: 4 / 3; }
 .board-frame img { width: 100%; height: 100%; object-fit: cover; object-position: var(--x) var(--y); transform-origin: var(--x) var(--y); scale: var(--zoom); }

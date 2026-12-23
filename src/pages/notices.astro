@@ -20,7 +20,7 @@ const pictures = await orEmpty(readPictures());
     </div>
   </section>
 
-  <section class="section stone">
+  <section class="section">
     <div class="wrap stack">
       <h2>Coming up</h2>
       <ol class="rows" data-live="events" set:html={eventList(await orEmpty(readEvents()))} />

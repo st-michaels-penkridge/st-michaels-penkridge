@@ -6,7 +6,7 @@ interface Props {
 const { facts } = Astro.props;
 ---
 
-<section class="stone">
+<section>
   <div class="wrap">
     <dl class="grid">{facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
     <div class="actions"><slot /></div>

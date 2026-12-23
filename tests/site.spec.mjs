@@ -373,8 +373,8 @@ test('sign in is one press away on every size of screen', async ({ page }) => {
 
 test('a photo in the row opens large and closes again', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'The east window' }).click();
-  const photo = page.getByRole('dialog', { name: 'The east window' });
+  await page.getByRole('button', { name: 'Historical photo 1' }).click();
+  const photo = page.getByRole('dialog', { name: 'Historical photo 1' });
   await expect(photo).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).include('#photo').analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
