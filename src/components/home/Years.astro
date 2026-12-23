@@ -17,7 +17,7 @@ const noStory = 'The story behind this photo is coming soon.';
     <h2>St Michael's has stood since 1226</h2>
     <p class="years"><span data-age="years">{age.years}</span><small>years</small></p>
     <p class="months"><span data-age="months">{age.months}</span> months</p>
-    <p class="lead" data-visit></p>
+    <p class="lead">and counting</p>
   </div>
   <div class="reel">
     <div class="photos" data-reel role="region" aria-label="The church in pictures" tabindex="0">
@@ -78,15 +78,6 @@ const noStory = 'The story behind this photo is coming soon.';
     );
     seen.observe(years.closest('section')!);
   }
-
-  const opened = Date.now();
-  const visit = document.querySelector<HTMLElement>('[data-visit]')!;
-  const tick = () => {
-    const seconds = Math.floor((Date.now() - opened) / 1000);
-    visit.textContent = `and ${seconds} ${seconds === 1 ? 'second' : 'seconds'} older already.`;
-  };
-  tick();
-  setInterval(tick, 1000);
 
   // The arrows move the row one photo at a time. They sit in the gaps either side of the photo you are on, and each
   // shows only while there is more that way.
@@ -176,7 +167,7 @@ const noStory = 'The story behind this photo is coming soon.';
   .years small { font-size: 0.32em; letter-spacing: 0; }
   .months { margin-top: 0.5rem; font-size: clamp(1.75rem, 3vw, 3rem); line-height: 1; }
   .months span { color: var(--accent); }
-  .lead { min-height: 1.4em; margin-top: 0.5rem; font-size: var(--body); }
+  .lead { margin-top: 0.5rem; font-size: var(--body); }
 
   /* The photos are all one size until you are on one: it grows taller, up and down from its middle, inside a space
      already kept for it, so nothing around it moves. Without a mouse, .on is the one nearest the middle of the row. */
