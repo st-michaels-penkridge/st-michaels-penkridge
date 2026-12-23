@@ -241,32 +241,31 @@ test.describe('with motion on', () => {
     await expect(page.locator('[data-header]')).toHaveClass(/solid/);
   });
 
-  test('scrolling down moves the row of photos sideways and keeps the number of years on screen', async ({ page, isMobile }) => {
+  test('the 800 years stay put and the arrows move the photos', async ({ page, isMobile }) => {
     await page.goto('/');
-    const last = page.locator('[data-row] figure').last();
+    const last = page.locator('[data-years] figure').last();
     const band = page.locator('[data-years]');
     expect(await band.evaluate((el) => el.offsetHeight / innerHeight), 'it is a slim band').toBeLessThan(0.55);
-    await band.evaluate((el) => scrollTo({ top: el.offsetTop + el.offsetHeight - innerHeight, behavior: 'instant' }));
-    await expect(page.locator('[data-age="months"]')).toBeInViewport({ ratio: 1 });
-    await expect(last).not.toBeInViewport({ ratio: 1 });
-    // The last photo is there by the time the band is in the middle of the screen, not on its way out
-    await band.evaluate((el) => scrollTo({ top: el.offsetTop - (innerHeight - el.offsetHeight) / 2, behavior: 'instant' }));
-    await expect(last).toBeInViewport({ ratio: 0.99 });
     await band.evaluate((el) => scrollTo({ top: el.offsetTop - 100, behavior: 'instant' }));
-    await expect(last).toBeInViewport({ ratio: 0.99 });
-    await page.waitForTimeout(500);
-    const number = await page.locator('[data-age="years"]').boundingBox();
-    expect(number.x, 'partly off the left edge').toBeLessThan(0);
-    expect(number.x + number.width / 2, 'but mostly still there').toBeGreaterThan(0);
-    for (const photo of await page.locator('[data-row] figure').all()) {
-      const box = await photo.boundingBox();
-      const apart = box.x >= number.x + number.width || box.y >= number.y + number.height;
-      expect(apart, 'no photo covers it').toBe(true);
+    await expect(last).not.toBeInViewport({ ratio: 1 });
+    const words = page.locator('[data-years] .count > *');
+    const places = () => words.evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
+    const before = await places();
+    const next = page.getByRole('button', { name: 'Next picture' });
+    await expect(page.getByRole('button', { name: 'Previous picture' })).toBeHidden();
+    for (let i = 0; i < 3 && await next.isVisible(); i += 1) {
+      await next.click();
+      await page.waitForTimeout(700);
     }
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+    await expect(next).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Previous picture' })).toBeVisible();
+    expect(await places(), 'the words and the number never move').toEqual(before);
+    for (const line of await words.all()) await expect(line).toBeInViewport({ ratio: 1 });
 
     // The photos are one size until you are on one, which grows taller and no wider
-    const sizes = (side) => page.locator('[data-row] button').evaluateAll((all, side) => all.map((el) => Math.round(el[side])), side);
-    if (isMobile) return expect(page.locator('[data-row] figure.on')).toHaveCount(1);
+    const sizes = (side) => page.locator('[data-years] figure button').evaluateAll((all, side) => all.map((el) => Math.round(el[side])), side);
+    if (isMobile) return expect(page.locator('[data-years] figure.on')).toHaveCount(1);
     await page.mouse.move(0, 0);
     await expect.poll(async () => new Set(await sizes('offsetHeight')).size).toBe(1);
     const widths = await sizes('offsetWidth');
