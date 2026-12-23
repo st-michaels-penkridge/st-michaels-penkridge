@@ -69,6 +69,9 @@ p { max-width: 65ch; text-wrap: pretty; }
 b, strong { font-weight: 500; }
 a { color: inherit; text-underline-offset: 0.2em; }
 img { display: block; max-width: 100%; height: auto; }
+/* The arrows of a row of photos. Each sits over the gap between the main photo and the next one along. */
+.arrow { position: absolute; z-index: 1; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; padding: 0; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: 0 0.2rem 1rem rgb(0 0 0 / 0.3); font: 1.25rem var(--font); translate: -50% -50%; cursor: pointer; }
+.arrow[hidden] { display: none; }
 address { font-style: normal; }
 
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }

@@ -29,7 +29,7 @@ import Map from '../Map.astro';
   .time { font: 400 min(18vw, 10vh, 5rem) / 0.9 var(--font-head); font-variant-numeric: lining-nums; }
   .time + p { max-width: 38ch; margin-top: 0.6rem; font-size: var(--small); }
   address { font-style: normal; line-height: 1.4; }
-  section > :global(.map) { min-height: 0; border-radius: 0; }
+  section > :global(.map) { min-height: 0; border-radius: clamp(4rem, 14vw, 12rem) 0 0; }
 
   @media (min-width: 56.25rem) {
     section { --edge: max(var(--gutter), (100vw - var(--wrap)) / 2 + var(--gutter)); grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 54vw; gap: min(6vh, 3.5rem) clamp(2rem, 4vw, 4rem); padding-top: min(8vh, 5rem); }
