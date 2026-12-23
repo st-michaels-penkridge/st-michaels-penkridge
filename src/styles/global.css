@@ -17,8 +17,8 @@
   --shade: color-mix(in srgb, currentColor 7%, transparent);
 
   /* Fonts are still being chosen. These lines and the @font-face above are the only place to change them.
-     Switzer's files join the site once it is chosen. Until then body text uses the device's own font. */
-  --font: "Switzer", system-ui, sans-serif;
+     Switzer is fetched when the site is built (astro.config.mjs). */
+  --font: var(--font-switzer);
   --font-head: "Cinzel", Georgia, serif;
   --font-name: var(--font-head);
   --text: #3a3a40;

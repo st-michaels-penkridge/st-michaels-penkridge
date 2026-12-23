@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { Font } from 'astro:assets';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { church } from '../lib/church';
@@ -42,6 +43,7 @@ const address = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.si
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <Font cssVariable="--font-switzer" preload={[{ weight: 300 }]} />
     <script is:inline src="/arrive.js"></script>
     <slot name="head" />
     {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />}
