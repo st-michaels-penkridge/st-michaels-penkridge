@@ -11,6 +11,7 @@ const drifting = all('[data-drift]');
 const moments = all('[data-moment]');
 const years = document.querySelector<HTMLElement>('[data-years]');
 const row = document.querySelector<HTMLElement>('[data-row]');
+const number = document.querySelector<HTMLElement>('[data-row] [data-age="years"]');
 // Without motion the row is swiped or scrolled by hand, so only then does it need to take the keyboard
 if (row && !still) row.removeAttribute('tabindex');
 
@@ -19,20 +20,31 @@ function draw() {
   if (header && head) header.classList.toggle('solid', head.getBoundingClientRect().bottom < header.offsetHeight + 8);
   if (still) return;
 
-  // The home page photo starts framed and grows to fill the screen, then the church's name rises over it
+  // The home page photo zooms in while the church's name rises over it
   if (hero) {
-    const grown = clamp(scrollY / Math.max(1, hero.offsetHeight - innerHeight));
-    const name = clamp((grown - 0.35) / 0.4);
-    hero.style.setProperty('--frame', String(1 - grown));
-    hero.style.setProperty('--name', String(name));
+    const zoom = clamp(scrollY / Math.max(1, hero.offsetHeight - innerHeight));
+    hero.style.setProperty('--zoom', String(zoom));
+    hero.style.setProperty('--name', String(clamp((zoom - 0.1) / 0.45)));
   }
 
-  // Scrolling down moves the row of old photos sideways, and each photo drifts a little inside its frame
-  if (years && row) {
+  // Scrolling down moves the row of photos sideways, and each photo drifts a little inside its frame
+  if (years && row && number) {
     const { top, bottom } = years.getBoundingClientRect();
     if (bottom > 0 && top < innerHeight) {
       const along = clamp(-top / Math.max(1, years.offsetHeight - innerHeight));
-      row.style.transform = `translateX(${-along * (row.scrollWidth - innerWidth)}px)`;
+      const moved = along * (row.scrollWidth - innerWidth);
+      row.style.transform = `translateX(${-moved}px)`;
+
+      // The number goes with the row until its first figure is half off the page, then stays there while the photos arrive.
+      // Where they can't all fit beside it, it lifts clear above them instead.
+      const hold = number.offsetLeft + number.offsetWidth / 6;
+      const away = clamp(moved / hold);
+      const photos = [...row.querySelectorAll('figure')];
+      const fits = innerWidth - (row.scrollWidth - photos[0].offsetLeft) >= (number.offsetWidth * 5) / 6;
+      const lift = fits ? 0 : number.offsetTop + number.offsetHeight + 16 - Math.min(...photos.map((photo) => photo.offsetTop));
+      number.style.transform = `translate(${Math.max(0, moved - hold)}px, ${-away * lift}px)`;
+      row.style.setProperty('--away', String(away));
+
       for (const photo of row.querySelectorAll<HTMLElement>('img')) {
         const frame = photo.parentElement!.getBoundingClientRect();
         const across = clamp((frame.left + frame.width / 2) / innerWidth - 0.5, -0.7, 0.7);

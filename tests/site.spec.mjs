@@ -170,20 +170,31 @@ test.describe('with motion on', () => {
     const title = page.locator('h1');
     const seen = () => title.evaluate((el) => Number(getComputedStyle(el.closest('.copy')).opacity));
     expect(await seen(), 'the photo comes first').toBeLessThan(0.1);
+    const photo = () => page.locator('[data-hero] img').evaluate((el) => el.getBoundingClientRect().width / innerWidth);
+    expect(await photo(), 'and fills the screen').toBeCloseTo(1, 1);
     await page.evaluate(() => scrollTo({ top: innerHeight * 1.15, behavior: 'instant' }));
     await expect.poll(seen, 'then the name').toBe(1);
+    expect(await photo(), 'while the photo zooms in').toBeGreaterThan(1.25);
     await page.locator('#visit h2').scrollIntoViewIfNeeded();
     await expect(page.locator('#visit h2')).toHaveCSS('opacity', '1');
     await expect(page.locator('[data-header]')).toHaveClass(/solid/);
   });
 
-  test('scrolling down moves the row of old photos sideways', async ({ page }) => {
+  test('scrolling down moves the row of photos sideways and keeps the number of years on screen', async ({ page }) => {
     await page.goto('/');
     const last = page.locator('[data-row] > :last-child');
     await page.locator('[data-years]').evaluate((el) => scrollTo({ top: el.offsetTop, behavior: 'instant' }));
     await expect(last).not.toBeInViewport();
     await page.locator('[data-years]').evaluate((el) => scrollTo({ top: el.offsetTop + el.offsetHeight - innerHeight, behavior: 'instant' }));
-    await expect(last).toBeInViewport();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    const number = await page.locator('[data-age="years"]').boundingBox();
+    expect(number.x, 'partly off the left edge').toBeLessThan(0);
+    expect(number.x + number.width / 2, 'but mostly still there').toBeGreaterThan(0);
+    for (const photo of await page.locator('[data-row] figure').all()) {
+      const box = await photo.boundingBox();
+      const apart = box.x >= number.x + number.width || box.y >= number.y + number.height;
+      expect(apart, 'no photo covers it').toBe(true);
+    }
   });
 
   test('the circling photos can be paused', async ({ page }) => {
