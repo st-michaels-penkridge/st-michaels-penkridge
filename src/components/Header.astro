@@ -1,6 +1,6 @@
 ---
 import { church } from '../lib/church';
-import { mainPages, otherPages, topLinks, type Page } from '../lib/pages';
+import { mainPages, otherPages, tabs, type Page } from '../lib/pages';
 
 // Astro.url is /visit in development and /visit.html once built
 const here = Astro.url.pathname.replace(/(index)?(\.html)?$/, '');
@@ -10,8 +10,15 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
 <header data-header>
   <div class="wrap bar">
     <a class="name" href="/">{church.shortName}</a>
-    <nav class="top-links" aria-label="Main">
-      {topLinks.map((page) => <a href={page.href} aria-current={current(page)}>{page.href === '/members/' ? 'Members' : page.label}</a>)}
+    <nav class="tabs" aria-label="Main">
+      {tabs.map(({ label, pages }, n) => pages.length === 1
+        ? <a class="tab" href={pages[0].href} aria-current={current(pages[0])}>{label}</a>
+        : <div data-tab>
+            <button class:list={['tab', { here: pages.some(current) }]} type="button" popovertarget={`tab-${n}`}>{label}<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg></button>
+            <div class="drop" id={`tab-${n}`} popover>
+              {pages.map((page) => <a href={page.href} aria-current={current(page)}>{page.label}{page.note && <small>{page.note}</small>}</a>)}
+            </div>
+          </div>)}
     </nav>
     <button class="menu-button" type="button" popovertarget="menu" aria-label="Menu"><i aria-hidden="true"></i><span>Menu</span></button>
     <a class="sign-in" href="/members/" aria-label="Members sign in">
@@ -46,6 +53,38 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
     menu.style.setProperty('--x', `${left + width / 2}px`);
     menu.style.setProperty('--y', `${top + height / 2}px`);
   });
+
+  // The tabs open under a mouse as well as when pressed. The browser handles pressing, Escape and focus.
+  for (const tab of document.querySelectorAll<HTMLElement>('[data-tab]')) {
+    const name = tab.querySelector<HTMLButtonElement>('button')!;
+    const list = tab.querySelector<HTMLElement>('[popover]')!;
+    let hovering = false;
+    let closing = 0;
+    list.addEventListener('beforetoggle', () => {
+      const { left, bottom } = name.getBoundingClientRect();
+      list.style.setProperty('--x', `${left}px`);
+      list.style.setProperty('--y', `${bottom}px`);
+    });
+    tab.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(closing);
+      if (list.matches(':popover-open')) return;
+      hovering = true;
+      list.showPopover();
+    });
+    // A short wait forgives a mouse that slips off the edge on its way to a link
+    tab.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse') closing = window.setTimeout(() => list.hidePopover(), 200);
+    });
+    // Pressing a tab the mouse has just opened keeps it open
+    name.addEventListener('click', (event) => {
+      if (hovering && list.matches(':popover-open')) event.preventDefault();
+      hovering = false;
+    });
+    tab.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !tab.contains(event.relatedTarget as Node)) list.hidePopover();
+    });
+  }
 </script>
 
 <style>
@@ -54,9 +93,24 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
   header.solid { background: rgb(255 255 255 / 0.95); color: var(--ink); box-shadow: 0 1px 0 var(--line); }
   .bar { display: flex; align-items: center; gap: 1.25rem; min-height: 4.75rem; }
   .name { margin-right: auto; font: 400 1.375rem / 1.2 var(--font-name); letter-spacing: 0.02em; text-decoration: none; white-space: nowrap; }
-  .top-links { display: none; gap: 1.625rem; }
-  .top-links a { padding-block: 0.75rem; font-size: var(--small); font-weight: 400; }
-  .top-links a:not([aria-current], :hover), .menu a:not([aria-current], :hover) { text-decoration: none; }
+  .menu a:not([aria-current], :hover) { text-decoration: none; }
+
+  .tabs { display: none; gap: 0.125rem; }
+  .tab { display: flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding-inline: 1rem; border: 0; border-radius: 99rem; background: none; color: inherit; font: 400 var(--small) / 1.2 var(--font); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--ease); }
+  .tab:is(:hover, [aria-current], .here), [data-tab]:has(:popover-open) .tab { background: color-mix(in srgb, currentColor 14%, transparent); }
+  .tab svg { transition: rotate var(--ease); }
+  [data-tab]:has(:popover-open) svg { rotate: 180deg; }
+  /* The clear strip above the card lets the mouse travel from the tab to the list */
+  .drop { position: fixed; inset: var(--y, 4rem) auto auto var(--x, 50%); width: 19rem; margin: 0; padding: 0.625rem 0 0; border: 0; background: none; color: var(--ink); overflow: visible; opacity: 0; translate: 0 -0.5rem; transition: opacity 200ms ease-out, translate 300ms var(--glide), display 200ms allow-discrete, overlay 200ms allow-discrete; }
+  .drop:popover-open { opacity: 1; translate: 0; }
+  @starting-style { .drop:popover-open { opacity: 0; translate: 0 -0.5rem; } }
+  .drop::before { content: ""; position: absolute; inset: 0.625rem 0 0; z-index: -1; border-radius: 1.5rem; background: var(--paper); box-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 0.18), 0 0 0 1px rgb(0 0 0 / 0.06); }
+  .drop a { display: block; margin-inline: 0.5rem; padding: 0.625rem 1rem; border-radius: 1rem; font-size: var(--small); font-weight: 400; line-height: 1.35; text-decoration: none; transition: background-color var(--ease), color var(--ease); }
+  .drop a:first-child { margin-top: 0.5rem; }
+  .drop a:last-child { margin-bottom: 0.5rem; }
+  .drop a[aria-current] { background: var(--stone); }
+  .drop a:hover { background: var(--accent); color: var(--paper); }
+  .drop small { display: block; font-size: 0.875rem; font-weight: 300; }
   .menu-button { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 400 var(--small) / 1.2 var(--font); cursor: pointer; }
   i { width: 1.375rem; height: 0.5rem; border-block: 1.5px solid; }
   .give { min-height: 2.75rem; padding-inline: 1.125rem; }
@@ -97,7 +151,8 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
   @media (min-width: 45rem) {
     .pages { grid-template-columns: 1.3fr 1fr; align-content: center; }
   }
-  @media (min-width: 60rem) {
-    .top-links { display: flex; }
+  @media (min-width: 64rem) {
+    .tabs { display: flex; }
+    .bar [aria-label="Menu"] { display: none; }
   }
 </style>

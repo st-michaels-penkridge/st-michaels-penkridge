@@ -164,7 +164,9 @@ test('the QR codes around Penkridge still open the welcome', async ({ page }) =>
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('the menu opens, closes with Escape and reaches every page', async ({ page }) => {
+test('the menu opens, closes with Escape and reaches every page', async ({ page, isMobile }) => {
+  // Wide screens have the tabs instead, checked below
+  if (!isMobile) await page.setViewportSize({ width: 800, height: 800 });
   await page.goto('/visit.html');
   const menu = page.getByRole('navigation', { name: 'All pages' });
   await expect(menu).toBeHidden();
@@ -177,6 +179,49 @@ test('the menu opens, closes with Escape and reaches every page', async ({ page 
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
   await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
+});
+
+test.describe('the tabs on wide screens', () => {
+  test.skip(({ isMobile }) => isMobile, 'phones have the full-screen menu');
+
+  test('reach every page, with Give and sign in beside them', async ({ page }) => {
+    await page.goto('/visit.html');
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
+    const reached = await page.locator('[data-header] .bar').first().locator('a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    const inMenu = await page.locator('#menu a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    for (const href of inMenu) expect(reached).toContain(href);
+  });
+
+  test('open from the keyboard and close with Escape', async ({ page }) => {
+    await page.goto('/visit.html');
+    const tab = page.getByRole('button', { name: 'About us' });
+    const visit = page.locator('[data-tab]').getByRole('link', { name: 'Visit' });
+    await tab.press('Enter');
+    await expect(visit).toBeVisible();
+    await expect(visit).toHaveAttribute('aria-current', 'page');
+    const { violations } = await new AxeBuilder({ page }).include('[data-header]').analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(visit).toBeHidden();
+    await expect(tab).toBeFocused();
+  });
+
+  test('open under the mouse, stay open when pressed and close when it leaves', async ({ page }) => {
+    await page.goto('/');
+    const tab = page.getByRole('button', { name: 'Worship' });
+    const link = page.locator('[data-tab]').getByRole('link', { name: 'Sundays' });
+    await tab.hover();
+    await expect(link).toBeVisible();
+    await tab.click();
+    await expect(link).toBeVisible();
+    await page.getByRole('button', { name: 'Notices' }).hover();
+    await expect(link).toBeHidden();
+    await page.mouse.move(640, 700);
+    await expect(page.locator('[data-tab] :popover-open')).toHaveCount(0);
+    await tab.hover();
+    await link.click();
+    await expect(page).toHaveURL(/sundays/);
+  });
 });
 
 for (const [season, colour] of Object.entries({ advent: '#4f2d5c', lent: '#4f2d5c', easter: '#7a5518', christmas: '#1f3d2b', ordinary: '#7a2428' })) {

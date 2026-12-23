@@ -27,7 +27,7 @@ export const menu: { title: string; pages: Page[] }[] = [
     pages: [
       { href: '/visit.html', label: 'Visit' },
       { href: '/donate.html', label: 'Give' },
-      { href: '/members/', label: 'Members area' },
+      { href: '/members/', label: 'Sign in' },
     ],
   },
 ];
@@ -35,10 +35,22 @@ export const menu: { title: string; pages: Page[] }[] = [
 const everyPage = menu.flatMap((group) => group.pages);
 const pick = (href: string) => everyPage.find((page) => page.href === href)!;
 
-// The links beside the Menu button on wide screens
-export const topLinks = ['/sundays.html', '/events.html', '/churchyard.html', '/members/'].map(pick);
+// The tabs along the top on wide screens, where Give and the sign-in icon follow them. A tab with several pages opens a small list.
+export interface Tab {
+  label: string;
+  pages: (Page & { note?: string })[];
+}
+const tab = (label: string, ...pages: [href: string, note?: string][]): Tab => ({ label, pages: pages.map(([href, note]) => ({ ...pick(href), note })) });
 
-// The full-screen menu: what most people come for in large letters, everything else beside it
+export const tabs: Tab[] = [
+  { label: 'Home', pages: [{ href: '/', label: 'Home' }] },
+  tab('Worship', ['/sundays.html', 'Holy Communion at 10:30'], ['/events.html', 'Services, coffee mornings, Messy Church'], ['/life-events.html']),
+  tab('Notices', ['/notices.html', 'News from the parish'], ['/bygone.html', 'Old postcards and photographs']),
+  tab('About us', ['/gallery.html', "The story of St Michael's"], ['/visit.html', 'Where we are and how to get here']),
+  tab('Find a grave', ['/churchyard.html']),
+];
+
+// The full-screen menu on phones and small screens: what most people come for in large letters, everything else beside it
 export const mainPages = ['/sundays.html', '/events.html', '/life-events.html', '/churchyard.html', '/donate.html'].map(pick);
 export const otherPages = everyPage.filter((page) => !mainPages.includes(page));
 
