@@ -71,7 +71,7 @@ b, strong { font-weight: 500; }
 a { color: inherit; text-underline-offset: 0.2em; }
 img { display: block; max-width: 100%; height: auto; }
 /* The arrows of a row of photos. Each sits over the gap between the main photo and the next one along. */
-.arrow { position: absolute; z-index: 1; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; padding: 0; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: 0 0.2rem 1rem rgb(0 0 0 / 0.3); font: 1.25rem var(--font); translate: -50% -50%; cursor: pointer; }
+.arrow { position: absolute; z-index: 1; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; padding: 0; --fill: var(--paper); --lift: 0 0.2rem 1rem rgb(0 0 0 / 0.3); border-radius: 50%; color: var(--ink); font: 1.25rem var(--font); translate: -50% -50%; cursor: pointer; }
 .arrow[hidden] { display: none; }
 address { font-style: normal; }
 
@@ -135,9 +135,8 @@ figure { margin: 0; }
   gap: 0.6rem;
   min-height: 3.25rem;
   padding: 0.5rem 1.75rem;
-  border: 0;
+  --fill: var(--accent);
   border-radius: 99rem;
-  background: var(--accent);
   color: var(--paper);
   font: 400 var(--small) / 1.2 var(--font);
   letter-spacing: 0.01em;
@@ -145,18 +144,36 @@ figure { margin: 0; }
   cursor: pointer;
 }
 .button:hover { text-decoration: underline; }
-:is(.ink, .accent) .button { background: var(--paper); color: var(--ink); }
-.button.ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+:is(.ink, .accent) .button { --fill: var(--paper); color: var(--ink); }
+.button.ghost { --fill: transparent; --ring: currentColor; color: inherit; }
 
-/* Everything that is pressed swells and lifts under the mouse or the keyboard and dips when pressed, without moving from
-   its place. Small round ones swell more, or it would not show. Not the photos in a row, which grow in their own way. */
+/* Everything that is pressed swells and lifts under a mouse and dips when pressed, without moving from its place. Its
+   colour (--fill), outline (--ring) and shadow (--lift) are drawn on a shape behind the words, and only that shape
+   changes size: scaling the words blurs them. Not the photos in a row, which grow in their own way. */
+:where(button, .button, .sign-in, .tab):where(:not([data-story])) { position: relative; isolation: isolate; border: 0; background: none; }
+:where(button, .button, .sign-in, .tab):where(:not([data-story]))::before {
+  content: "";
+  position: absolute;
+  inset: var(--reach, 0);
+  z-index: -1;
+  border-radius: var(--round, 99rem);
+  background: var(--fill, transparent);
+  box-shadow: inset 0 0 0 1px var(--ring, transparent), var(--lift, 0 0 0 transparent);
+  transition: scale 350ms var(--spring), box-shadow 350ms, background-color var(--ease);
+}
+/* Words with no shape of their own get a light one that reaches a little past them */
+:is(.menu-button, .pause) { --reach: 0 -0.75rem; }
+/* any-hover, because a computer with a touch screen can say that its main pointer is a finger */
+@media (any-hover: hover) {
+  .button:not(.quiet, :disabled):hover, .arrow:hover { --lift: 0 0.4rem 0.9rem rgb(0 0 0 / 0.3); }
+  :is(.button.ghost, .sign-in, .menu-button, .pause):hover { --fill: color-mix(in srgb, currentColor 10%, transparent); --lift: 0 0 0 transparent; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  :is(button, .button, .sign-in, .tab):not([data-story], :disabled) { --swell: 1.08; transition: scale 350ms var(--spring), filter 350ms, background-color var(--ease); }
-  :is(.arrow, .sign-in, .tab, .menu-button, .give):not([data-story], :disabled) { --swell: 1.14; }
-  :is(button, .button, .sign-in, .tab):not([data-story], :disabled):focus-visible { scale: var(--swell); }
-  /* any-hover, because a computer with a touch screen can say that its main pointer is a finger */
-  @media (any-hover: hover) { :is(button, .button, .sign-in, .tab):not([data-story], :disabled):hover { scale: var(--swell); filter: drop-shadow(0 0.35rem 0.5rem rgb(0 0 0 / 0.28)); } .button.ghost:not([data-story], :disabled):hover { background: color-mix(in srgb, currentColor 10%, transparent); filter: none; } }
-  :is(button, .button, .sign-in, .tab):not([data-story], :disabled):active { scale: 0.92; filter: none; transition-duration: 100ms; }
+  @media (any-hover: hover) {
+    :is(button, .button):not([data-story], .quiet, :disabled):hover::before { scale: 1.08; }
+    :is(.arrow, .sign-in, .tab, .menu-button, .give):hover::before { scale: 1.14; }
+  }
+  :is(button, .button, .sign-in, .tab):not([data-story], .quiet, :disabled):active::before { scale: 0.92; transition-duration: 100ms; }
 }
 
 /* Space held for a church photo that hasn't been taken yet */

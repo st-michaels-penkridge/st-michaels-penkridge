@@ -346,14 +346,13 @@ test.describe('with motion on', () => {
   test('buttons swell under the mouse and dip when pressed, without moving', async ({ page, isMobile }) => {
     test.skip(isMobile, 'there is no mouse to hover with');
     await page.goto('/sundays.html');
-    const middle = (box) => [box.x + box.width / 2, box.y + box.height / 2].map(Math.round);
     for (const button of [page.getByRole('link', { name: 'Get directions' }).first(), page.getByRole('link', { name: 'Members sign in' }), page.getByRole('button', { name: 'Worship' }), page.getByRole('button', { name: 'Next' })]) {
       await button.scrollIntoViewIfNeeded();
       const before = await button.boundingBox();
-      const scale = () => button.evaluate((el) => Number(getComputedStyle(el).scale));
+      const scale = () => button.evaluate((el) => Number(getComputedStyle(el, '::before').scale));
       await button.hover({ position: { x: 5, y: before.height / 2 } });
       await expect.poll(scale).toBeGreaterThanOrEqual(1.08);
-      expect(middle(await button.boundingBox())).toEqual(middle(before));
+      expect(await button.boundingBox(), 'the words keep their size and place, so they stay sharp').toEqual(before);
       await page.mouse.down();
       await expect.poll(scale).toBe(0.92);
       await page.mouse.move(0, 0);

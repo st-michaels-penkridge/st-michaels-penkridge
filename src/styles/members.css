@@ -11,9 +11,9 @@
 /* Buttons: the same button as everywhere else, a shorter one inside lists, and a quiet one that reads as a link */
 #members-app .button { font-size: 1.0625rem; }
 #members-app .button.slim { min-height: 3rem; padding-inline: 1.25rem; }
-#members-app .button.quiet { min-height: 2.75rem; padding: 0; background: none; color: var(--accent); font-size: var(--small); text-align: left; text-decoration: underline; text-underline-offset: 0.2em; }
+#members-app .button.quiet { min-height: 2.75rem; padding: 0; --fill: transparent; color: var(--accent); font-size: var(--small); text-align: left; text-decoration: underline; text-underline-offset: 0.2em; }
 #members-app .button.quiet:hover { text-decoration-thickness: 2px; }
-#members-app .button.is-armed { padding-inline: 1rem; background: var(--accent); color: var(--paper); text-decoration: none; }
+#members-app .button.is-armed { padding-inline: 1rem; --fill: var(--accent); color: var(--paper); text-decoration: none; }
 .button[aria-busy] { opacity: 0.6; cursor: progress; }
 #members-app .button.quiet[disabled] { color: inherit; text-decoration: none; cursor: default; }
 
@@ -31,7 +31,7 @@
 .m-sign-in .quiet { display: flex; }
 #members-app .m-sign-in p .quiet { display: inline; line-height: inherit; }
 /* Google's own colours for its light button */
-#members-app .m-google { gap: 0.75rem; border: 1px solid #747775; background: #fff; color: #1f1f1f; }
+#members-app .m-google { gap: 0.75rem; --ring: #747775; --fill: #fff; color: #1f1f1f; }
 .m-or { display: flex; align-items: center; gap: 0.75rem; font-size: var(--small); }
 .m-or::before, .m-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 
