@@ -36,16 +36,23 @@ const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
   const photos = [...orbit.children] as HTMLElement[];
   const section = orbit.closest('section')!;
   const words = section.querySelector<HTMLElement>('.wrap')!;
+  const around = matchMedia('(min-width: 45rem)');
   const lap = 90_000;
   let turned = 0;
 
   // Points along the tilted path, each with how far along it is, so the photos keep an even distance from each other
   let path: { x: number; y: number; corner: number; along: number }[] = [];
   function measure() {
-    const wide = innerWidth >= 1000;
-    const across = wide ? Math.min(700, innerWidth * 0.45) : Math.min(200, innerWidth * 0.4);
-    let down = 84;
+    // Everything follows the text size set in the browser, as the page's own sizes do, or the ring and the words part company
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const wide = around.matches;
+    const across = wide
+      ? Math.min(43.75 * rem, section.clientWidth / 2 - photos[0].offsetWidth * 0.59 - 12)
+      : Math.min(12.5 * rem, section.clientWidth * 0.4);
+    let down = 5.25 * rem;
     let tilt = 0.36;
+    let square = 1;
+    const high = (angle: number) => Math.sign(Math.sin(angle)) * Math.abs(Math.sin(angle)) ** square * down;
     if (wide) {
       // The ring clears the words and never leaves the section, with as much of an angle as the height left allows.
       // Photos are at their largest, 1.18 times their size, at the bottom right.
@@ -60,20 +67,24 @@ const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
       const covers = () =>
         Array.from({ length: 120 }, (_, i) => (i / 60) * Math.PI).some((angle) => {
           const x = Math.cos(angle) * across;
-          const y = Math.sin(angle) * down - x * tilt;
+          const y = high(angle) - x * tilt;
           return wordsAt.some((word) => Math.abs(x - word.x) < word.w && Math.abs(y - word.y) < word.h);
         });
       for (tilt = 0.24; tilt >= 0; tilt -= 0.02) {
         down = Math.sqrt(Math.max(0, room ** 2 - (tilt * across) ** 2));
         if (!covers()) break;
       }
-      tilt = Math.max(0, tilt);
+      // Where even a level ring would touch the words, its corners are squared off to go round them
+      if (tilt < 0) {
+        tilt = 0;
+        square = 0.4;
+      }
     }
     let along = 0;
     path = Array.from({ length: 241 }, (_, i) => {
       const angle = (i / 240) * Math.PI * 2;
       const x = Math.cos(angle) * across;
-      return { x, y: Math.sin(angle) * down - x * tilt, corner: (Math.cos(angle) + Math.sin(angle)) / Math.SQRT2, along: 0 };
+      return { x, y: high(angle) - x * tilt, corner: (Math.cos(angle) + Math.sin(angle)) / Math.SQRT2, along: 0 };
     });
     path.forEach((point, i) => {
       if (i) along += Math.hypot(point.x - path[i - 1].x, point.y - path[i - 1].y);
@@ -140,7 +151,7 @@ const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
   .pause { position: absolute; right: var(--gutter); bottom: 1rem; z-index: 20; min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 
   @media (min-width: 33rem) { .ways { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 1000px) {
+  @media (min-width: 45rem) {
     /* One screen under the header, with room above and below the words for a whole photo */
     section { --size: clamp(4rem, min(8vw, 9.5vh), 7.5rem); display: grid; align-content: center; min-height: calc(100dvh - 4.75rem); padding-block: calc(var(--size) * 1.5 + 1.5rem); }
     .orbit { top: 50%; }

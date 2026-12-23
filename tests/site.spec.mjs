@@ -143,6 +143,17 @@ test('the QR codes around Penkridge still open the welcome', async ({ page }) =>
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+test('the top bar carries the Church of England logo and always fits', async ({ page }) => {
+  for (const width of [390, 500, 625, 1000, 1199, 1200, 1280, 1700]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const bar = page.locator('[data-header] > .bar');
+    const give = await bar.getByRole('link', { name: 'Give' }).boundingBox();
+    expect.soft(give.x + give.width, `Give is on screen at ${width}`).toBeLessThanOrEqual(width);
+    await expect.soft(bar.getByRole('img', { name: 'The Church of England' }), `at ${width}`).toHaveCount(width >= 625 ? 1 : 0);
+  }
+});
+
 test('the menu opens, closes with Escape and reaches every page', async ({ page, isMobile }) => {
   // Wide screens have the tabs instead, checked below
   if (!isMobile) await page.setViewportSize({ width: 800, height: 800 });
@@ -300,7 +311,7 @@ test.describe('with motion on', () => {
 
   test('the circling photos stay whole, on one screen and clear of the words', async ({ page, isMobile }) => {
     test.skip(isMobile, 'on phones the photos circle above the words');
-    for (const [width, height] of [[1280, 720], [1440, 900], [2240, 1010]]) {
+    for (const [width, height] of [[760, 900], [1024, 600], [1280, 720], [2240, 1010]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
       await page.locator('#give').scrollIntoViewIfNeeded();
@@ -322,7 +333,7 @@ test.describe('with motion on', () => {
       });
       expect.soft(seen.cut, `no photo is cut off at ${width} by ${height}`).toBe(0);
       expect.soft(seen.over, `no photo covers the words at ${width} by ${height}`).toBe(0);
-      expect.soft(seen.tall, `the section fits the screen at ${width} by ${height}`).toBeLessThanOrEqual(1);
+      if (height > 700) expect.soft(seen.tall, `the section fits the screen at ${width} by ${height}`).toBeLessThanOrEqual(1);
     }
   });
 

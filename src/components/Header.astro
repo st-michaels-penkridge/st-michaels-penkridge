@@ -1,4 +1,8 @@
 ---
+// The Church of England's logo is white over photos and in its own two colours on white. Its rules allow no other change
+// but size, and ask for clear space round it.
+import cofeColour from '../assets/church-of-england-colour.svg?url';
+import cofe from '../assets/church-of-england.svg?url';
 import { church } from '../lib/church';
 import { mainPages, otherPages, tabs, type Page } from '../lib/pages';
 
@@ -10,6 +14,10 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
 <header data-header>
   <div class="wrap bar">
     <a class="name" href="/">{church.shortName}</a>
+    <span class="cofe">
+      <img class="on-photo" src={cofe} alt="The Church of England" width="170" height="38" />
+      <img class="on-white" src={cofeColour} alt="The Church of England" width="170" height="38" />
+    </span>
     <nav class="tabs" aria-label="Main">
       {tabs.map(({ label, pages }, n) => pages.length === 1
         ? <a class="tab" href={pages[0].href} aria-current={current(pages[0])}>{label}</a>
@@ -33,6 +41,7 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
     <div class="wrap">
       <div class="bar">
         <span class="name">{church.shortName}</span>
+        <span class="cofe"><img src={cofe} alt="The Church of England" width="170" height="38" /></span>
         <button class="menu-button" type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
       </div>
       <div class="pages">
@@ -92,7 +101,10 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
   header { position: fixed; inset: 0 0 auto; z-index: 40; color: var(--paper); transition: background-color 300ms, color 300ms; }
   header.solid { background: rgb(255 255 255 / 0.95); color: var(--ink); box-shadow: 0 1px 0 var(--line); }
   .bar { display: flex; align-items: center; gap: 1.25rem; min-height: 4.75rem; }
-  .name { margin-right: auto; font: 400 1.375rem / 1.2 var(--font-name); letter-spacing: 0.02em; text-decoration: none; white-space: nowrap; }
+  .name { font: 400 1.375rem / 1.2 var(--font-name); letter-spacing: 0.02em; text-decoration: none; white-space: nowrap; }
+  .cofe { flex: none; margin-inline: 0.25rem auto; }
+  .cofe img { width: 8.5rem; }
+  header:not(.solid) .on-white, header.solid .on-photo { display: none; }
   .menu a:not([aria-current], :hover) { text-decoration: none; }
 
   .tabs { display: none; gap: 0.125rem; }
@@ -117,6 +129,11 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
   svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .sign-in { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border: 1px solid; border-radius: 50%; }
   .sign-in:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+  /* No room beside the buttons at a readable size, so on phones the logo is in the menu and at the foot of the page */
+  @media (max-width: 39rem) {
+    header > .bar .name { margin-right: auto; }
+    header > .bar .cofe { display: none; }
+  }
   @media (max-width: 30rem) {
     .bar { gap: 0.875rem; }
     .name { font-size: 1.125rem; }
@@ -151,7 +168,8 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
   @media (min-width: 45rem) {
     .pages { grid-template-columns: 1.3fr 1fr; align-content: center; }
   }
-  @media (min-width: 72rem) {
+  @media (max-width: 80rem) { .tab { padding-inline: 0.625rem; } }
+  @media (min-width: 75rem) {
     .tabs { display: flex; }
     .bar [aria-label="Menu"] { display: none; }
   }
