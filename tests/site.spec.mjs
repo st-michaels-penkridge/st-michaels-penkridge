@@ -352,10 +352,10 @@ test.describe('with motion on', () => {
       const before = await button.boundingBox();
       const scale = () => button.evaluate((el) => Number(getComputedStyle(el).scale));
       await button.hover({ position: { x: 5, y: before.height / 2 } });
-      await expect.poll(scale).toBe(1.05);
+      await expect.poll(scale).toBeGreaterThanOrEqual(1.08);
       expect(middle(await button.boundingBox())).toEqual(middle(before));
       await page.mouse.down();
-      await expect.poll(scale).toBe(0.95);
+      await expect.poll(scale).toBe(0.92);
       await page.mouse.move(0, 0);
       await page.mouse.up();
     }

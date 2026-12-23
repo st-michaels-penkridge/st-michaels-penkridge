@@ -49,9 +49,9 @@ const rows = [
   em { display: grid; place-items: center; grid-area: 1 / 2 / span 2; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--paper); color: var(--ink); font: 1.25rem var(--font); transition: scale 300ms var(--spring); }
   .rows img { display: none; }
   @media (prefers-reduced-motion: no-preference) {
-    @media (hover: hover) { a:hover em { scale: 1.12; } }
-    a:focus-visible em { scale: 1.12; }
-    a:active em { scale: 0.95; }
+    @media (any-hover: hover) { a:hover em { scale: 1.16; } }
+    a:focus-visible em { scale: 1.16; }
+    a:active em { scale: 0.9; }
   }
 
   @media (hover: hover) and (min-width: 56.25rem) {
