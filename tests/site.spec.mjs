@@ -172,7 +172,7 @@ test('the menu opens, closes with Escape and reaches every page', async ({ page,
   await expect(menu).toBeHidden();
   await page.getByRole('button', { name: 'Menu' }).press('Enter');
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole('link')).toHaveCount(10);
+  await expect(menu.getByRole('link')).toHaveCount(11);
   await expect(menu.getByRole('link', { name: 'Visit' })).toHaveAttribute('aria-current', 'page');
   const { violations } = await new AxeBuilder({ page }).include('#menu').analyze();
   expect(violations.map((v) => v.id)).toEqual([]);

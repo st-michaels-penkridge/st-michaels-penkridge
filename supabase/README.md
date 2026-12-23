@@ -2,25 +2,27 @@
 
 The members area lets church members sign in, see the rotas, mark the dates they are away, ask for and take swaps, and get an email reminder the week before they are on. Admins invite people and edit the What's on page without touching the HTML.
 
-**No real names go in until the PCC has agreed the plan and the privacy notice** (see the PRIORITY section of the main README). Until then, use the demo or a local Supabase with the made-up people in `seed.sql`.
+**No real names go in until the PCC has agreed the plan and the privacy notice** (see the PRIORITY section of the main README). Until then, use a local Supabase with the made-up people in `seed.sql`.
 
 ## What is where
 
 - `supabase/migrations/20261021000000_members_area.sql` - the whole database: tables, row-level security, the actions the pages call, and the starting content (the AV rota and the current Coming up dates)
 - `supabase/migrations/20261118000000_notice_board_pictures.sql` - pictures pinned to the Notices page, and their storage bucket
 - `supabase/migrations/20261119000000_bygone_notices.sql` - the "Keep it in Bygone days" tick box on notices, and the rule that shows kept notices under Past events once their last day has passed
-- `supabase/functions/` - four edge functions, for the jobs that need the secret key:
+- `supabase/migrations/20261223000000_join_request_emails.sql` - calls `notify-admins` when someone asks to join. **Not on the real project yet**
+- `supabase/functions/` - five edge functions, for the jobs that need the secret key:
   - `invite-member` - admins invite someone (sends the invite email, approves them, puts them on teams)
   - `remove-member` - admins remove someone and everything held about them
   - `delete-me` - anyone deletes their own account
   - `send-reminders` - run once a day: emails everyone on a rota in the next seven days, once, and clears out old records
+  - `notify-admins` - emails the admins when someone asks to join
 - `supabase/templates/` - the sign-in and invite emails
 - `supabase/seed.sql` - made-up people for a local database only
 - `supabase/tests/members.test.mjs` - end-to-end checks of who can do what (local only)
 - `supabase/config.toml` - settings for running it all locally with the Supabase CLI
 - `src/pages/members/` - the pages: `index` (sign in, your dates, swaps, away dates), `rota`, `editor`, `people`, `account`, and `privacy` (draft notice for the PCC)
 - `src/lib/live.ts` also holds the project address and public key
-- `src/scripts/members/live.js` - all reads and writes. `demo.js` is the practice version that runs in the browser
+- `src/scripts/members/live.js` - all reads and writes. The tests swap it for made-up people (`tests/fake-members.js`)
 - `src/scripts/members/app.js` and the files beside it, `src/styles/members.css` - drawing the pages
 - `src/lib/live.ts` and `src/scripts/live.ts` - put dates, notices, pictures and service details on the public pages, at build time and again in the browser
 
@@ -32,10 +34,6 @@ The members area lets church members sign in, see the rotas, mark the dates they
 - **Admins** do everything, but only after their two-step code (an authenticator app) in that session. Without it they are treated as a member
 
 All of this is enforced by the database (row-level security), not just hidden in the pages. The publishable key in `src/lib/live.ts` is safe to publish for that reason. The service role key must never go in the site or in git.
-
-## Try the demo
-
-Run `npm run dev` and open http://localhost:4321/members/?demo. The bar at the top switches between a member, the AV rota lead and an admin. Any email signs in, and any six numbers work as the admin's two-step code. Changes stay in that browser; "Start again" resets it.
 
 ## Setting up the real project
 
@@ -52,7 +50,7 @@ Run `npm run dev` and open http://localhost:4321/members/?demo. The bar at the t
    - Apple (needs the paid Apple Developer Program): make an App ID with Sign in with Apple ticked, then a Services ID (this is the client ID) with the domain `<project-ref>.supabase.co` and the return URL `https://<project-ref>.supabase.co/auth/v1/callback`. Make a signing key and download its `.p8` file (keep it in the password manager, it only downloads once). Make the secret key from it with Supabase's generator on the Apple provider page, paste it with the Services ID into Supabase and turn Apple on. **Apple's secret key stops working after six months**, so put a repeating reminder in the calendar to make a new one
    - Then set `google: true` in `src/scripts/members/live.js` to show the button. The site offers Google only, because Apple charges for it
    - Apple's "Hide My Email" gives a made-up address that won't match an invite. Those members choose "Share My Email" or use the email link
-4. **Deploy the functions**: `npx supabase functions deploy invite-member remove-member delete-me send-reminders`, then set their secrets:
+4. **Deploy the functions**: `npx supabase functions deploy invite-member remove-member delete-me send-reminders notify-admins`, then set their secrets:
    ```
    npx supabase secrets set SITE_URL=https://<the site> RESEND_API_KEY=re_... MAIL_FROM="St Michael's Penkridge <rota@<church domain>>" CRON_SECRET=<a long random string>
    ```

@@ -1,6 +1,6 @@
 // The members area: works out who is signed in, then draws the page they asked for
 import { accountPage } from './account.js';
-import { api, leaveDemo } from './api.js';
+import { api } from './api.js';
 import { homePage } from './home.js';
 import { editorPage } from './notice-board.js';
 import { peoplePage } from './people.js';
@@ -28,46 +28,6 @@ export const nameOf = (id) => state.names[id] || 'Someone';
 export function restart() {
   state.signedIn = null;
   return route();
-}
-
-function demoBar() {
-  if (api.mode !== 'demo') return null;
-  const role = api.demoRole();
-  const roles = { member: 'Daniel, a member', lead: 'Ruth, the AV rota lead', admin: 'Alex, an admin' };
-  const pick = h(
-    'select',
-    {
-      id: 'demo-role',
-      onchange() {
-        api.setDemoRole(pick.value);
-        say('');
-        restart();
-      },
-    },
-    Object.entries(roles).map(([value, text]) => h('option', { value, text, selected: value === role })),
-  );
-  return h(
-    'aside',
-    { class: 'm-demo ink m-no-print', 'aria-label': 'Demo' },
-    h('p', null, h('strong', { text: 'Demo with made-up names. ' }), 'Nothing here is real, and changes stay in this browser.'),
-    h(
-      'div',
-      { class: 'm-row' },
-      h('label', { for: 'demo-role', text: 'See it as' }),
-      pick,
-      h('button', {
-        type: 'button',
-        class: 'button quiet',
-        text: 'Start again',
-        onclick() {
-          api.resetDemo();
-          say('The demo has been reset.');
-          restart();
-        },
-      }),
-      h('button', { type: 'button', class: 'button quiet', text: 'Leave the demo', onclick: leaveDemo }),
-    ),
-  );
 }
 
 export function signOutButton() {
@@ -104,13 +64,13 @@ export function frame(signedIn = true, title = page.title) {
   clear(root);
   clear(main);
   if (signedIn) {
-    add(root, demoBar(), header(), h('main', { id: 'main', class: 'wrap' }, flash, main));
+    add(root, header(), h('main', { id: 'main', class: 'wrap' }, flash, main));
     if (title) add(main, h('h1', { text: title }));
     return;
   }
   // A photo of the church on one side, one short form on the other
   const photo = document.getElementById('members-photo').content.cloneNode(true);
-  add(root, demoBar(), h('main', { id: 'main', class: 'm-sign-in' }, photo, h('div', { class: 'm-sign-in-form' }, flash, main)));
+  add(root, h('main', { id: 'main', class: 'm-sign-in' }, photo, h('div', { class: 'm-sign-in-form' }, flash, main)));
 }
 
 async function loadBasics() {

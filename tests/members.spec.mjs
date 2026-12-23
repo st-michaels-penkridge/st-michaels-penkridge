@@ -1,11 +1,21 @@
-// The members area, using its practice copy (/members/?demo) so no real data is touched.
-// The live version's sign-in is checked against a pretend Supabase.
+// The members area. Its database file is swapped for made-up people (fake-members.js), so no real data is touched.
+// The real file's sign-in is checked against a pretend Supabase.
+import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const fake = read('fake-members.js').replace(/^import .*shared\.js';$/m, () => read('../src/scripts/members/shared.js'));
+const built = new URL('../dist/_astro/', import.meta.url);
+const databaseFile = readdirSync(built).find((name) => name.endsWith('.js') && readFileSync(new URL(name, built), 'utf8').includes('shouldCreateUser:'));
+
+const usePeople = async (page, role = 'member') => {
+  await page.route(`**/${databaseFile}`, (route) => route.fulfill({ contentType: 'text/javascript', body: fake }));
+  await page.addInitScript((who) => localStorage.setItem('fake-role', who), role);
+};
 const signIn = async (page, role) => {
-  await page.goto('/members/?demo');
-  if (role) await page.getByLabel('See it as').selectOption(role);
+  await usePeople(page, role);
+  await page.goto('/members/');
   await page.getByRole('button', { name: 'Continue with Google' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/^Good (morning|afternoon|evening), /);
 };
@@ -24,7 +34,8 @@ const checkFits = async (page) => {
 };
 
 test('signs in with an emailed code and signs out', async ({ page }) => {
-  await page.goto('/members/?demo');
+  await usePeople(page);
+  await page.goto('/members/');
   await checkAccessible(page);
   await page.getByLabel('Email').fill('not an email');
   await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
@@ -42,13 +53,24 @@ test('signs in with an emailed code and signs out', async ({ page }) => {
 });
 
 test('someone new can ask to join', async ({ page }) => {
-  await page.goto('/members/?demo');
+  await usePeople(page);
+  await page.goto('/members/');
   await page.getByRole('button', { name: 'Ask to join' }).click();
   await page.getByLabel('Your name').fill('Alex Green');
   await page.getByLabel('Email').fill('alex@example.org');
   await checkAccessible(page);
   await page.getByRole('button', { name: 'Ask to join' }).click();
   await expect(page.getByRole('heading', { name: 'Thank you' })).toBeVisible();
+});
+
+test('an admin is told on their home page when someone is asking to join', async ({ page }) => {
+  await signIn(page, 'admin');
+  await expect(page.getByText('Someone is asking to join')).toHaveCount(0);
+  await unlock(page);
+  await expect(page.getByRole('heading', { name: 'Someone is asking to join' })).toBeVisible();
+  await checkAccessible(page);
+  await page.getByRole('link', { name: 'See who' }).click();
+  await expect(page.getByRole('heading', { name: 'Asking to join' })).toBeVisible();
 });
 
 test('a member asks for cover, changes their mind, and adds away dates', async ({ page }) => {
@@ -148,8 +170,8 @@ test.describe('the live version', () => {
       asked = route.request().postDataJSON();
       return route.fulfill({ status: 422, headers, json: { code: 'otp_disabled', msg: 'Signups not allowed for otp' } });
     });
-    await page.goto('/members/');
-    await expect(page.getByText('Demo with made-up names')).toHaveCount(0);
+    await page.goto('/members/?demo');
+    await expect(page.getByText(/made-up names/)).toHaveCount(0);
     await page.getByLabel('Email').fill('stranger@example.org');
     await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
     await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
@@ -159,5 +181,23 @@ test.describe('the live version', () => {
   test('explains a sign-in link that has run out', async ({ page }) => {
     await page.goto('/members/#error=access_denied&error_description=Email+link+is+invalid+or+has+expired');
     await expect(page.getByText('That sign-in link has run out')).toBeVisible();
+  });
+
+  test('sends a request to join to the database', async ({ page }) => {
+    let asked;
+    await page.route(/supabase\.co\/rest\/v1\/rpc\/request_access/, (route) => {
+      const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+      asked = route.request().postDataJSON();
+      return route.fulfill({ status: 204, headers });
+    });
+    await page.goto('/members/');
+    await page.getByRole('button', { name: 'Ask to join' }).click();
+    await page.getByLabel('Your name').fill('Alex Green');
+    await page.getByLabel('Email').fill('alex@example.org');
+    await page.getByLabel(/Anything we should know/).fill('I help with coffee');
+    await page.getByRole('button', { name: 'Ask to join' }).click();
+    await expect(page.getByRole('heading', { name: 'Thank you' })).toBeVisible();
+    expect(asked).toEqual({ p_name: 'Alex Green', p_email: 'alex@example.org', p_message: 'I help with coffee' });
   });
 });

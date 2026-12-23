@@ -1,8 +1,9 @@
-// A practice copy with made-up names, kept in this browser only. Open /members/?demo to use it.
-import { slugify, startOfToday, todayISO } from './shared.js';
+// Stands in for src/scripts/members/live.js in the tests: the same functions, with made-up people kept in the browser.
+// Never part of the site. The tests choose who to be with localStorage 'fake-role': member, lead or admin.
+import { slugify, startOfToday, todayISO } from '../src/scripts/members/shared.js';
 
-export function demoApi() {
-  const KEY = 'smp-members-demo-1';
+export function liveApi() {
+  const KEY = 'fake-members';
   let memory = null;
   const listeners = [];
   let n = 0;
@@ -57,7 +58,7 @@ export function demoApi() {
       profile_id: team[i % team.length].profile_id,
     }));
     return {
-      role: 'member',
+      role: localStorage.getItem('fake-role') || 'member',
       signedIn: false,
       aal2: false,
       mfaEnrolled: { p1: true },
@@ -215,23 +216,6 @@ export function demoApi() {
   }
 
   return {
-    mode: 'demo',
-
-    // Demo controls
-    demoRole() {
-      return db().role;
-    },
-    setDemoRole(role) {
-      const s = db();
-      s.role = role;
-      s.aal2 = false;
-      save();
-    },
-    resetDemo() {
-      memory = fresh();
-      save();
-    },
-
     async session() {
       return db().signedIn ? { id: meId(), email: me().email } : null;
     },
@@ -253,6 +237,7 @@ export function demoApi() {
       db().signedIn = true;
       db().aal2 = false;
       save();
+      listeners.forEach((cb) => cb('SIGNED_IN'));
     },
     async signOut() {
       db().signedIn = false;
@@ -279,11 +264,11 @@ export function demoApi() {
     },
     async mfaEnroll() {
       await wait();
-      return { factorId: `f-${meId()}`, qr: '', secret: 'DEMODEMODEMODEMO' };
+      return { factorId: `f-${meId()}`, qr: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>', secret: 'FAKEFAKEFAKEFAKE' };
     },
     async mfaVerify(_factorId, code) {
       await wait();
-      if (!/^\d{6}$/.test(code)) throw new Error('Type the 6 numbers from the app. In the demo, any 6 numbers work.');
+      if (!/^\d{6}$/.test(code)) throw new Error('Type the 6 numbers from the app.');
       db().mfaEnrolled[meId()] = true;
       db().aal2 = true;
       changed();
@@ -415,11 +400,11 @@ export function demoApi() {
             from: a.starts_on,
             to: a.ends_on,
           })),
-        note: 'Demo data: made-up names only',
+        note: 'Made-up names only',
       };
     },
     async deleteMe() {
-      throw new Error("In the demo you can't delete the made-up people. With real data, this deletes your account straight away.");
+      throw new Error("The tests can't delete the made-up people.");
     },
 
     async rotas() {
@@ -730,7 +715,7 @@ export function demoApi() {
       log('notices', 'delete', nid);
       changed();
     },
-    // The demo keeps each picture in this browser as text, so it has to stay small
+    // The stand-in keeps each picture in this browser as text, so it has to stay small
     async pictures() {
       if (!isAdmin()) deny();
       return copy(db().pictures || []);
@@ -749,7 +734,7 @@ export function demoApi() {
           };
           r.readAsDataURL(file);
         });
-        if (row.src.length > 1500000) throw new Error('That picture is too big for the demo. Try a smaller one.');
+        if (row.src.length > 1500000) throw new Error('That picture is too big. Try a smaller one.');
       }
       const s = db();
       s.pictures = s.pictures || [];

@@ -50,8 +50,6 @@ export function liveApi() {
   }
 
   return {
-    mode: 'live',
-
     // Sign-in -----------------------------------------------------------
     async session() {
       const r = await sb.auth.getSession();

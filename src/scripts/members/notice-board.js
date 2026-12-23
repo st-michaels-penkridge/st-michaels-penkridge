@@ -321,14 +321,14 @@ function noticesEditor(list) {
 }
 
 // Notice board pictures
-// A chosen photo is shrunk to 1600px (1200px in the demo) and saved as a JPEG.
+// A chosen photo is shrunk to 1600px and saved as a JPEG.
 // Drawing it afresh also drops any location data the camera stored in it.
 function shrink(file) {
   return new Promise((done, fail) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const k = Math.min(1, (api.mode === 'demo' ? 1200 : 1600) / Math.max(img.naturalWidth, img.naturalHeight));
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
       const c = h('canvas', { width: String(Math.round(img.naturalWidth * k)), height: String(Math.round(img.naturalHeight * k)) });
       const g = c.getContext('2d');
       g.fillStyle = '#fff';

@@ -26,6 +26,7 @@ export const menu: { title: string; pages: Page[] }[] = [
     title: 'Get involved',
     pages: [
       { href: '/visit.html', label: 'Visit' },
+      { href: '/contact.html', label: 'Contact' },
       { href: '/donate.html', label: 'Give' },
       { href: '/members/', label: 'Sign in' },
     ],
@@ -46,7 +47,7 @@ export const tabs: Tab[] = [
   { label: 'Home', pages: [{ href: '/', label: 'Home' }] },
   tab('Worship', ['/sundays.html', 'Holy Communion at 10:30'], ['/events.html', 'Services, coffee mornings, Messy Church'], ['/life-events.html']),
   tab('Notices', ['/notices.html', 'News from the parish'], ['/bygone.html', 'Old postcards and photographs']),
-  tab('About us', ['/gallery.html', "The story of St Michael's"], ['/visit.html', 'Where we are and how to get here']),
+  tab('About us', ['/gallery.html', "The story of St Michael's"], ['/visit.html', 'Where we are and how to get here'], ['/contact.html', 'Call, message or write to us']),
   tab('Find a grave', ['/churchyard.html']),
 ];
 

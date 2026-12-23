@@ -1,0 +1,63 @@
+---
+import More from '../components/More.astro';
+import PageHead from '../components/PageHead.astro';
+import Layout from '../layouts/Layout.astro';
+import { church } from '../lib/church';
+
+const { address, links, office, phone } = church;
+---
+
+<Layout title="Contact" description="Get in touch with St Michael and All Angels, Penkridge: phone, Facebook and the parish office address.">
+  <PageHead title="Contact" lead="Ask us anything: a visit, a baptism or wedding, a funeral, or just a question about the church." />
+
+  <section class="section">
+    <div class="wrap split top">
+      <div class="stack">
+        <h2>Call us</h2>
+        <a class="number" href={phone.link}>{phone.display}</a>
+        <p>This is the parish office.</p>
+      </div>
+      <div class="ways hairlines">
+        {/* TODO: add an email address and office hours once the parish gives them */}
+        <div>
+          <h3>Message us</h3>
+          <p>Send a message on the <a href={links.facebook}>parish Facebook page</a>.</p>
+        </div>
+        <div>
+          <h3>Write to us</h3>
+          <address>Parish office, {office.street}<br />{office.town} {office.postcode}</address>
+        </div>
+        <div>
+          <h3>Find the church</h3>
+          <address>{address.street}, {address.town}<br />{address.post} {address.postcode}</address>
+          <p><a href="/visit.html">Map and directions</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section stone">
+    <div class="wrap grid hairlines">
+      <div>
+        <h2 class="small-heading">Baptisms, weddings and funerals</h2>
+        <p>Read <a href="/life-events.html">how each one works</a> before you call.</p>
+      </div>
+      <div>
+        <h2 class="small-heading">Looking for a grave</h2>
+        <p>You can <a href="/churchyard.html">search the churchyard by name</a> before you call.</p>
+      </div>
+      <div>
+        <h2 class="small-heading">Worried about someone</h2>
+        <p>Our <a href={links.achurchnearyou}>safeguarding page</a> says who to speak to. In an emergency, call 999.</p>
+      </div>
+    </div>
+  </section>
+
+  <More />
+</Layout>
+
+<style>
+  .number { font: 400 clamp(2.5rem, 6vw, 5rem) / 1.1 var(--font-head); font-variant-numeric: lining-nums; text-decoration-thickness: 1px; white-space: nowrap; }
+  .ways { display: grid; gap: 2rem; }
+  .ways > div { display: grid; gap: 0.5rem; }
+</style>

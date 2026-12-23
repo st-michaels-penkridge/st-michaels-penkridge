@@ -2,7 +2,6 @@
 
 #members-app { min-height: 100svh; }
 #members-app[data-view="signed-out"] { display: grid; grid-template-rows: 1fr; }
-#members-app[data-view="signed-out"]:has(.m-demo) { grid-template-rows: auto 1fr; }
 .m-loading { padding-block: 5rem; }
 .m-help { color: color-mix(in srgb, currentColor 78%, transparent); font-size: var(--small); }
 .m-main > * + * { margin-top: 3.5rem; }
@@ -15,7 +14,6 @@
 #members-app .button.quiet { min-height: 2.75rem; padding: 0; background: none; color: var(--accent); font-size: var(--small); text-align: left; text-decoration: underline; text-underline-offset: 0.2em; }
 #members-app .button.quiet:hover { text-decoration-thickness: 2px; }
 #members-app .button.is-armed { padding-inline: 1rem; background: var(--accent); color: var(--paper); text-decoration: none; }
-#members-app .m-demo .quiet { color: inherit; }
 .button[aria-busy] { opacity: 0.6; cursor: progress; }
 #members-app .button.quiet[disabled] { color: inherit; text-decoration: none; cursor: default; }
 
@@ -49,9 +47,6 @@
 .m-foot { padding-block: 2rem; background: var(--stone); font-size: var(--small); }
 .m-foot .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
 body:has([data-view="signed-out"]) .m-foot { display: none; }
-
-.m-demo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; padding: 0.75rem var(--gutter); font-size: var(--small); }
-#members-app .m-demo #demo-role { width: auto; min-height: 2.75rem; }
 
 .m-flash:not(:empty) { margin-bottom: 1.75rem; padding: 0.875rem 1.125rem; border-radius: var(--radius); background: var(--stone); }
 .m-flash.is-error { border-left: 4px solid var(--accent); }

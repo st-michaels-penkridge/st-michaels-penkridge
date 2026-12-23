@@ -108,9 +108,7 @@ export async function accountPage() {
               'li',
               null,
               'The square to scan:',
-              e.qr
-                ? h('img', { class: 'm-qr', src: e.qr, alt: 'QR code for your authenticator app', width: '180', height: '180' })
-                : h('p', { class: 'm-help', text: "In the demo there's no QR code. Type any 6 numbers below." }),
+              h('img', { class: 'm-qr', src: e.qr, alt: 'QR code for your authenticator app', width: '180', height: '180' }),
               h(
                 'p',
                 { class: 'm-key' },

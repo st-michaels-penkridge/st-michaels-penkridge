@@ -26,10 +26,7 @@ function googleButton() {
   add(google, 'Continue with Google');
   google.addEventListener(
     'click',
-    act(google, async () => {
-      await api.signInWithGoogle();
-      if (api.mode === 'demo') await restart();
-    }),
+    act(google, () => api.signInWithGoogle()),
   );
   return google;
 }

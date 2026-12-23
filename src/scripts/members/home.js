@@ -17,6 +17,20 @@ export async function homePage() {
   );
   if (a.admin_account && !a.admin) add(main, twoStepGate('banner'));
 
+  if (a.admin) {
+    const waiting = (await api.accessRequests()).length;
+    if (waiting)
+      add(
+        main,
+        h(
+          'div',
+          { class: 'm-card' },
+          h('h2', { text: waiting === 1 ? 'Someone is asking to join' : `${waiting} people are asking to join` }),
+          h('a', { class: 'button', href: 'people.html', text: 'See who' }),
+        ),
+      );
+  }
+
   // The notices are a nicety, so the page still opens if they can't be read
   const [dates, swaps, away, notices] = await Promise.all([api.myDates(), api.openSwaps(), api.myAway(), api.publicNotices().catch(() => [])]);
 

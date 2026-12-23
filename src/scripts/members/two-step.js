@@ -50,12 +50,7 @@ export function twoStepGate(where, after) {
       add(
         card,
         h('h2', { text: where === 'banner' ? 'Unlock the admin tools' : 'Admin tools are locked' }),
-        h('p', {
-          text:
-            api.mode === 'demo'
-              ? 'Type the 6-digit code from your authenticator app. In the demo, any 6 numbers work.'
-              : 'Type the 6-digit code from your authenticator app.',
-        }),
+        h('p', { text: 'Type the 6-digit code from your authenticator app.' }),
         form,
       );
     })
