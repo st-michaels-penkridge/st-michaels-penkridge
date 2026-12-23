@@ -200,13 +200,15 @@ test.describe('with motion on', () => {
       expect(apart, 'no photo covers it').toBe(true);
     }
 
-    // The photos are one size until you are on one
-    const widths = () => page.locator('[data-row] button').evaluateAll((all) => all.map((el) => Math.round(el.offsetWidth)));
+    // The photos are one size until you are on one, which grows taller and no wider
+    const sizes = (side) => page.locator('[data-row] button').evaluateAll((all, side) => all.map((el) => Math.round(el[side])), side);
     if (isMobile) return expect(page.locator('[data-row] figure.on')).toHaveCount(1);
     await page.mouse.move(0, 0);
-    await expect.poll(async () => new Set(await widths()).size).toBe(1);
-    await last.hover();
-    await expect.poll(async () => (await widths())[2] / (await widths())[0]).toBeGreaterThan(1.4);
+    await expect.poll(async () => new Set(await sizes('offsetHeight')).size).toBe(1);
+    const widths = await sizes('offsetWidth');
+    await last.getByRole('button').hover();
+    await expect.poll(async () => (await sizes('offsetHeight'))[2] / (await sizes('offsetHeight'))[0]).toBeGreaterThan(1.4);
+    expect(await sizes('offsetWidth')).toEqual(widths);
   });
 
   test('the circling photos can be paused', async ({ page }) => {

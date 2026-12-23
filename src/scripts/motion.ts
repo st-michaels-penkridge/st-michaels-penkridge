@@ -50,13 +50,14 @@ function draw() {
       const photos = [...row.querySelectorAll('figure')];
       const fits = innerWidth - (row.scrollWidth - photos[0].offsetLeft) >= (number.offsetWidth * 5) / 6;
       const frame = photos[0].querySelector('button')!;
-      const lift = number.offsetTop - (fits ? frame.offsetTop + (frame.offsetHeight - number.offsetHeight) / 2 : frame.offsetTop - number.offsetHeight - 16);
+      const lift = number.offsetTop - (fits ? frame.offsetTop + (frame.offsetHeight - number.offsetHeight) / 2 : photos[0].offsetTop - number.offsetHeight - 8);
       number.style.transform = `translate(${Math.max(0, moved - hold)}px, ${-away * lift}px)`;
       row.style.setProperty('--away', String(away));
 
-      // With no mouse to point with, each photo in turn is the one you are on
-      const on = Math.min(photos.length - 1, Math.floor(((along - 0.15) / 0.85) * photos.length));
-      photos.forEach((photo, i) => photo.classList.toggle('on', i === on));
+      // With no mouse to point with, the photo you are on is the one nearest the middle of the screen
+      const offCentre = photos.map((photo) => Math.abs(photo.offsetLeft + photo.offsetWidth / 2 - moved - innerWidth / 2));
+      const nearest = Math.min(...offCentre);
+      photos.forEach((photo, i) => photo.classList.toggle('on', offCentre[i] === nearest && nearest < photo.offsetWidth / 2));
     }
   }
 

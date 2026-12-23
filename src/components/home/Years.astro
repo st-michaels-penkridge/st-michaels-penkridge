@@ -143,14 +143,15 @@ const noStory = 'The story behind this photo is coming soon.';
   .months span { color: var(--accent); }
   .lead { min-height: 1.4em; margin-top: 0.75rem; }
 
-  /* The photos are all one size until you are on one: it widens and the others make room.
-     Without a mouse, .on moves from one to the next as you scroll. */
-  .photos { flex: none; display: flex; gap: clamp(0.75rem, 1.5vw, 1.5rem); width: max(72vw, 42rem); }
-  figure { flex: 1 1 0; min-width: 0; transition: flex-grow 600ms var(--glide); }
-  .photos:not(:hover) figure:focus-within { flex-grow: 1.7; }
-  @media (hover: hover) { figure:hover { flex-grow: 1.7; } }
-  @media (hover: none) { .on { flex-grow: 1.7; } }
-  .row button { display: block; overflow: hidden; width: 100%; height: clamp(10rem, 17vw, 18rem); padding: 0; border: 0; border-radius: var(--radius); background: var(--ink); cursor: zoom-in; }
+  /* The photos are all one size until you are on one: it grows taller, up and down from its middle, inside a space
+     already kept for it, so nothing around it moves. Without a mouse, .on is the one nearest the middle of the screen. */
+  .photos { --short: clamp(7rem, 11vw, 12rem); --tall: clamp(11rem, 17.5vw, 18rem); flex: none; display: flex; gap: clamp(0.75rem, 1.5vw, 1.5rem); width: max(72vw, 42rem); }
+  figure { flex: 1 1 0; min-width: 0; }
+  .photos figure { display: flex; flex-direction: column; justify-content: center; height: calc(var(--tall) + 2.25rem); }
+  .row button { display: block; flex: none; overflow: hidden; width: 100%; height: var(--short); padding: 0; border: 0; border-radius: var(--radius); background: var(--ink); cursor: zoom-in; transition: height 600ms var(--glide); }
+  .photos:not(:hover) button:focus-visible { height: var(--tall); }
+  @media (hover: hover) { .row button:hover { height: var(--tall); } }
+  @media (hover: none) { .on button { height: var(--tall); } }
   .row img { width: 100%; height: 100%; object-fit: cover; }
   figcaption { overflow: hidden; margin-top: 0.6rem; white-space: nowrap; text-overflow: ellipsis; }
 
@@ -175,6 +176,6 @@ const noStory = 'The story behind this photo is coming soon.';
   /* Without motion the row is swiped by hand */
   @media (prefers-reduced-motion: reduce) {
     .row { width: 100%; overflow-x: auto; }
-    .row, .years span, figure { transition: none; }
+    .row, .years span, .row button { transition: none; }
   }
 </style>
