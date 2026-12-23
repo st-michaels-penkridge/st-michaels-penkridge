@@ -204,6 +204,9 @@ test.describe('with motion on', () => {
     await band.evaluate((el) => scrollTo({ top: el.offsetTop + el.offsetHeight - innerHeight, behavior: 'instant' }));
     await expect(page.locator('[data-age="months"]')).toBeInViewport({ ratio: 1 });
     await expect(last).not.toBeInViewport({ ratio: 1 });
+    // The last photo is there by the time the band is in the middle of the screen, not on its way out
+    await band.evaluate((el) => scrollTo({ top: el.offsetTop - (innerHeight - el.offsetHeight) / 2, behavior: 'instant' }));
+    await expect(last).toBeInViewport({ ratio: 0.99 });
     await band.evaluate((el) => scrollTo({ top: el.offsetTop - 100, behavior: 'instant' }));
     await expect(last).toBeInViewport({ ratio: 0.99 });
     await page.waitForTimeout(500);

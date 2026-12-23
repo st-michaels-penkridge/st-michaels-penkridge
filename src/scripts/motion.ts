@@ -15,11 +15,11 @@ const number = document.querySelector<HTMLElement>('[data-row] [data-age="years"
 // Without motion the row is swiped or scrolled by hand, so only then does it need to take the keyboard
 if (row && !still) row.removeAttribute('tabindex');
 
-// The row does its moving while the whole band is on screen, with a pause before and after
+// The row does its moving as the band arrives, and has the last photo in place by the time the band is mid-screen
 function crossing(band: HTMLElement) {
   const under = header?.offsetHeight ?? 0;
   const spare = Math.max(1, innerHeight - under - band.offsetHeight);
-  return { start: under + spare * 0.7, end: under + spare * 0.15 };
+  return { start: under + spare, end: under + spare * 0.5 };
 }
 
 function draw() {
