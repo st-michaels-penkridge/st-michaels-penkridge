@@ -64,7 +64,7 @@ document.addEventListener('click', (event) => {
   event.preventDefault();
   if (leaving) return;
   leaving = true;
-  const photo = link.closest('[data-life]') ? document.querySelector<HTMLImageElement>('[data-strip] .on img') : link.querySelector('img');
+  const photo = link.querySelector('img');
   if (photo?.offsetWidth) return void openPhoto(link.href, photo);
   // A link opened from the keyboard has no pointer, so the colour starts from the middle of the link
   const box = link.getBoundingClientRect();

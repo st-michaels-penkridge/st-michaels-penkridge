@@ -189,9 +189,30 @@ for (const [season, colour] of Object.entries({ advent: '#4f2d5c', lent: '#4f2d5
 test.describe('with motion on', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
+  test('gliding down the Life rows opens each one under the pointer', async ({ page, isMobile }) => {
+    await page.goto('/');
+    const rows = page.locator('section:has(+ #first-sunday) .rows > li');
+    if (isMobile) return expect(page.locator('section:has(+ #first-sunday) .rows img').first()).toBeHidden();
+    await rows.first().evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 120, behavior: 'instant' }));
+    await page.waitForTimeout(900);
+    const rest = await rows.first().boundingBox();
+    const list = () => rows.first().evaluate((el) => el.parentElement.offsetHeight);
+    const tall = await list();
+    for (let i = 0; i < await rows.count(); i += 1) {
+      const { x, y, height } = await rows.nth(i).boundingBox();
+      await page.mouse.move(x + 300, y + height / 2, { steps: 4 });
+      await page.waitForTimeout(900);
+      const open = await rows.nth(i).boundingBox();
+      expect(await rows.nth(i).evaluate((el) => el.matches(':hover')), `row ${i + 1} is still the one pointed at`).toBe(true);
+      expect(open.height, 'it opens taller').toBeGreaterThan(rest.height * 1.5);
+      expect(Math.round(open.width), 'and no wider').toBe(Math.round(rest.width));
+      expect(await list(), 'the list keeps its height').toBe(tall);
+    }
+  });
+
   test('each part of the first Sunday slides up over the one before', async ({ page }) => {
     await page.goto('/');
-    for (const [under, over] of [['main section:has([data-life])', '#first-sunday'], ['#first-sunday > li:nth-child(1)', '#first-sunday > li:nth-child(2)'], ['#first-sunday > li:nth-child(2)', '#first-sunday > li:nth-child(3)']]) {
+    for (const [under, over] of [['main div > section:has(+ #first-sunday)', '#first-sunday'], ['#first-sunday > li:nth-child(1)', '#first-sunday > li:nth-child(2)'], ['#first-sunday > li:nth-child(2)', '#first-sunday > li:nth-child(3)']]) {
       const place = (share) => page.evaluate(async ([under, over, share]) => {
         const [a, b] = [under, over].map((name) => document.querySelector(name));
         for (let i = 0; i < 3; i += 1) scrollBy({ top: b.getBoundingClientRect().top - innerHeight * share, behavior: 'instant' });

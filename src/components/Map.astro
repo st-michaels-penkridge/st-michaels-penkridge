@@ -1,5 +1,5 @@
 ---
-// Google Maps, once the visitor says yes to its cookies. They are asked as soon as they start to scroll, so the map is
+// Google Maps, once the visitor says yes to its cookies. They are asked when the map is a screen or so away, so it is
 // ready by the time they reach it, and the answer is remembered on their own device. Without a yes they see a drawing
 // of the streets round the church, which is kept on this site and tells no other company anything.
 // The drawing is made from OpenStreetMap data (through Overture Maps, December 2026), which must always be credited.
@@ -58,7 +58,7 @@ import { church } from '../lib/church';
     show(remembered());
     if (!remembered()) {
       const arrive = () => {
-        if (scrollY < innerHeight * 0.3 && map.getBoundingClientRect().top > innerHeight) return;
+        if (map.getBoundingClientRect().top > innerHeight * 1.6) return;
         removeEventListener('scroll', arrive);
         ask.hidden = remembered() !== null;
       };
