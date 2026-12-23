@@ -21,24 +21,22 @@ const cards = [
 ---
 
 <section class="section" data-slider>
-  <div class="wrap top">
-    <h2>More at St&nbsp;Michael's</h2>
-    <div class="arrows">
-      <button type="button" aria-label="Previous" data-step="-1">←</button>
-      <button type="button" aria-label="Next" data-step="1">→</button>
-    </div>
+  <div class="wrap"><h2>More at St&nbsp;Michael's</h2></div>
+  <div class="row">
+    <ul class="plain">
+      {cards.map((card) => (
+        <li>
+          <a href={card.href}>
+            <span class="frame"><Image src={card.src} alt="" widths={[600, 1000, card.src.width]} sizes="(min-width: 38rem) 27.5rem, 72vw" quality={65} /></span>
+            <strong>{card.title}</strong>
+            <span>{card.words}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <button class="arrow" type="button" aria-label="Previous" data-step="-1">←</button>
+    <button class="arrow next" type="button" aria-label="Next" data-step="1">→</button>
   </div>
-  <ul class="plain">
-    {cards.map((card) => (
-      <li>
-        <a href={card.href}>
-          <span class="frame"><Image src={card.src} alt="" widths={[600, 1000, card.src.width]} sizes="(min-width: 38rem) 27.5rem, 72vw" quality={65} /></span>
-          <strong>{card.title}</strong>
-          <span>{card.words}</span>
-        </a>
-      </li>
-    ))}
-  </ul>
 </section>
 
 <script>
@@ -51,17 +49,22 @@ const cards = [
       const { left, width } = card.getBoundingClientRect();
       return left + width / 2 - (box.left + box.width / 2);
     };
+    const arrows = [...slider.querySelectorAll<HTMLElement>('[data-step]')];
     let middle = 0;
     function mark() {
       const distances = cards.map((card) => Math.abs(offset(card)));
       middle = distances.indexOf(Math.min(...distances));
       cards.forEach((card, i) => card.classList.toggle('mid', i === middle));
+      // An arrow shows only while there is more that way. The keyboard moves to the other when one goes.
+      const pressed = arrows.find((arrow) => arrow === document.activeElement);
+      for (const arrow of arrows) arrow.hidden = !cards[middle + Number(arrow.dataset.step)];
+      if (pressed?.hidden) arrows.find((arrow) => !arrow.hidden)?.focus({ preventScroll: true });
     }
     const go = (i: number, behavior: ScrollBehavior) => {
       const card = cards[Math.max(0, Math.min(cards.length - 1, i))];
       track.scrollBy({ left: offset(card), behavior });
     };
-    for (const button of slider.querySelectorAll<HTMLElement>('[data-step]')) {
+    for (const button of arrows) {
       button.addEventListener('click', () => go(middle + Number(button.dataset.step), still ? 'instant' : 'smooth'));
     }
     let waiting = false;
@@ -80,10 +83,11 @@ const cards = [
 
 <style>
   section { overflow: hidden; }
-  .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem; }
-  .arrows { display: flex; gap: 0.5rem; }
-  .arrows button { width: 3.25rem; height: 3.25rem; border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent); border-radius: 50%; background: none; color: inherit; font: 1.25rem var(--font); cursor: pointer; }
-  ul { --card: min(72vw, 27.5rem); display: flex; gap: 1rem; margin: 0; padding: 2.5rem calc(50% - var(--card) / 2) 0.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .row { --card: min(72vw, 27.5rem); position: relative; }
+  /* The cards beside the main one are drawn at 0.88 of its size, so the gap between them is 6% of a card more than 1rem */
+  .arrow { --out: calc(var(--card) * 0.53 + 0.5rem); top: calc(2.5rem + var(--card) * 0.625); left: calc(50% - var(--out)); }
+  .arrow.next { left: calc(50% + var(--out)); }
+  ul { display: flex; gap: 1rem; margin: 0; padding: 2.5rem calc(50% - var(--card) / 2) 0.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   li { flex: 0 0 var(--card); scroll-snap-align: center; scale: 0.88; transition: scale 450ms var(--glide); }
   li.mid { scale: 1; }
   a { display: block; text-decoration: none; }

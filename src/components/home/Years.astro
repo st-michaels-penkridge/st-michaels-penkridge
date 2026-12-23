@@ -31,7 +31,7 @@ const noStory = 'The story behind this photo is coming soon.';
       ))}
     </div>
     <button class="arrow" type="button" aria-label="Previous picture" data-move="-1" hidden>←</button>
-    <button class="arrow next" type="button" aria-label="Next picture" data-move="1" hidden>→</button>
+    <button class="arrow" type="button" aria-label="Next picture" data-move="1" hidden>→</button>
   </div>
 </section>
 
@@ -84,29 +84,37 @@ const noStory = 'The story behind this photo is coming soon.';
   tick();
   setInterval(tick, 1000);
 
-  // The arrows move the row one photo at a time, and each shows only while there is more that way.
-  // With no mouse to point with, the photo you are on is the one nearest the middle of the row.
+  // The arrows move the row one photo at a time. They sit in the gaps either side of the photo you are on, and each
+  // shows only while there is more that way.
   const reel = document.querySelector<HTMLElement>('[data-reel]')!;
-  const arrows = document.querySelectorAll<HTMLButtonElement>('[data-move]');
+  const arrows = [...document.querySelectorAll<HTMLButtonElement>('[data-move]')];
   const figures = [...reel.querySelectorAll<HTMLElement>('figure')];
-  const settle = () => {
+  let on = 0;
+  // Where the row rests on each photo: the first at the start, the last at the end and any other in the middle
+  const rests = () => {
     const spare = reel.scrollWidth - reel.clientWidth;
-    for (const arrow of arrows) arrow.hidden = arrow.dataset.move === '1' ? reel.scrollLeft >= spare - 2 : reel.scrollLeft <= 2;
-    const middle = reel.getBoundingClientRect().left + reel.clientWidth * (spare > 0 ? 0.15 + 0.7 * (reel.scrollLeft / spare) : 0.5);
-    const away = figures.map((figure) => {
-      const { left, width } = figure.getBoundingClientRect();
-      return Math.abs(left + width / 2 - middle);
-    });
-    figures.forEach((figure, i) => figure.classList.toggle('on', away[i] === Math.min(...away)));
+    return figures.map(({ offsetLeft, offsetWidth }, i) =>
+      i === 0 ? 0 : i === figures.length - 1 ? spare : Math.max(0, Math.min(spare, offsetLeft + offsetWidth / 2 - reel.clientWidth / 2)));
+  };
+  const settle = () => {
+    const away = rests().map((rest) => Math.abs(rest - reel.scrollLeft));
+    on = away.indexOf(Math.min(...away));
+    figures.forEach((figure, i) => figure.classList.toggle('on', i === on));
+    const all = reel.scrollWidth - reel.clientWidth < 2;
+    const pressed = arrows.find((arrow) => arrow === document.activeElement);
+    for (const arrow of arrows) {
+      const beside = figures[on + Number(arrow.dataset.move)];
+      arrow.hidden = all || !beside;
+      if (arrow.hidden) continue;
+      const [left, right] = arrow.dataset.move === '1' ? [figures[on], beside] : [beside, figures[on]];
+      arrow.style.left = `${(left.offsetLeft + left.offsetWidth + right.offsetLeft) / 2 - reel.scrollLeft}px`;
+    }
+    // The arrow at the end disappears, so the keyboard moves to the one that is left
+    if (pressed?.hidden) arrows.find((arrow) => !arrow.hidden)?.focus({ preventScroll: true });
   };
   for (const arrow of arrows) {
     arrow.addEventListener('click', () => {
-      const step = figures[1].offsetLeft - figures[0].offsetLeft;
-      // The arrow at the end disappears, so the keyboard moves to the one that is left
-      reel.addEventListener('scrollend', () => {
-        if (arrow.hidden) [...arrows].find((other) => !other.hidden)?.focus({ preventScroll: true });
-      }, { once: true });
-      reel.scrollBy({ left: step * Number(arrow.dataset.move), behavior: still ? 'instant' : 'smooth' });
+      reel.scrollTo({ left: rests()[on + Number(arrow.dataset.move)], behavior: still ? 'instant' : 'smooth' });
     });
   }
   reel.addEventListener('scroll', settle, { passive: true });
@@ -166,7 +174,9 @@ const noStory = 'The story behind this photo is coming soon.';
      already kept for it, so nothing around it moves. Without a mouse, .on is the one nearest the middle of the row. */
   .reel { position: relative; min-width: 0; }
   .photos { --short: clamp(7rem, 11vw, 12rem); --tall: clamp(10rem, 17.5vw, 18rem); display: flex; gap: clamp(0.75rem, 1.5vw, 1.5rem); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
-  figure { flex: 0 0 clamp(14rem, 24vw, 24rem); display: flex; flex-direction: column; justify-content: center; height: calc(var(--tall) + 2.25rem); scroll-snap-align: start; }
+  figure { flex: 0 0 clamp(14rem, 24vw, 24rem); display: flex; flex-direction: column; justify-content: center; height: calc(var(--tall) + 2.25rem); scroll-snap-align: center; }
+  figure:first-child { scroll-snap-align: start; }
+  figure:last-child { scroll-snap-align: end; }
   figure button { display: block; flex: none; overflow: hidden; width: 100%; height: var(--short); padding: 0; border: 0; border-radius: var(--radius); background: var(--ink); cursor: zoom-in; transition: height 600ms var(--glide); }
   .photos:not(:hover) button:focus-visible { height: var(--tall); }
   @media (hover: hover) { figure button:hover { height: var(--tall); } }
@@ -176,9 +186,7 @@ const noStory = 'The story behind this photo is coming soon.';
   .coming { color: var(--paper); font: 300 var(--small) / 1.4 var(--font); }
   figcaption { overflow: hidden; margin-top: 0.6rem; white-space: nowrap; text-overflow: ellipsis; }
 
-  .arrow { position: absolute; top: calc(50% - 2.7rem); left: 0.75rem; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; padding: 0; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: 0 0.2rem 1rem rgb(0 0 0 / 0.3); font: 1.25rem var(--font); cursor: pointer; }
-  .arrow.next { right: 1.25rem; left: auto; }
-  .arrow[hidden] { display: none; }
+  .arrow { top: 50%; }
 
   @media (min-width: 60rem) {
     section { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(2rem, 4vw, 4rem); padding-block: 2.5rem; padding-left: max(var(--gutter), (100vw - var(--wrap)) / 2 + var(--gutter)); }

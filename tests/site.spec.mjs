@@ -360,6 +360,10 @@ test('the cards at the foot of a page move one at a time', async ({ page }) => {
   await page.goto('/sundays.html');
   const middle = page.locator('[data-slider] li.mid strong');
   await expect(middle).toHaveText("Coffee mornings");
+  // The arrow's middle is in the gap between the main card and the next one
+  const [main, beside, arrow] = await page.locator('[data-slider]').evaluate((slider) => [slider.querySelector('li.mid'), slider.querySelector('li.mid + li'), slider.querySelector('.next')].map((el) => el.getBoundingClientRect()));
+  expect(arrow.left + arrow.width / 2).toBeGreaterThan(main.right);
+  expect(arrow.left + arrow.width / 2).toBeLessThan(beside.left);
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(middle).toHaveText("Life's big moments");
   await page.getByRole('button', { name: 'Previous' }).click();
