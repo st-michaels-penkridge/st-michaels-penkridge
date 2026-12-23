@@ -159,7 +159,7 @@ const noStory = 'The story behind this photo is coming soon.';
   section { display: grid; gap: 1rem; padding-block: 1.5rem; background: var(--paper); }
 
   .count { padding-inline: var(--gutter); font-variant-numeric: lining-nums tabular-nums; }
-  .count h2 { margin-bottom: 0.5rem; font: 300 var(--lead) / 1.4 var(--font); letter-spacing: 0; }
+  .count h2 { margin-bottom: 0.5rem; font: 300 var(--body) / 1.4 var(--font); letter-spacing: 0; }
   .years, .months { max-width: none; font-family: var(--font-head); white-space: nowrap; }
   .years { display: flex; align-items: baseline; gap: 0.1em; font-size: clamp(5.5rem, 11vw, 11rem); line-height: 0.85; letter-spacing: -0.03em; }
   /* Lines the 8 up with the words above and below it */
@@ -167,7 +167,7 @@ const noStory = 'The story behind this photo is coming soon.';
   .years small { font-size: 0.32em; letter-spacing: 0; }
   .months { margin-top: 0.5rem; font-size: clamp(1.75rem, 3vw, 3rem); line-height: 1; }
   .months span { color: var(--accent); }
-  .lead { min-height: 1.4em; margin-top: 0.5rem; }
+  .lead { min-height: 1.4em; margin-top: 0.5rem; font-size: var(--body); }
 
   /* The photos are all one size until you are on one: it grows taller, up and down from its middle, inside a space
      already kept for it, so nothing around it moves. Without a mouse, .on is the one nearest the middle of the row. */
@@ -190,6 +190,7 @@ const noStory = 'The story behind this photo is coming soon.';
     section { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(2rem, 4vw, 4rem); padding-block: 2.5rem; padding-left: max(var(--gutter), (100vw - var(--wrap)) / 2 + var(--gutter)); }
     .count { padding: 0; }
     .count h2 { margin-bottom: 1rem; }
+    .count h2, .lead { font-size: var(--lead); }
     .months, .lead { margin-top: 0.75rem; }
     .photos { padding-left: 0; scroll-padding-left: 0; }
   }
