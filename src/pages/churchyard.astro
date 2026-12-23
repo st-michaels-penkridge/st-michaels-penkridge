@@ -1,0 +1,37 @@
+---
+import crocuses from '../assets/photos/churchyard-crocus.webp';
+import Closing from '../components/Closing.astro';
+import More from '../components/More.astro';
+import PageHead from '../components/PageHead.astro';
+import Layout from '../layouts/Layout.astro';
+import { church } from '../lib/church';
+---
+
+<Layout title="Find a grave" description="Search the churchyard records of St Michael and All Angels, Penkridge, by name with Gravefindr.">
+  <PageHead title="Find a grave" lead="Search everyone recorded in St Michael's churchyard by name, see where they lie on the churchyard plan, and view photographs of their memorial." photo={crocuses} />
+
+  <section class="section">
+    <div class="wrap stack">
+      <iframe id="gravefindr" src={`${church.links.gravefindr}?embed=1`} title="Gravefindr: search graves in St Michael's churchyard, Penkridge" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe>
+      <p>Records come from memorial inscriptions and the churchyard survey, so some names and dates may be missing. If you spot a mistake or can't find someone, please tell the parish office on <a href={church.phone.link}>{church.phone.display}</a>.</p>
+      <a href={church.links.gravefindr}>Open the search in Gravefindr</a>
+    </div>
+  </section>
+
+  <More />
+
+  <Closing title="Help look after the churchyard" href="/donate.html" action="Give to St Michael's" />
+
+  <script>
+    // Gravefindr tells the page how tall its search is, so it never needs a scrollbar of its own
+    const frame = document.querySelector<HTMLIFrameElement>('#gravefindr');
+    addEventListener('message', ({ origin, data }) => {
+      if (origin !== 'https://gravefindr.co.uk' || data?.type !== 'gravefindr:resize' || !Number.isFinite(data.height)) return;
+      if (frame) frame.style.height = `${Math.max(480, Math.ceil(data.height))}px`;
+    });
+  </script>
+
+  <style>
+    iframe { display: block; width: 100%; height: 45rem; border: 1px solid var(--line); border-radius: var(--radius); }
+  </style>
+</Layout>

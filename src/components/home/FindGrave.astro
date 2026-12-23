@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import crocuses from '../../assets/photos/churchyard-crocus.webp';
+import GraveSearch from '../GraveSearch.astro';
+---
+
+<section class="backed">
+  <Image class="photo" src={crocuses} alt="" widths={[600, 1000, 1600]} sizes="max(100vw, 150vh)" quality={70} data-drift />
+  <div class="wrap">
+    <div class="card stack" data-rise>
+      <h2>Find a grave</h2>
+      <p>Search the 3,576 people recorded in St Michael's churchyard, then see where they lie.</p>
+      <GraveSearch />
+      <a href="/churchyard.html">Or browse the churchyard map</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  section { display: grid; align-items: center; min-height: 110dvh; padding-block: 5rem; }
+  .photo { position: absolute; inset: -12% 0; z-index: -1; width: 100%; height: 124%; object-fit: cover; }
+  .card { max-width: 35rem; padding: clamp(1.75rem, 4vw, 3.5rem); border-radius: var(--radius); background: var(--paper); box-shadow: 0 2rem 4.25rem rgb(0 0 0 / 0.3); }
+</style>

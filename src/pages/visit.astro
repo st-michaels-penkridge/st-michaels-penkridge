@@ -1,0 +1,49 @@
+---
+import crocuses from '../assets/photos/churchyard-crocus.webp';
+import Closing from '../components/Closing.astro';
+import Map from '../components/Map.astro';
+import More from '../components/More.astro';
+import PageHead from '../components/PageHead.astro';
+import Layout from '../layouts/Layout.astro';
+import { church } from '../lib/church';
+---
+
+<Layout title="Visit" description="How to find St Michael and All Angels, Penkridge: the address, a map and directions, getting here by train, and the parish office.">
+  <PageHead title="Visit" lead="St Michael's is on St Michael's Square in the centre of Penkridge, a short walk from the railway station." photo={crocuses} />
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="stack">
+        <h2>Find us</h2>
+        <address class="lead">{church.name}<br />{church.address.street}, {church.address.town}<br />{church.address.post} {church.address.postcode}</address>
+        <div class="actions">
+          <a class="button" href={church.links.directions}>Get directions</a>
+          <a href={church.phone.link}>Call {church.phone.display}</a>
+        </div>
+      </div>
+      <Map />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid hairlines">
+      <div>
+        <h2 class="small-heading">On foot and by train</h2>
+        <p>The church is in the middle of the village, on St Michael's Square. Penkridge railway station is a short walk away.</p>
+      </div>
+      <div>
+        {/* TODO: add parking and step-free access details from the parish */}
+        <h2 class="small-heading">Parking and access</h2>
+        <p>For parking and step-free access, please call the parish office before you come and we'll help you plan your visit.</p>
+      </div>
+      <div>
+        <h2 class="small-heading" id="office">Parish office</h2>
+        <p>{church.office.street}, {church.office.town} {church.office.postcode}. Call <a href={church.phone.link}>{church.phone.display}</a> or message us on the <a href={church.links.facebook}>parish Facebook page</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <More />
+
+  <Closing title="Visiting a grave? Search by name before you come" href="/churchyard.html" action="Find a grave" />
+</Layout>

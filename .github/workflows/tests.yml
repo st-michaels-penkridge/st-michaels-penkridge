@@ -19,16 +19,21 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - id: install
-        run: npm ci
+      - run: npm ci
+      - name: The site builds
+        id: build
+        run: npm run build
       # Each stage runs even if an earlier one failed, so one run reports everything
       - name: HTML is valid
         run: npm run test:html
+      - name: Church seasons are right
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:unit
       - name: No broken links or missing files
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run test:links
       - name: Every page works on phone and desktop
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run test:pages
       - name: Save the test report if anything failed
         if: failure()

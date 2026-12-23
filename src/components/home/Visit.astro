@@ -1,0 +1,42 @@
+---
+// Everything about finding the church on one screen, with the map in the bottom corner
+import { church } from '../../lib/church';
+import Map from '../Map.astro';
+---
+
+<section class="accent" id="visit">
+  <h2>Come and see&nbsp;us</h2>
+  <div class="words">
+    <div>
+      <p class="time">{church.sunday.time}</p>
+      <p>Holy Communion on Sundays. The third Sunday is different, so check that week's notices.</p>
+    </div>
+    <address>{church.address.street}, {church.address.town}<br />{church.address.post} {church.address.postcode}</address>
+    <div class="actions">
+      <a class="button" href={church.links.directions}>Get directions</a>
+      <a href="/visit.html">Plan your visit</a>
+    </div>
+  </div>
+  <Map />
+</section>
+
+<style>
+  /* One screen under the header, whatever the screen, so sizes follow its height as well as its width */
+  section { display: grid; grid-template-rows: auto auto minmax(9rem, 1fr); gap: min(3.5vh, 1.75rem); min-height: calc(100dvh - 4.75rem); padding-top: min(5vh, 3rem); }
+  h2, .words { padding-inline: var(--gutter); }
+  h2 { max-width: none; font-size: min(10.5vw, 7vh, 4rem); }
+  .words { display: grid; gap: min(2.5vh, 1.5rem); }
+  .time { font: 400 min(18vw, 10vh, 5rem) / 0.9 var(--font-head); font-variant-numeric: lining-nums; }
+  .time + p { max-width: 38ch; margin-top: 0.6rem; font-size: var(--small); }
+  address { font-style: normal; line-height: 1.4; }
+  section > :global(.map) { min-height: 0; border-radius: 0; }
+
+  @media (min-width: 56.25rem) {
+    section { --edge: max(var(--gutter), (100vw - var(--wrap)) / 2 + var(--gutter)); grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 54vw; gap: min(6vh, 3.5rem) clamp(2rem, 4vw, 4rem); padding-top: min(8vh, 5rem); }
+    h2 { grid-column: 1 / -1; padding-inline: var(--edge); font-size: min(9vw, 17vh, 9rem); line-height: 0.95; }
+    .words { align-content: space-between; padding: 0 0 min(7vh, 4rem) var(--edge); }
+    .time { font-size: min(9vw, 15vh, 7rem); }
+    .time + p { margin-top: 1rem; font-size: var(--body); }
+    address { font-size: var(--lead); }
+  }
+</style>

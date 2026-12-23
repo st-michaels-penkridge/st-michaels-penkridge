@@ -1,0 +1,49 @@
+---
+import FindGrave from '../components/home/FindGrave.astro';
+import FirstSunday from '../components/home/FirstSunday.astro';
+import Give from '../components/home/Give.astro';
+import Hero from '../components/home/Hero.astro';
+import Life from '../components/home/Life.astro';
+import Visit from '../components/home/Visit.astro';
+import Welcome from '../components/home/Welcome.astro';
+import Years from '../components/home/Years.astro';
+import Layout from '../layouts/Layout.astro';
+import { church } from '../lib/church';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Church',
+  name: church.name,
+  url: Astro.site,
+  image: new URL('/share.jpg', Astro.site),
+  telephone: church.phone.international,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: church.address.street,
+    addressLocality: church.address.town,
+    addressRegion: 'Staffordshire',
+    postalCode: church.address.postcode,
+    addressCountry: 'GB',
+  },
+  geo: { '@type': 'GeoCoordinates', ...church.geo },
+  sameAs: [church.links.facebook, church.links.achurchnearyou],
+};
+---
+
+<Layout
+  title={`${church.name}, ${church.address.town}`}
+  description="The parish church of Penkridge with Stretton, about 800 years old. Sunday Holy Communion at 10:30, Messy Church, coffee mornings, baptisms, weddings and funerals, and a free search of the churchyard records."
+  schema={schema}
+>
+  <meta slot="head" name="google-site-verification" content="DA2nkxlQ_jVZA5p9bUD8pM1uSelxjWdw9MyORwkXgKI" />
+  <Hero />
+  <Years />
+  <div>
+    <Life />
+    <FirstSunday />
+  </div>
+  <FindGrave />
+  <Give />
+  <Visit />
+  <Welcome />
+</Layout>

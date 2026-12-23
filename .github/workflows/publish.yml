@@ -1,0 +1,80 @@
+name: Publish
+
+# Builds the site and puts it live on GitHub Pages: on every change to main, and early each morning so the dates,
+# notices and season colour written into the pages stay right.
+#
+# Needs one setting: Settings, Pages, Source: GitHub Actions. The first job checks it, on pull requests too.
+#
+# To go back to the old site: Actions, Publish, Run workflow, tick "old_site". Then revert the change on main,
+# or the next morning's run puts the new site back.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '10 3 * * *'
+  workflow_dispatch:
+    inputs:
+      old_site:
+        description: Put back the site as it was before 23 December 2026
+        type: boolean
+        default: false
+
+concurrency:
+  group: publish-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  setting:
+    name: Pages is set to publish from Actions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "Pages publishes from: $source"
+          [ "$source" = workflow ] || { echo "::error::In Settings, Pages, set Source to GitHub Actions."; exit 1; }
+
+  build:
+    if: github.event_name != 'pull_request'
+    needs: setting
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.old_site && 'ba2817c8b580669b9356149bfa1a7aaa730fa667' || '' }}
+      - uses: actions/setup-node@v5
+        if: ${{ !inputs.old_site }}
+        with:
+          node-version: 22
+          cache: npm
+      - if: ${{ !inputs.old_site }}
+        run: npm ci && npm run build
+        env:
+          REQUIRE_LIVE: 'yes'
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ inputs.old_site && '.' || 'dist' }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

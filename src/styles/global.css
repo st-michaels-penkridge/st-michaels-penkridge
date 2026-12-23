@@ -1,0 +1,174 @@
+/* The design rules: https://claude.ai/artifact/9vyTcwEKZqdxpcJhSMEJyw
+   Four colours, five text sizes, one radius, one gap between sections. Nothing else gets added here without changing the rules. */
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("../assets/fonts/cinzel-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --ink: #141416;
+  --paper: #ffffff;
+  --accent: #7a2428;
+  --brass: #e3c48e;
+  --line: color-mix(in srgb, currentColor 15%, transparent);
+  --shade: color-mix(in srgb, currentColor 7%, transparent);
+
+  /* Fonts are still being chosen. These lines and the @font-face above are the only place to change them.
+     Switzer is fetched when the site is built (astro.config.mjs). */
+  --font: var(--font-switzer);
+  --font-head: "Cinzel", Georgia, serif;
+  --font-name: var(--font-head);
+  --text: #3a3a40;
+  --small: 1rem;
+  --body: 1.125rem;
+  --lead: clamp(1.25rem, 1vw + 0.875rem, 1.5rem);
+  --heading: clamp(2.25rem, 3vw + 1.25rem, 3.75rem);
+  --display: clamp(2.875rem, 5vw + 1.5rem, 6.25rem);
+
+  --radius: 6px;
+  --space: clamp(4.5rem, 9vw, 8rem);
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --wrap: 85rem;
+  --ease: 200ms ease-out;
+  --glide: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* The one colour that changes, with the altar frontal */
+[data-season="advent"],
+[data-season="lent"] { --accent: #4f2d5c; }
+[data-season="easter"] { --accent: #7a5518; }
+[data-season="christmas"] { --accent: #1f3d2b; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 300 var(--body) / 1.6 var(--font);
+  overflow-x: clip;
+}
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 400; line-height: 1.05; text-wrap: balance; }
+h1, h2 { letter-spacing: -0.01em; }
+h1 { font-size: var(--display); }
+h2 { font-size: var(--heading); }
+h3, .small-heading { font-size: clamp(1.5rem, 1vw + 1.125rem, 1.75rem); line-height: 1.2; letter-spacing: 0; }
+dl { margin: 0; }
+dt { font-size: var(--small); }
+dd { margin: 0; font-size: var(--lead); font-weight: 400; line-height: 1.35; }
+p { max-width: 65ch; text-wrap: pretty; }
+:is(p, li) { color: var(--text); }
+.ink :is(p, li), .accent :is(p, li) { color: inherit; }
+b, strong { font-weight: 500; }
+a { color: inherit; text-underline-offset: 0.2em; }
+img { display: block; max-width: 100%; height: auto; }
+address { font-style: normal; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Layout */
+.wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--gutter); }
+.section { padding-block: var(--space); }
+/* Pages are white, so two white sections in a row share one gap between them */
+.section:not(.ink, .accent, [hidden]) + .section:not(.ink, .accent) { padding-top: 0; }
+.ink { background: var(--ink); color: var(--paper); }
+.accent { background: var(--accent); color: var(--paper); }
+.ink :focus-visible { outline-color: var(--brass); }
+
+.backed { position: relative; isolation: isolate; overflow: hidden; }
+/* Two halves side by side, or one above the other on phones */
+.split { display: grid; gap: 2.5rem 4rem; align-items: center; }
+/* As many equal columns as fit */
+.grid { display: grid; width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.5rem 4rem; }
+/* Heading on the left, words on the right */
+.split.top { align-items: start; }
+.hairlines > * { padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.stack { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+.grid > *:not(figure) { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+.plain { padding: 0; list-style: none; }
+
+/* Dates and notices: rows split by hairlines */
+.rows { width: 100%; padding: 0; list-style: none; }
+.rows > li { display: grid; gap: 0.5rem 2.5rem; padding-block: 1.5rem; border-top: 1px solid var(--line); }
+.rows time { display: block; }
+.rows time { font-size: var(--small); }
+.rows time strong { display: block; color: var(--accent); font: 400 3rem / 1 var(--font-head); }
+a[data-shape] { display: block; overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--radius); }
+a[data-shape="square"] { aspect-ratio: 1; }
+a[data-shape="landscape"] { aspect-ratio: 4 / 3; }
+a[data-shape] img { width: 100%; height: 100%; object-fit: cover; }
+figure { margin: 0; }
+.rows h3 + p { margin-top: 0.25rem; }
+
+@media (min-width: 60rem) {
+  .split { grid-template-columns: 1fr 1fr; }
+  .rows > li:has(time) { grid-template-columns: 12rem 1fr; }
+}
+
+/* Long reading pages: privacy, accessibility */
+.prose { max-width: 65ch; }
+.prose > * + * { margin-top: 1rem; }
+.prose h2 { margin-top: 3rem; font-size: var(--lead); }
+.prose > h2:first-child { margin-top: 0; }
+
+/* Text */
+.lead { max-width: 40ch; font-size: var(--lead); line-height: 1.4; }
+.small { font-size: var(--small); }
+
+/* Buttons: the season's colour for the main action, an outline for the second. White on dark bands. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.75rem;
+  border: 0;
+  border-radius: 99rem;
+  background: var(--accent);
+  color: var(--paper);
+  font: 400 var(--small) / 1.2 var(--font);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: scale 150ms, background-color var(--ease);
+}
+.button:hover { text-decoration: underline; }
+.button:active { scale: 0.97; }
+:is(.ink, .accent) .button { background: var(--paper); color: var(--ink); }
+.button.ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+
+/* Space held for a church photo that hasn't been taken yet */
+.coming { display: grid; place-items: end start; padding: 1.25rem; background: repeating-linear-gradient(135deg, #2a2a2e 0 14px, #24242a 14px 28px); }
+.coming p, .coming > span { padding: 0.5rem 0.75rem; border-radius: var(--radius); background: rgb(0 0 0 / 0.55); color: var(--paper); font-size: var(--small); }
+
+/* Things that rise into place as they are reached. src/scripts/motion.ts adds these, so without it everything is simply there. */
+.rise { opacity: 0; translate: 0 1.75rem; }
+.rise.in { opacity: 1; translate: none; transition: opacity 800ms var(--glide), translate 800ms var(--glide); }
+
+.skip-link { position: absolute; left: var(--gutter); top: -10rem; z-index: 3; }
+.skip-link:focus { top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Moving between pages: src/scripts/leave.ts covers the old page and public/arrive.js marks the new one */
+.cover { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: none; }
+.cover.sweep { background: var(--accent); }
+.cover.photo div { position: absolute; overflow: hidden; }
+.cover.photo img { position: absolute; width: 100%; max-width: none; object-fit: cover; }
+
+.arriving-sweep::after { content: ""; position: fixed; inset: 0; z-index: 100; background: var(--accent); pointer-events: none; animation: uncover 360ms 60ms ease-out both; }
+@keyframes uncover { to { opacity: 0; visibility: hidden; } }
+.arriving-photo :is([data-head] > .wrap, [data-head]::after, [data-head] ~ *, body > footer) { animation: arrive 450ms 100ms ease-out backwards; }
+@keyframes arrive { from { opacity: 0; } }

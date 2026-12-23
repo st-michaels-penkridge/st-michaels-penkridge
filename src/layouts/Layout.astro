@@ -1,0 +1,69 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { church } from '../lib/church';
+import { seasonOn } from '../lib/season';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Keeps the page out of Google. Always set on members pages. */
+  hidden?: boolean;
+  /** Leaves out the website's header and footer, for pages that bring their own <main> */
+  bare?: boolean;
+  /** Facts for search engines, as schema.org data */
+  schema?: Record<string, unknown>;
+}
+const { title, description, hidden = false, bare = false, schema } = Astro.props;
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/index.html';
+const fullTitle = isHome ? title : `${title}, ${church.shortName} Church, ${church.address.town}`;
+const address = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.site);
+---
+
+<!doctype html>
+{/* The season on the day of the build, so the colour is right before the script below checks it */}
+<html lang="en-GB" data-season={seasonOn(new Date())}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={address} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={church.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={new URL('/share.jpg', Astro.site)} />
+    <meta property="og:image:alt" content="St Michael's tower behind pink blossom in spring" />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <Font cssVariable="--font-switzer" preload={[{ weight: 300 }]} />
+    <script is:inline src="/arrive.js"></script>
+    <slot name="head" />
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />}
+    <script>
+      import '../scripts/season';
+      import '../scripts/live';
+      import '../scripts/motion';
+      import '../scripts/leave';
+    </script>
+  </head>
+  <body>
+    <a class="skip-link button" href="#main">Skip to content</a>
+    {bare ? <slot /> : (
+      <>
+        <Header />
+        <main id="main">
+          <slot />
+        </main>
+        <Footer />
+      </>
+    )}
+  </body>
+</html>

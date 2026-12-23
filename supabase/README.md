@@ -2,28 +2,29 @@
 
 The members area lets church members sign in, see the rotas, mark the dates they are away, ask for and take swaps, and get an email reminder the week before they are on. Admins invite people and edit the What's on page without touching the HTML.
 
-**No real names go in until the PCC has agreed the plan and the privacy notice** (see the PRIORITY section of the main README). Until then, use the demo or a local Supabase with the made-up people in `seed.sql`.
+**No real names go in until the PCC has agreed the plan and the privacy notice** (see the PRIORITY section of the main README). Until then, use a local Supabase with the made-up people in `seed.sql`.
 
 ## What is where
 
 - `supabase/migrations/20261021000000_members_area.sql` - the whole database: tables, row-level security, the actions the pages call, and the starting content (the AV rota and the current Coming up dates)
 - `supabase/migrations/20261118000000_notice_board_pictures.sql` - pictures pinned to the Notices page, and their storage bucket
 - `supabase/migrations/20261119000000_bygone_notices.sql` - the "Keep it in Bygone days" tick box on notices, and the rule that shows kept notices under Past events once their last day has passed
-- `supabase/functions/` - four edge functions, for the jobs that need the secret key:
+- `supabase/migrations/20261223000000_join_request_emails.sql` - calls `notify-admins` when someone asks to join.
+- `supabase/functions/` - five edge functions, for the jobs that need the secret key:
   - `invite-member` - admins invite someone (sends the invite email, approves them, puts them on teams)
   - `remove-member` - admins remove someone and everything held about them
   - `delete-me` - anyone deletes their own account
   - `send-reminders` - run once a day: emails everyone on a rota in the next seven days, once, and clears out old records
+  - `notify-admins` - emails the admins when someone asks to join
 - `supabase/templates/` - the sign-in and invite emails
 - `supabase/seed.sql` - made-up people for a local database only
 - `supabase/tests/members.test.mjs` - end-to-end checks of who can do what (local only)
 - `supabase/config.toml` - settings for running it all locally with the Supabase CLI
-- `members/` - the pages: `index.html` (sign in, your dates, swaps, away dates), `rota.html`, `editor.html`, `people.html`, `account.html`, `privacy.html` (draft notice for the PCC)
-- `members/config.js` - the project address and public key. **Empty means demo mode**
-- `members/api.js` - all reads and writes, plus the demo version that runs in the browser
-- `members/app.js`, `members/members.css` - drawing the pages
-- `members/vendor/supabase-2.117.2.js` - the Supabase browser library (MIT licence), kept here so the site does not depend on a CDN
-- `live-content.js` - fills Coming up, notices and service details on `events.html`, the notices and pinned pictures on the Notices page, and the kept past notices on Bygone days, from the database. If the database is not set up or cannot be reached, the dates written in the HTML stay
+- `src/pages/members/` - the pages: `index` (sign in, your dates, swaps, away dates), `rota`, `editor`, `people`, `account`, and `privacy` (draft notice for the PCC)
+- `src/lib/live.ts` also holds the project address and public key
+- `src/scripts/members/live.js` - all reads and writes. The tests swap it for made-up people (`tests/fake-members.js`)
+- `src/scripts/members/app.js` and the files beside it, `src/styles/members.css` - drawing the pages
+- `src/lib/live.ts` and `src/scripts/live.ts` - put dates, notices, pictures and service details on the public pages, at build time and again in the browser
 
 ## Who can do what
 
@@ -32,11 +33,7 @@ The members area lets church members sign in, see the rotas, mark the dates they
 - **Rota leads** (per rota) also see their team's contact details and away dates, add dates, put people on and take them off, manage the team and the jobs on their rota
 - **Admins** do everything, but only after their two-step code (an authenticator app) in that session. Without it they are treated as a member
 
-All of this is enforced by the database (row-level security), not just hidden in the pages. The publishable key in `members/config.js` is safe to publish for that reason. The service role key must never go in the site or in git.
-
-## Try the demo
-
-With `members/config.js` empty, run the site locally (`python -m http.server 8000` in the repo folder) and open http://localhost:8000/members/. The bar at the top switches between a member, the AV rota lead and an admin. Any email signs in, and any six numbers work as the admin's two-step code. Changes stay in that browser; "Start the demo again" resets it.
+All of this is enforced by the database (row-level security), not just hidden in the pages. The publishable key in `src/lib/live.ts` is safe to publish for that reason. The service role key must never go in the site or in git.
 
 ## Setting up the real project
 
@@ -49,11 +46,11 @@ With `members/config.js` empty, run the site locally (`python -m http.server 800
    - SMTP: Supabase's own email is only for testing and is heavily limited. Add custom SMTP, for example Resend (host `smtp.resend.com`, port 465, user `resend`, password a Resend API key) with a sender address on the church's domain
    - Multi-factor: make sure TOTP (authenticator app) is enabled
 3b. **Google and Apple sign-in (optional)**. People still have to be invited first: Google or Apple only lets someone in when that account's email address matches the one they were invited with (sign-ups are off), and Supabase then links the two automatically.
-   - Google (free): in Google Cloud Console make a project, fill in the OAuth consent screen (app name, a support email, and the link to `members/privacy.html`), then Credentials, Create OAuth client ID, Web application. Put the site's address under Authorised JavaScript origins, and the Callback URL from Supabase's Google provider page (`https://<project-ref>.supabase.co/auth/v1/callback`) under Authorised redirect URIs. Paste the client ID and secret into Supabase (Authentication, Sign In / Providers, Google) and turn it on
+   - Google (free): in Google Cloud Console make a project, fill in the OAuth consent screen (app name, a support email, and the link to `/members/privacy.html`), then Credentials, Create OAuth client ID, Web application. Put the site's address under Authorised JavaScript origins, and the Callback URL from Supabase's Google provider page (`https://<project-ref>.supabase.co/auth/v1/callback`) under Authorised redirect URIs. Paste the client ID and secret into Supabase (Authentication, Sign In / Providers, Google) and turn it on
    - Apple (needs the paid Apple Developer Program): make an App ID with Sign in with Apple ticked, then a Services ID (this is the client ID) with the domain `<project-ref>.supabase.co` and the return URL `https://<project-ref>.supabase.co/auth/v1/callback`. Make a signing key and download its `.p8` file (keep it in the password manager, it only downloads once). Make the secret key from it with Supabase's generator on the Apple provider page, paste it with the Services ID into Supabase and turn Apple on. **Apple's secret key stops working after six months**, so put a repeating reminder in the calendar to make a new one
-   - Then list them in `members/config.js`: `providers: ["google", "apple"]`. Leave out any you haven't switched on
+   - Then set `google: true` in `src/scripts/members/live.js` to show the button. The site offers Google only, because Apple charges for it
    - Apple's "Hide My Email" gives a made-up address that won't match an invite. Those members choose "Share My Email" or use the email link
-4. **Deploy the functions**: `npx supabase functions deploy invite-member remove-member delete-me send-reminders`, then set their secrets:
+4. **Deploy the functions**: `npx supabase functions deploy invite-member remove-member delete-me send-reminders notify-admins`, then set their secrets:
    ```
    npx supabase secrets set SITE_URL=https://<the site> RESEND_API_KEY=re_... MAIL_FROM="St Michael's Penkridge <rota@<church domain>>" CRON_SECRET=<a long random string>
    ```
@@ -68,7 +65,7 @@ With `members/config.js` empty, run the site locally (`python -m http.server 800
      );
    $$);
    ```
-6. **Connect the site**: put the Project URL and the publishable (anon) key from Project Settings, API Keys into `members/config.js` and commit it.
+6. **Connect the site**: put the Project URL and the publishable (anon) key from Project Settings, API Keys into `src/lib/live.ts` and commit it.
 7. **The first admin**: invite yourself from the dashboard (Authentication, Users, Invite user), then run:
    ```sql
    update public.profiles set approved = true, is_admin = true, full_name = '<your name>'
@@ -82,8 +79,8 @@ With `members/config.js` empty, run the site locally (`python -m http.server 800
 Needs Docker and the Supabase CLI (`npx supabase`).
 
 1. `npx supabase start`, then `npx supabase db reset` (creates the database and loads the made-up people)
-2. Put the local API URL and anon key that `supabase start` prints into `members/config.js`, but do not commit them
-3. `python -m http.server 8000` and open http://127.0.0.1:8000/members/. Sign-in emails go to the local mail viewer that `supabase start` lists
+2. Put the local API URL and anon key that `supabase start` prints into `src/lib/live.ts`, but do not commit them
+3. `npm run dev` and open http://localhost:4321/members/. Sign-in emails go to the local mail viewer that `supabase start` lists
 4. Functions: create `supabase/functions/.env` (it is git-ignored) with `SITE_URL=http://127.0.0.1:8000`, `CRON_SECRET=local`, `RESEND_API_KEY` and `MAIL_FROM`, then `npx supabase functions serve`
 5. Tests: `npm install`, then `SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_ANON_KEY=... SUPABASE_SERVICE_ROLE_KEY=... CRON_SECRET=local npm run test:members`. They refuse to run against anything but a local address
 

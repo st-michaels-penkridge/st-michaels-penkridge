@@ -1,0 +1,13 @@
+---
+import PageHead from '../components/PageHead.astro';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Page not found" description="The page you wanted isn't here." hidden>
+  <PageHead title="Page not found" lead="The page you wanted isn't here. It may have moved, or the address may have a typing mistake." />
+  <section class="section">
+    <div class="wrap">
+      <a class="button" href="/">Go to the home page</a>
+    </div>
+  </section>
+</Layout>

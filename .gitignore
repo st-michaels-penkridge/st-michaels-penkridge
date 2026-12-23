@@ -19,3 +19,7 @@ supabase/.branches/
 # Test tools
 test-results/
 playwright-report/
+
+# Astro
+dist/
+.astro/

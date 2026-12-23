@@ -1,0 +1,95 @@
+---
+// A row of other pages to look at next. Each card shows the photo its page opens with, which grows into place there.
+// It swipes, scrolls with the arrow buttons, and the middle card is the largest.
+import { Image } from 'astro:assets';
+import angels from '../assets/photos/angel-window.webp';
+import altar from '../assets/photos/bishop-at-altar.webp';
+import crocuses from '../assets/photos/churchyard-crocus.webp';
+import spring from '../assets/photos/churchyard-spring.webp';
+import window from '../assets/photos/east-window.webp';
+import sunset from '../assets/photos/tower-sunset.webp';
+
+const here = Astro.url.pathname.replace(/\.html$/, '');
+const cards = [
+  { href: '/sundays.html', title: 'Sundays', words: 'Holy Communion at 10:30', src: altar },
+  { href: '/messy-church.html', title: 'Messy Church', words: 'Once a month, crafts and food', src: angels },
+  { href: '/coffee-mornings.html', title: 'Coffee mornings', words: 'Tea, cake and a chat', src: window },
+  { href: '/life-events.html', title: "Life's big moments", words: 'Baptisms, weddings, funerals', src: spring },
+  { href: '/notices.html', title: 'Notices', words: 'News from the parish', src: sunset },
+  { href: '/churchyard.html', title: 'Find a grave', words: 'Search the churchyard', src: crocuses },
+].filter((card) => card.href.replace(/\.html$/, '') !== here);
+---
+
+<section class="section" data-slider>
+  <div class="wrap top">
+    <h2>More at St&nbsp;Michael's</h2>
+    <div class="arrows">
+      <button type="button" aria-label="Previous" data-step="-1">←</button>
+      <button type="button" aria-label="Next" data-step="1">→</button>
+    </div>
+  </div>
+  <ul class="plain">
+    {cards.map((card) => (
+      <li>
+        <a href={card.href}>
+          <span class="frame"><Image src={card.src} alt="" widths={[600, 1000, card.src.width]} sizes="(min-width: 38rem) 27.5rem, 72vw" quality={65} /></span>
+          <strong>{card.title}</strong>
+          <span>{card.words}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const slider of document.querySelectorAll('[data-slider]')) {
+    const track = slider.querySelector('ul')!;
+    const cards = [...track.children] as HTMLElement[];
+    const offset = (card: HTMLElement) => {
+      const box = track.getBoundingClientRect();
+      const { left, width } = card.getBoundingClientRect();
+      return left + width / 2 - (box.left + box.width / 2);
+    };
+    let middle = 0;
+    function mark() {
+      const distances = cards.map((card) => Math.abs(offset(card)));
+      middle = distances.indexOf(Math.min(...distances));
+      cards.forEach((card, i) => card.classList.toggle('mid', i === middle));
+    }
+    const go = (i: number, behavior: ScrollBehavior) => {
+      const card = cards[Math.max(0, Math.min(cards.length - 1, i))];
+      track.scrollBy({ left: offset(card), behavior });
+    };
+    for (const button of slider.querySelectorAll<HTMLElement>('[data-step]')) {
+      button.addEventListener('click', () => go(middle + Number(button.dataset.step), still ? 'instant' : 'smooth'));
+    }
+    let waiting = false;
+    track.addEventListener('scroll', () => {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(() => {
+        waiting = false;
+        mark();
+      });
+    }, { passive: true });
+    go(1, 'instant');
+    mark();
+  }
+</script>
+
+<style>
+  section { overflow: hidden; }
+  .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem; }
+  .arrows { display: flex; gap: 0.5rem; }
+  .arrows button { width: 3.25rem; height: 3.25rem; border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent); border-radius: 50%; background: none; color: inherit; font: 1.25rem var(--font); cursor: pointer; }
+  ul { --card: min(72vw, 27.5rem); display: flex; gap: 1rem; margin: 0; padding: 2.5rem calc(50% - var(--card) / 2) 0.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  li { flex: 0 0 var(--card); scroll-snap-align: center; scale: 0.88; transition: scale 450ms var(--glide); }
+  li.mid { scale: 1; }
+  a { display: block; text-decoration: none; }
+  a:hover strong { text-decoration: underline; }
+  .frame { display: block; overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--radius); opacity: 0.6; transition: opacity 450ms; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; }
+  .mid .frame { opacity: 1; }
+  strong { display: block; margin-top: 1rem; font: 400 1.625rem / 1.2 var(--font-head); }
+</style>

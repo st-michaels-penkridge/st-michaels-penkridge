@@ -1,0 +1,211 @@
+---
+// How long the present church has stood, counted from St Michael's Day, 29 September 1226, beside a row of
+// photos. The words and the number always stay put. The arrows, or a swipe, move the photos.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { churchAge } from '../../lib/age';
+
+const age = churchAge(new Date());
+// TODO: three photos that mean something in the church's history, from the parish. Give each a src, alt, caption and
+// `story`, which shows beside the large version. Until then each one holds its place.
+const photos: { src?: ImageMetadata; alt?: string; caption: string; story?: string }[] = [
+  { caption: 'Historical photo 1' },
+  { caption: 'Historical photo 2' },
+  { caption: 'Historical photo 3' },
+];
+const noStory = 'The story behind this photo is coming soon.';
+---
+
+<section data-years>
+  <div class="count">
+    <h2>St Michael's has stood since 1226</h2>
+    <p class="years"><span data-age="years">{age.years}</span><small>years</small></p>
+    <p class="months"><span data-age="months">{age.months}</span> months</p>
+    <p class="lead" data-visit></p>
+  </div>
+  <div class="reel">
+    <div class="photos" data-reel role="region" aria-label="The church in pictures" tabindex="0">
+      {photos.map(({ src, alt = '', caption, story = noStory }) => (
+        <figure>
+          <button type="button" data-story={story} aria-label={src ? caption : `${caption}. Photo coming soon`}>
+            {src ? <Image {src} {alt} widths={[600, 1000, src.width]} sizes="(min-width: 60rem) 52rem, 40rem" quality={70} /> : <span class="coming"><span>Photo coming soon</span></span>}
+          </button>
+          <figcaption class="small">{caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <button class="arrow" type="button" aria-label="Previous picture" data-move="-1" hidden>←</button>
+    <button class="arrow next" type="button" aria-label="Next picture" data-move="1" hidden>→</button>
+  </div>
+</section>
+
+<dialog class="ink" id="photo" aria-labelledby="photo-title">
+  <form method="dialog"><button class="button ghost" type="submit">Close</button></form>
+  <figure>
+    <div data-large></div>
+    <figcaption><h2 id="photo-title"></h2><p></p></figcaption>
+  </figure>
+</dialog>
+
+<script>
+  import { churchAge } from '../../lib/age';
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const age = churchAge(new Date());
+  const years = document.querySelector<HTMLElement>('[data-age="years"]')!;
+  const months = document.querySelector<HTMLElement>('[data-age="months"]')!;
+  const show = (y: number, m: number) => {
+    years.textContent = String(Math.round(y));
+    months.textContent = String(Math.round(m));
+  };
+  show(age.years, age.months);
+
+  // Counts up once, as it comes into view
+  if (!still) {
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        const start = performance.now();
+        const eased = (now: number) => 1 - (1 - Math.min(1, Math.max(0, (now - start) / 900))) ** 4;
+        const step = (now: number) => {
+          show(age.years * eased(now), age.months * eased(now));
+          if (now - start < 900) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      },
+      { threshold: 0.1 },
+    );
+    seen.observe(years.closest('section')!);
+  }
+
+  const opened = Date.now();
+  const visit = document.querySelector<HTMLElement>('[data-visit]')!;
+  const tick = () => {
+    const seconds = Math.floor((Date.now() - opened) / 1000);
+    visit.textContent = `and ${seconds} ${seconds === 1 ? 'second' : 'seconds'} older already.`;
+  };
+  tick();
+  setInterval(tick, 1000);
+
+  // The arrows move the row one photo at a time, and each shows only while there is more that way.
+  // With no mouse to point with, the photo you are on is the one nearest the middle of the row.
+  const reel = document.querySelector<HTMLElement>('[data-reel]')!;
+  const arrows = document.querySelectorAll<HTMLButtonElement>('[data-move]');
+  const figures = [...reel.querySelectorAll<HTMLElement>('figure')];
+  const settle = () => {
+    const spare = reel.scrollWidth - reel.clientWidth;
+    for (const arrow of arrows) arrow.hidden = arrow.dataset.move === '1' ? reel.scrollLeft >= spare - 2 : reel.scrollLeft <= 2;
+    const middle = reel.getBoundingClientRect().left + reel.clientWidth * (spare > 0 ? 0.15 + 0.7 * (reel.scrollLeft / spare) : 0.5);
+    const away = figures.map((figure) => {
+      const { left, width } = figure.getBoundingClientRect();
+      return Math.abs(left + width / 2 - middle);
+    });
+    figures.forEach((figure, i) => figure.classList.toggle('on', away[i] === Math.min(...away)));
+  };
+  for (const arrow of arrows) {
+    arrow.addEventListener('click', () => {
+      const step = figures[1].offsetLeft - figures[0].offsetLeft;
+      // The arrow at the end disappears, so the keyboard moves to the one that is left
+      reel.addEventListener('scrollend', () => {
+        if (arrow.hidden) [...arrows].find((other) => !other.hidden)?.focus({ preventScroll: true });
+      }, { once: true });
+      reel.scrollBy({ left: step * Number(arrow.dataset.move), behavior: still ? 'instant' : 'smooth' });
+    });
+  }
+  reel.addEventListener('scroll', settle, { passive: true });
+  new ResizeObserver(settle).observe(reel);
+
+  // Pressing a photo opens it large with its story. Where the browser can, the photo itself grows into place.
+  const dialog = document.querySelector<HTMLDialogElement>('#photo')!;
+  const large = dialog.querySelector<HTMLElement>('[data-large]')!;
+  const morph = async (from: HTMLElement, to: HTMLElement, change: () => void) => {
+    if (still || !document.startViewTransition) return change();
+    from.style.viewTransitionName = 'photo';
+    await document.startViewTransition(() => {
+      from.style.viewTransitionName = '';
+      change();
+      to.style.viewTransitionName = 'photo';
+    }).finished;
+    to.style.viewTransitionName = '';
+  };
+  let opener: HTMLElement;
+  for (const button of document.querySelectorAll<HTMLElement>('[data-story]')) {
+    button.addEventListener('click', () => {
+      opener = button.firstElementChild as HTMLElement;
+      const copy = opener.cloneNode(true) as HTMLElement;
+      if (copy instanceof HTMLImageElement) copy.sizes = '(min-width: 50rem) 60vw, 100vw';
+      large.replaceChildren(copy);
+      dialog.querySelector('h2')!.textContent = button.nextElementSibling!.textContent;
+      dialog.querySelector('p')!.textContent = button.dataset.story!;
+      void morph(opener, large, () => dialog.showModal());
+    });
+  }
+  const shut = (event: Event) => {
+    event.preventDefault();
+    void morph(large, opener, () => dialog.close());
+  };
+  dialog.addEventListener('cancel', shut);
+  dialog.querySelector('form')!.addEventListener('submit', shut);
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) shut(event);
+  });
+</script>
+
+<style>
+  section { display: grid; gap: 1rem; padding-block: 1.5rem; background: var(--paper); }
+
+  .count { padding-inline: var(--gutter); font-variant-numeric: lining-nums tabular-nums; }
+  .count h2 { margin-bottom: 0.5rem; font: 300 var(--body) / 1.4 var(--font); letter-spacing: 0; }
+  .years, .months { max-width: none; font-family: var(--font-head); white-space: nowrap; }
+  .years { display: flex; align-items: baseline; gap: 0.1em; font-size: clamp(5.5rem, 11vw, 11rem); line-height: 0.85; letter-spacing: -0.03em; }
+  /* Lines the 8 up with the words above and below it */
+  .years span { margin-left: -0.05em; color: var(--accent); }
+  .years small { font-size: 0.32em; letter-spacing: 0; }
+  .months { margin-top: 0.5rem; font-size: clamp(1.75rem, 3vw, 3rem); line-height: 1; }
+  .months span { color: var(--accent); }
+  .lead { min-height: 1.4em; margin-top: 0.5rem; font-size: var(--body); }
+
+  /* The photos are all one size until you are on one: it grows taller, up and down from its middle, inside a space
+     already kept for it, so nothing around it moves. Without a mouse, .on is the one nearest the middle of the row. */
+  .reel { position: relative; min-width: 0; }
+  .photos { --short: clamp(7rem, 11vw, 12rem); --tall: clamp(10rem, 17.5vw, 18rem); display: flex; gap: clamp(0.75rem, 1.5vw, 1.5rem); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  figure { flex: 0 0 clamp(14rem, 24vw, 24rem); display: flex; flex-direction: column; justify-content: center; height: calc(var(--tall) + 2.25rem); scroll-snap-align: start; }
+  figure button { display: block; flex: none; overflow: hidden; width: 100%; height: var(--short); padding: 0; border: 0; border-radius: var(--radius); background: var(--ink); cursor: zoom-in; transition: height 600ms var(--glide); }
+  .photos:not(:hover) button:focus-visible { height: var(--tall); }
+  @media (hover: hover) { figure button:hover { height: var(--tall); } }
+  @media (hover: none) { .on button { height: var(--tall); } }
+  figure button:focus-visible { outline-offset: -3px; }
+  figure img, .coming { width: 100%; height: 100%; object-fit: cover; }
+  .coming { color: var(--paper); font: 300 var(--small) / 1.4 var(--font); }
+  figcaption { overflow: hidden; margin-top: 0.6rem; white-space: nowrap; text-overflow: ellipsis; }
+
+  .arrow { position: absolute; top: calc(50% - 2.7rem); left: 0.75rem; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; padding: 0; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: 0 0.2rem 1rem rgb(0 0 0 / 0.3); font: 1.25rem var(--font); cursor: pointer; }
+  .arrow.next { right: 1.25rem; left: auto; }
+  .arrow[hidden] { display: none; }
+
+  @media (min-width: 60rem) {
+    section { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(2rem, 4vw, 4rem); padding-block: 2.5rem; padding-left: max(var(--gutter), (100vw - var(--wrap)) / 2 + var(--gutter)); }
+    .count { padding: 0; }
+    .count h2 { margin-bottom: 1rem; }
+    .count h2, .lead { font-size: var(--lead); }
+    .months, .lead { margin-top: 0.75rem; }
+    .photos { padding-left: 0; scroll-padding-left: 0; }
+  }
+
+  dialog { width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 5rem var(--gutter) 2.5rem; border: 0; background: rgb(14 14 16 / 0.95); color: var(--paper); }
+  dialog[open] { display: grid; place-items: center; }
+  dialog::backdrop { background: none; }
+  dialog form { position: absolute; top: 1rem; right: var(--gutter); }
+  dialog figure { display: grid; gap: clamp(1.25rem, 4vw, 3.5rem); align-items: end; width: 100%; max-width: 77.5rem; margin: 0; }
+  [data-large] :global(> *) { width: 100%; max-height: 78dvh; border-radius: var(--radius); object-fit: contain; }
+  [data-large] :global(> .coming) { aspect-ratio: 3 / 2; height: auto; }
+  dialog h2 { font-size: clamp(1.75rem, 3vw, 2.75rem); }
+  dialog p { margin-top: 0.9rem; }
+  :global(::view-transition-group(photo)) { animation-duration: 500ms; animation-timing-function: var(--glide); }
+  @media (min-width: 50rem) { dialog figure { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+  @media (max-width: 49.99rem) { [data-large] :global(> *) { max-height: 60dvh; } }
+  @media (prefers-reduced-motion: reduce) {
+    figure button { transition: none; }
+  }
+</style>

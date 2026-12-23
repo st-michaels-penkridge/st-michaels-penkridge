@@ -1,0 +1,121 @@
+---
+// Church photos circle slowly round the two ways to give on a tilted path,
+// smallest at the top left and largest at the bottom right.
+import { Image } from 'astro:assets';
+import angels from '../../assets/photos/angel-window.webp';
+import altar from '../../assets/photos/bishop-at-altar.webp';
+import crocuses from '../../assets/photos/churchyard-crocus.webp';
+import spring from '../../assets/photos/churchyard-spring.webp';
+import window from '../../assets/photos/east-window.webp';
+import blossom from '../../assets/photos/tower-blossom.jpg';
+import sunset from '../../assets/photos/tower-sunset.webp';
+import { church } from '../../lib/church';
+
+const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
+---
+
+<section id="give">
+  <ul class="orbit plain" aria-hidden="true" data-orbit>
+    {photos.map((src) => <li><Image {src} alt="" width={240} height={300} fit="cover" /></li>)}
+  </ul>
+  <div class="wrap">
+    <h2 data-rise>Help keep St&nbsp;Michael's open</h2>
+    <p class="lead" data-rise>Your gift keeps a Grade I church warm, lit and open for worship and for everyone in Penkridge.</p>
+    <div class="ways" data-rise>
+      <a class="button" href="/donate.html#monthly">Give monthly</a>
+      <a class="button ghost" href="/donate.html#once">Give once</a>
+    </div>
+    <p class="small">Gift Aid adds 25p to every £1 if you pay UK tax. Registered charity {church.charityNumber}.</p>
+  </div>
+  <button class="pause small" type="button" hidden data-pause>Pause the photos</button>
+</section>
+
+<script>
+  const orbit = document.querySelector<HTMLElement>('[data-orbit]')!;
+  const pause = document.querySelector<HTMLButtonElement>('[data-pause]')!;
+  const photos = [...orbit.children] as HTMLElement[];
+  const lap = 90_000;
+  let turned = 0;
+
+  // Points along the tilted path, each with how far along it is, so the photos keep an even distance from each other
+  let path: { x: number; y: number; corner: number; along: number }[] = [];
+  function measure() {
+    const wide = innerWidth >= 1000;
+    const across = wide ? Math.min(700, innerWidth * 0.45) : Math.min(200, innerWidth * 0.4);
+    const down = wide ? 365 : 84;
+    const tilt = wide ? 0.24 : 0.36;
+    let along = 0;
+    path = Array.from({ length: 241 }, (_, i) => {
+      const angle = (i / 240) * Math.PI * 2;
+      const x = Math.cos(angle) * across;
+      return { x, y: Math.sin(angle) * down - x * tilt, corner: (Math.cos(angle) + Math.sin(angle)) / Math.SQRT2, along: 0 };
+    });
+    path.forEach((point, i) => {
+      if (i) along += Math.hypot(point.x - path[i - 1].x, point.y - path[i - 1].y);
+      point.along = along;
+    });
+    place();
+  }
+
+  function place() {
+    const round = path[path.length - 1].along;
+    photos.forEach((photo, i) => {
+      const along = ((turned / lap + i / photos.length) % 1) * round;
+      const next = Math.max(1, path.findIndex((point) => point.along >= along));
+      const [a, b] = [path[next - 1], path[next]];
+      const part = (along - a.along) / (b.along - a.along);
+      const between = (key: 'x' | 'y' | 'corner') => a[key] + (b[key] - a[key]) * part;
+      photo.style.transform = `translate(${between('x')}px, ${between('y')}px) scale(${0.92 + between('corner') * 0.26})`;
+      photo.style.zIndex = String(Math.round((between('corner') + 1) * 5));
+    });
+  }
+  measure();
+  addEventListener('resize', measure);
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let seen = false;
+    let paused = false;
+    let last = 0;
+    let frame = 0;
+    const turn = (now: number) => {
+      turned += Math.min(now - last, 100);
+      last = now;
+      place();
+      frame = requestAnimationFrame(turn);
+    };
+    const update = () => {
+      cancelAnimationFrame(frame);
+      last = performance.now();
+      if (seen && !paused) frame = requestAnimationFrame(turn);
+    };
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      update();
+    }).observe(orbit.closest('section')!);
+    // Anything that moves for more than five seconds needs a way to stop it
+    pause.hidden = false;
+    pause.addEventListener('click', () => {
+      paused = !paused;
+      pause.textContent = paused ? 'Move the photos' : 'Pause the photos';
+      update();
+    });
+  }
+</script>
+
+<style>
+  section { --size: 4rem; position: relative; overflow: hidden; padding-block: 21rem clamp(6rem, 14vw, 12.5rem); }
+  .orbit { position: absolute; top: 10.5rem; left: 50%; margin: 0; }
+  .orbit li { position: absolute; top: calc(var(--size) * -0.625); left: calc(var(--size) / -2); width: var(--size); }
+  .orbit img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .wrap { position: relative; z-index: 20; display: grid; justify-items: center; gap: 1.25rem; max-width: 46rem; text-align: center; }
+  .wrap .small { max-width: 36ch; text-wrap: balance; }
+  h2 { max-width: 17ch; text-wrap: balance; font-size: clamp(2.25rem, 3vw + 1rem, 3.75rem); }
+  .ways { display: grid; gap: 0.6rem; width: 100%; max-width: 32rem; margin-top: 1rem; }
+  .pause { position: absolute; right: var(--gutter); bottom: 1rem; z-index: 20; min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+
+  @media (min-width: 33rem) { .ways { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1000px) {
+    section { --size: clamp(4.75rem, 8vw, 7.5rem); display: grid; align-content: center; min-height: 60rem; padding-block: 9rem; }
+    .orbit { top: 50%; }
+  }
+</style>
