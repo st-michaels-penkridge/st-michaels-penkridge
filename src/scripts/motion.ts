@@ -78,6 +78,24 @@ function draw() {
   });
 }
 
+// These wait, once their last line has been on screen, while the next part slides up over them.
+// Each is the first thing in its parent, so the parent's top is where it started.
+if (!still) {
+  all('[data-stays]').forEach((part) => {
+    part.style.position = 'sticky';
+    const settle = () => part.style.setProperty('top', `${Math.min(0, innerHeight - part.offsetHeight)}px`);
+    new ResizeObserver(settle).observe(part);
+    addEventListener('resize', settle);
+    // Going back to a link with the keyboard uncovers it
+    part.addEventListener('focusin', ({ target }) => {
+      if (!(target as HTMLElement).matches(':focus-visible')) return;
+      const start = part.parentElement!.getBoundingClientRect().top + scrollY;
+      const last = start + Math.max(0, part.offsetHeight - innerHeight);
+      if (scrollY > last) scrollTo({ top: last, behavior: 'instant' });
+    });
+  });
+}
+
 // Moving to a photo in the row with the keyboard scrolls the page to where that photo is in view
 row?.addEventListener('focusin', ({ target }) => {
   if (still || !years) return;

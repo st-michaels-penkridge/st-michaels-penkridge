@@ -165,6 +165,22 @@ for (const [season, colour] of Object.entries({ advent: '#4f2d5c', lent: '#4f2d5
 test.describe('with motion on', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
+  test('each part of the first Sunday slides up over the one before', async ({ page }) => {
+    await page.goto('/');
+    for (const [under, over] of [['main section:has([data-life])', '#first-sunday'], ['#first-sunday > li:nth-child(1)', '#first-sunday > li:nth-child(2)'], ['#first-sunday > li:nth-child(2)', '#first-sunday > li:nth-child(3)']]) {
+      const place = (share) => page.evaluate(async ([under, over, share]) => {
+        const [a, b] = [under, over].map((name) => document.querySelector(name));
+        for (let i = 0; i < 3; i += 1) scrollBy({ top: b.getBoundingClientRect().top - innerHeight * share, behavior: 'instant' });
+        await new Promise((done) => setTimeout(done, 100));
+        return [a.getBoundingClientRect().top, b.getBoundingClientRect().top / innerHeight];
+      }, [under, over, share]);
+      const [before, low] = await place(0.8);
+      const [after, high] = await place(0.3);
+      expect(low, 'the next part has moved up').toBeGreaterThan(high + 0.4);
+      expect(Math.abs(after - before), `${under} stays put underneath`).toBeLessThan(2);
+    }
+  });
+
   test('the home page moves as you scroll and ends up readable', async ({ page }) => {
     await page.goto('/');
     const title = page.locator('h1');
