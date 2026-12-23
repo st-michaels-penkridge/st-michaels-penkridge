@@ -56,17 +56,21 @@ const noStory = 'The story behind this photo is coming soon.';
   };
   show(age.years, age.months);
 
-  // Counts up once, as it comes into view
+  // Counts up once, as it comes into view. The words keep their final width while it does, or the photos beside them
+  // would slide about as the number grows.
   if (!still) {
     const seen = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         seen.disconnect();
+        const words = years.closest<HTMLElement>('.count')!;
+        words.style.width = `${words.getBoundingClientRect().width}px`;
         const start = performance.now();
         const eased = (now: number) => 1 - (1 - Math.min(1, Math.max(0, (now - start) / 900))) ** 4;
         const step = (now: number) => {
           show(age.years * eased(now), age.months * eased(now));
           if (now - start < 900) requestAnimationFrame(step);
+          else words.style.width = '';
         };
         requestAnimationFrame(step);
       },
@@ -90,11 +94,15 @@ const noStory = 'The story behind this photo is coming soon.';
   const arrows = [...document.querySelectorAll<HTMLButtonElement>('[data-move]')];
   const figures = [...reel.querySelectorAll<HTMLElement>('figure')];
   let on = 0;
-  // Where the row rests on each photo: the first at the start, the last at the end and any other in the middle
+  // Where the row rests on each photo: the first at the start, the last at the end and any other in the middle of the
+  // space inside scroll-padding. It matches where CSS snaps the row to, or the browser would nudge the row again a
+  // moment later.
   const rests = () => {
     const spare = reel.scrollWidth - reel.clientWidth;
+    const { scrollPaddingLeft, scrollPaddingRight } = getComputedStyle(reel);
+    const middle = (reel.clientWidth + parseFloat(scrollPaddingLeft) - parseFloat(scrollPaddingRight)) / 2;
     return figures.map(({ offsetLeft, offsetWidth }, i) =>
-      i === 0 ? 0 : i === figures.length - 1 ? spare : Math.max(0, Math.min(spare, offsetLeft + offsetWidth / 2 - reel.clientWidth / 2)));
+      i === 0 ? 0 : i === figures.length - 1 ? spare : Math.max(0, Math.min(spare, offsetLeft + offsetWidth / 2 - middle)));
   };
   const settle = () => {
     const away = rests().map((rest) => Math.abs(rest - reel.scrollLeft));

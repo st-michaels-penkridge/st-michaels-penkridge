@@ -281,7 +281,16 @@ test.describe('with motion on', () => {
     const last = page.locator('[data-years] figure').last();
     const band = page.locator('[data-years]');
     expect(await band.evaluate((el) => el.offsetHeight / innerHeight), 'it is a slim band').toBeLessThan(0.55);
-    await band.evaluate((el) => scrollTo({ top: el.offsetTop - 100, behavior: 'instant' }));
+    const photoPlaces = await band.evaluate(async (el) => {
+      scrollTo({ top: el.offsetTop - 100, behavior: 'instant' });
+      const photo = el.querySelector('figure');
+      const seen = new Set();
+      for (const start = performance.now(); performance.now() - start < 1100; await new Promise(requestAnimationFrame)) {
+        seen.add(Math.round(photo.getBoundingClientRect().left));
+      }
+      return seen.size;
+    });
+    expect(photoPlaces, 'the photos keep still while the number counts up').toBe(1);
     await expect(last).not.toBeInViewport({ ratio: 1 });
     const words = page.locator('[data-years] .count > *');
     const places = () => words.evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
@@ -346,14 +355,13 @@ test.describe('with motion on', () => {
   test('buttons swell under the mouse and dip when pressed, without moving', async ({ page, isMobile }) => {
     test.skip(isMobile, 'there is no mouse to hover with');
     await page.goto('/sundays.html');
-    const middle = (box) => [box.x + box.width / 2, box.y + box.height / 2].map(Math.round);
     for (const button of [page.getByRole('link', { name: 'Get directions' }).first(), page.getByRole('link', { name: 'Members sign in' }), page.getByRole('button', { name: 'Worship' }), page.getByRole('button', { name: 'Next' })]) {
       await button.scrollIntoViewIfNeeded();
       const before = await button.boundingBox();
-      const scale = () => button.evaluate((el) => Number(getComputedStyle(el).scale));
+      const scale = () => button.evaluate((el) => Number(getComputedStyle(el, '::before').scale));
       await button.hover({ position: { x: 5, y: before.height / 2 } });
       await expect.poll(scale).toBeGreaterThanOrEqual(1.08);
-      expect(middle(await button.boundingBox())).toEqual(middle(before));
+      expect(await button.boundingBox(), 'the words keep their size and place, so they stay sharp').toEqual(before);
       await page.mouse.down();
       await expect.poll(scale).toBe(0.92);
       await page.mouse.move(0, 0);
