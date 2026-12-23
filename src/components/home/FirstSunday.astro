@@ -1,10 +1,10 @@
 ---
 // The morning in three moments. Each fills the screen, and the next slides over it. The first also carries the heading.
-// Each photo is still to come, so its place says what it will show.
+// Each photo is still to come: the church door on a Sunday, the church full on a Sunday, people talking after the service.
 const moments = [
-  { time: 'Before 10:30', title: 'Come in', words: 'Find a seat wherever you like. Someone will usually say hello.', coming: 'the church door on a Sunday' },
-  { time: '10:30', title: 'Holy Communion', words: 'The service follows Common Worship, with the organ and hymns. All the words are on the screens, and everyone is welcome to come up to the rail, for communion or a blessing.', coming: 'the church full on a Sunday' },
-  { time: 'By 12', title: 'Stay for a chat', words: 'It usually finishes between 11:30 and 12. Stay and talk if you like, or slip away quietly.', coming: 'people talking after the service' },
+  { time: 'Before 10:30', title: 'Come in', words: 'Find a seat wherever you like. Someone will usually say hello.' },
+  { time: '10:30', title: 'Holy Communion', words: 'The service follows Common Worship, with the organ and hymns. All the words are on the screens, and everyone is welcome to come up to the rail, for communion or a blessing.' },
+  { time: 'By 12', title: 'Stay for a chat', words: 'It usually finishes between 11:30 and 12. Stay and talk if you like, or slip away quietly.' },
 ];
 ---
 
@@ -22,7 +22,7 @@ const moments = [
         )}
         <p class="slot small">
           <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="m4 18 5.5-5 3.5 3 3-2.5 4.5 4" /></svg>
-          Photo coming soon: {moment.coming}
+          Photo coming soon
         </p>
         <div>
           <p class="time">{moment.time}</p>
@@ -37,21 +37,21 @@ const moments = [
 <style>
   .intro h2 { margin-bottom: 1rem; font-size: clamp(2.5rem, 5vw + 1rem, 5.25rem); }
   ol { margin: 0; }
-  li { position: sticky; top: 0; display: flex; align-items: flex-end; height: 100dvh; min-height: 34rem; overflow: hidden; isolation: isolate; background: var(--ink); }
+  li { position: sticky; top: 0; display: flex; align-items: flex-end; height: 100lvh; min-height: 34rem; overflow: hidden; isolation: isolate; background: var(--ink); }
   .coming { position: absolute; inset: 0; z-index: -2; background-image: repeating-linear-gradient(135deg, #45454c 0 14px, #3e3e45 14px 28px); }
   /* A lighter one in the middle, so each edge shows as it slides up */
   li + li { border-top: 1px solid rgb(255 255 255 / 0.3); }
   li:nth-child(2) .coming { background-image: repeating-linear-gradient(135deg, #5a5a62 0 14px, #525259 14px 28px); }
   /* Darker towards the words, and darker all over as the next moment covers it */
   li::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(0 0 0 / calc(var(--covered, 0) * 0.5)) 0 0), linear-gradient(rgb(0 0 0 / 0.35), transparent 40% 55%, rgb(0 0 0 / 0.45)); }
-  .wrap { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; align-self: stretch; padding-block: 7rem clamp(2.5rem, 9vh, 6.25rem); scale: calc(1 - var(--covered, 0) * 0.06); transform-origin: 50% 100%; }
+  .wrap { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; align-self: stretch; padding-block: 7rem calc(clamp(2.5rem, 9vh, 6.25rem) + 100lvh - 100svh); scale: calc(1 - var(--covered, 0) * 0.06); transform-origin: 50% 100%; }
   .time { max-width: none; font: 400 clamp(3.25rem, 8vw + 1rem, 9rem) / 0.9 var(--font-head); font-variant-numeric: lining-nums; }
   h3 { margin-block: 1rem 0.75rem; font-size: clamp(1.75rem, 2vw + 1.125rem, 3rem); }
   .wrap > div:last-child { margin-top: auto; }
   .wrap div:last-child > p:last-child { max-width: 44ch; }
 
   /* The first picture carries the heading at the top and its own moment at the bottom, with the photo's place between */
-  .first { position: relative; height: auto; min-height: 100dvh; }
+  .first { position: relative; height: auto; min-height: 100lvh; }
   .first .time { font-size: clamp(2.75rem, 5vw + 1rem, 5.5rem); }
   .first .actions { margin-top: 1rem; }
   .slot { display: grid; justify-items: center; gap: 0.6rem; align-self: center; margin-block: auto; text-align: center; }

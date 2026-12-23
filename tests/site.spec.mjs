@@ -144,7 +144,7 @@ test('the QR codes around Penkridge still open the welcome', async ({ page }) =>
 });
 
 test('the top bar carries the Church of England logo and always fits', async ({ page }) => {
-  for (const width of [390, 500, 625, 1000, 1199, 1200, 1280, 1700]) {
+  for (const width of [320, 390, 500, 625, 1000, 1199, 1200, 1280, 1700]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
     const bar = page.locator('[data-header] > .bar');
@@ -309,9 +309,8 @@ test.describe('with motion on', () => {
     expect(await sizes('offsetWidth')).toEqual(widths);
   });
 
-  test('the circling photos stay whole, on one screen and clear of the words', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'on phones the photos circle above the words');
-    for (const [width, height] of [[760, 900], [1024, 600], [1280, 720], [2240, 1010]]) {
+  test('the circling photos stay whole, on one screen and clear of the words', async ({ page }) => {
+    for (const [width, height] of [[320, 568], [390, 664], [760, 900], [1024, 600], [1280, 720], [2240, 1010]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
       await page.locator('#give').scrollIntoViewIfNeeded();
@@ -319,21 +318,28 @@ test.describe('with motion on', () => {
         const box = (el) => el.getBoundingClientRect();
         const section = document.querySelector('#give');
         const worst = { cut: 0, over: 0, tall: section.offsetHeight + document.querySelector('[data-header]').offsetHeight - innerHeight };
-        const words = [...section.querySelectorAll('.wrap > *')];
+        // The lines of text themselves, not the empty space at their ends
+        const words = [...section.querySelectorAll('.wrap a')].map(box);
+        const texts = document.createTreeWalker(section.querySelector('.wrap'), NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) {
+          const line = document.createRange();
+          line.selectNodeContents(texts.currentNode);
+          if (texts.currentNode.data.trim()) words.push(...line.getClientRects());
+        }
         for (let i = 0; i < 40; i++) {
           await new Promise(requestAnimationFrame);
           const edge = box(section);
           for (const photo of section.querySelectorAll('[data-orbit] li')) {
             const p = box(photo);
             worst.cut = Math.max(worst.cut, edge.top - p.top, p.bottom - edge.bottom, edge.left - p.left, p.right - edge.right);
-            for (const w of words.map(box)) worst.over = Math.max(worst.over, Math.min(p.right, w.right) - Math.max(p.left, w.left) > 0 ? Math.min(p.bottom, w.bottom) - Math.max(p.top, w.top) : 0);
+            for (const w of words) worst.over = Math.max(worst.over, Math.min(p.right, w.right) - Math.max(p.left, w.left) > 0 ? Math.min(p.bottom, w.bottom) - Math.max(p.top, w.top) : 0);
           }
         }
         return worst;
       });
       expect.soft(seen.cut, `no photo is cut off at ${width} by ${height}`).toBe(0);
       expect.soft(seen.over, `no photo covers the words at ${width} by ${height}`).toBe(0);
-      if (height > 700) expect.soft(seen.tall, `the section fits the screen at ${width} by ${height}`).toBeLessThanOrEqual(1);
+      if (width >= 760 && height > 700) expect.soft(seen.tall, `the section fits the screen at ${width} by ${height}`).toBeLessThanOrEqual(1);
     }
   });
 
@@ -391,8 +397,8 @@ test('sign in is one press away on every size of screen', async ({ page }) => {
 
 test('a photo in the row opens large and closes again', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Historical photo 1' }).click();
-  const photo = page.getByRole('dialog', { name: 'Historical photo 1' });
+  await page.locator('[data-reel]').getByRole('button', { name: 'Photo coming soon' }).first().click();
+  const photo = page.getByRole('dialog', { name: 'Photo coming soon' });
   await expect(photo).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).include('#photo').analyze();
   expect(violations.map((v) => v.id)).toEqual([]);

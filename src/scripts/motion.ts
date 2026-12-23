@@ -4,6 +4,19 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (value: number, low = 0, high = 1) => Math.max(low, Math.min(high, value));
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
 
+// Moving things by script always lags a finger a little, which shows as a shake, so on touch screens photos stay put
+const touch = matchMedia('(hover: none)').matches;
+
+// The height of the screen before the phone's toolbar slides away. Following every change of it would make the page jump
+// under a finger, so it is only read again when the width changes too.
+let screenWidth = innerWidth;
+let screenHeight = innerHeight;
+addEventListener('resize', () => {
+  if (touch && innerWidth === screenWidth) return;
+  screenWidth = innerWidth;
+  screenHeight = innerHeight;
+});
+
 const header = document.querySelector<HTMLElement>('[data-header]');
 const headWords = document.querySelector<HTMLElement>(':is([data-hero], [data-head]) .wrap');
 const hero = document.querySelector<HTMLElement>('[data-hero]');
@@ -17,10 +30,12 @@ function draw() {
 
   // The home page photo zooms in while the church's name rises over it
   if (hero) {
-    const zoom = clamp(scrollY / Math.max(1, hero.offsetHeight - innerHeight));
+    const zoom = clamp(scrollY / Math.max(1, hero.offsetHeight - screenHeight));
     hero.style.setProperty('--zoom', String(zoom));
     hero.style.setProperty('--name', String(clamp((zoom - 0.1) / 0.45)));
   }
+
+  if (touch) return;
 
   // Photos drift slower than the page
   for (const photo of drifting) {
@@ -44,7 +59,7 @@ function draw() {
 if (!still) {
   all('[data-stays]').forEach((part) => {
     part.style.position = 'sticky';
-    const settle = () => part.style.setProperty('top', `${Math.min(0, innerHeight - part.offsetHeight)}px`);
+    const settle = () => part.style.setProperty('top', `${Math.min(0, screenHeight - part.offsetHeight)}px`);
     new ResizeObserver(settle).observe(part);
     addEventListener('resize', settle);
     // Going back to a link with the keyboard uncovers it

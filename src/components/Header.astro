@@ -140,6 +140,12 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
     .bar [aria-label="Menu"] { justify-content: center; min-width: 2.75rem; }
     .bar [aria-label="Menu"] span { display: none; }
   }
+  @media (max-width: 23rem) {
+    .bar { gap: 0.5rem; }
+    .name { font-size: 1rem; }
+    .give { padding-inline: 0.875rem; }
+    .give svg { display: none; }
+  }
 
   /* Fills the screen. The browser handles opening, closing, Escape and focus. */
   .menu {
