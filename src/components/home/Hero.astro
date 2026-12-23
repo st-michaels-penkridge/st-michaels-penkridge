@@ -1,6 +1,7 @@
 ---
 // The photo fills the screen, then scrolling zooms in on the tower while the church's name rises over it.
-// Greg's drone photo stands in until the new drone shot is ready
+// Greg's drone photo stands in until the new drone shot is ready. The only copy is 1600px wide, so it has been enlarged
+// and sharpened to hold up on big screens and through the zoom.
 import { Image } from 'astro:assets';
 import photo from '../../assets/photos/tower-sunset.webp';
 import { church } from '../../lib/church';
@@ -9,7 +10,7 @@ import { nextEvent, orEmpty, readEvents } from '../../lib/live';
 
 <div class="hero ink" data-hero>
   <div class="pin">
-    <Image src={photo} alt="" widths={[600, 1000, photo.width]} sizes="max(130vw, 195vh)" quality={65} loading="eager" fetchpriority="high" />
+    <Image src={photo} alt="" widths={[1000, 1600, photo.width]} sizes="max(130vw, 195vh)" quality={78} loading="eager" fetchpriority="high" />
     <div class="copy">
       <div class="wrap">
         <h1>{church.name}, {church.address.town}</h1>
