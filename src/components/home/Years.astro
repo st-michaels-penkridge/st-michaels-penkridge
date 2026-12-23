@@ -10,10 +10,10 @@ import { churchAge } from '../../lib/age';
 
 const age = churchAge(new Date());
 // Only three, so the row is short to scroll through. Give a photo a `story` to show it beside the large version.
-const photos: { src: ImageMetadata; alt: string; caption: string; size: 'tall' | 'wide' | 'tallest'; story?: string }[] = [
-  { src: window, alt: 'The east window', caption: 'The east window', size: 'tall' },
-  { src: blossom, alt: 'Blossom by the tower', caption: 'Blossom by the tower', size: 'wide' },
-  { src: angels, alt: 'Stained glass angels', caption: 'Angels in the glass', size: 'tallest' },
+const photos: { src: ImageMetadata; alt: string; caption: string; story?: string }[] = [
+  { src: window, alt: 'The east window', caption: 'The east window' },
+  { src: blossom, alt: 'Blossom by the tower', caption: 'Blossom by the tower' },
+  { src: angels, alt: 'Stained glass angels', caption: 'Angels in the glass' },
 ];
 const noStory = 'The story behind this photo is coming soon.';
 ---
@@ -23,16 +23,18 @@ const noStory = 'The story behind this photo is coming soon.';
     <div class="row" data-row role="region" aria-label="The church in pictures" tabindex="0">
       <div class="count">
         <h2>St Michael's has stood since 1226</h2>
-        <p class="years"><span data-age="years">{age.years}</span> <small>years</small></p>
+        <p class="years"><span data-age="years">{age.years}</span><small>years</small></p>
         <p class="months"><span data-age="months">{age.months}</span> months</p>
         <p class="lead" data-visit></p>
       </div>
-      {photos.map(({ src, alt, caption, size, story = noStory }) => (
-        <figure class={size}>
-          <button type="button" data-story={story}><Image {src} {alt} widths={[600, 1000, src.width]} sizes="(min-width: 60rem) 34rem, 80vw" quality={70} /></button>
-          <figcaption class="small">{caption}</figcaption>
-        </figure>
-      ))}
+      <div class="photos">
+        {photos.map(({ src, alt, caption, story = noStory }) => (
+          <figure>
+            <button type="button" data-story={story}><Image {src} {alt} widths={[600, 1000, src.width]} sizes="(min-width: 60rem) 52rem, 40rem" quality={70} /></button>
+            <figcaption class="small">{caption}</figcaption>
+          </figure>
+        ))}
+      </div>
     </div>
   </div>
 </section>
@@ -131,24 +133,34 @@ const noStory = 'The story behind this photo is coming soon.';
   .row { position: relative; display: flex; align-items: center; gap: clamp(0.875rem, 2vw, 1.75rem); width: max-content; padding-inline: max(var(--gutter), (100vw - var(--wrap)) / 2 + var(--gutter)) var(--gutter); }
 
   .count { flex: none; width: min(86vw, 42rem); padding-right: clamp(1rem, 4vw, 4rem); font-variant-numeric: lining-nums tabular-nums; }
-  .count h2 { margin-bottom: 0.75rem; font: 300 var(--lead) / 1.4 var(--font); letter-spacing: 0; }
+  .count h2 { margin-bottom: 1.5rem; font: 300 var(--lead) / 1.4 var(--font); letter-spacing: 0; }
   .years, .months { max-width: none; font-family: var(--font-head); white-space: nowrap; }
-  .years { font-size: clamp(5.5rem, 15vw, 13.5rem); line-height: 0.85; letter-spacing: -0.03em; }
-  .years span { display: inline-block; }
+  .years { display: flex; align-items: baseline; gap: 0.1em; font-size: clamp(5.5rem, 15vw, 13.5rem); line-height: 0.85; letter-spacing: -0.03em; }
+  /* Lines the 8 up with the words above and below it */
+  .years span { margin-left: -0.05em; }
   .years small { font-size: 0.32em; letter-spacing: 0; }
   .count > :not(.years), .years small { opacity: calc(1 - var(--away, 0)); }
   .months { margin-top: 1rem; font-size: clamp(2.25rem, 4.4vw, 4rem); line-height: 1; }
   .years span, .months span { color: var(--accent); }
   .lead { min-height: 1.4em; margin-top: 1.5rem; }
 
-  .row figure { flex: none; }
-  .row button { display: block; overflow: hidden; width: 100%; height: 100%; padding: 0; border: 0; border-radius: var(--radius); background-color: var(--ink); cursor: zoom-in; }
+  /* The photos are all one size until you are on one: it widens and the others make room (on a touch screen, see .on) */
+  .photos { flex: none; display: flex; gap: clamp(0.875rem, 2vw, 1.75rem); width: max(72vw, 48rem); }
+  .row figure { flex: 1 1 0; min-width: 0; transition: flex-grow 600ms var(--glide), scale 600ms var(--glide); }
+  .row button { display: block; overflow: hidden; width: 100%; height: clamp(14rem, 52vh, 32rem); padding: 0; border: 0; border-radius: var(--radius); background-color: var(--ink); cursor: zoom-in; }
   .row img { width: 100%; height: 100%; object-fit: cover; scale: 1.18; transform: translateX(var(--drift, 0)); }
-  .row figcaption { margin-top: 0.6rem; }
-  .tall { width: clamp(14rem, 20vw, 22.5rem); height: clamp(17rem, 44vh, 28.75rem); }
-  .wide { width: clamp(16rem, 27vw, 32.5rem); height: clamp(14rem, 36vh, 23.75rem); }
-  .tallest { width: clamp(15rem, 22vw, 26.25rem); height: clamp(18rem, 50vh, 32.5rem); }
-
+  .row figcaption { overflow: hidden; margin-top: 0.6rem; white-space: nowrap; text-overflow: ellipsis; }
+  @media (hover: hover) { .row figure:hover { flex-grow: 1.5; } }
+  .row figure:focus-within { flex-grow: 1.5; }
+  /* Leaves room for the number above the photos */
+  @media (max-width: 60rem) {
+    .pin { padding-top: 7rem; }
+    .row button { height: clamp(14rem, 46vh, 32rem); }
+  }
+  @media (hover: none) {
+    .row figure { scale: 0.92; }
+    .row figure.on { flex-grow: 1; scale: 1; }
+  }
   dialog { width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 5rem var(--gutter) 2.5rem; border: 0; background: rgb(14 14 16 / 0.95); color: var(--paper); }
   dialog[open] { display: grid; place-items: center; }
   dialog::backdrop { background: none; }
@@ -166,5 +178,6 @@ const noStory = 'The story behind this photo is coming soon.';
     section { height: auto; }
     .pin { position: static; height: auto; padding-block: var(--space); }
     .row { width: 100%; overflow-x: auto; }
+    .row figure { transition: none; }
   }
 </style>

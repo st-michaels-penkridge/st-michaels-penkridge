@@ -36,14 +36,20 @@ function draw() {
       row.style.transform = `translateX(${-moved}px)`;
 
       // The number goes with the row until its first figure is half off the page, then stays there while the photos arrive.
-      // Where they can't all fit beside it, it lifts clear above them instead.
+      // It settles level with the middle of them, or clear above them where they can't all fit beside it.
       const hold = number.offsetLeft + number.offsetWidth / 6;
       const away = clamp(moved / hold);
       const photos = [...row.querySelectorAll('figure')];
       const fits = innerWidth - (row.scrollWidth - photos[0].offsetLeft) >= (number.offsetWidth * 5) / 6;
-      const lift = fits ? 0 : number.offsetTop + number.offsetHeight + 16 - Math.min(...photos.map((photo) => photo.offsetTop));
+      const frame = photos[0].querySelector('button')!;
+      const lift = number.offsetTop - (fits ? frame.offsetTop + (frame.offsetHeight - number.offsetHeight) / 2 : frame.offsetTop - number.offsetHeight - 16);
       number.style.transform = `translate(${Math.max(0, moved - hold)}px, ${-away * lift}px)`;
       row.style.setProperty('--away', String(away));
+
+      // With no mouse to point with, the photo you are on is the one nearest the middle of the screen
+      const fromMiddle = photos.map((photo) => Math.abs(photo.offsetLeft + photo.offsetWidth / 2 - moved - innerWidth / 2));
+      const nearest = fromMiddle.indexOf(Math.min(...fromMiddle));
+      photos.forEach((photo, i) => photo.classList.toggle('on', i === (along === 1 && !fits ? photos.length - 1 : nearest)));
 
       for (const photo of row.querySelectorAll<HTMLElement>('img')) {
         const frame = photo.parentElement!.getBoundingClientRect();

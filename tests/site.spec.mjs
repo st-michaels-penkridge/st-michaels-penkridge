@@ -180,9 +180,9 @@ test.describe('with motion on', () => {
     await expect(page.locator('[data-header]')).toHaveClass(/solid/);
   });
 
-  test('scrolling down moves the row of photos sideways and keeps the number of years on screen', async ({ page }) => {
+  test('scrolling down moves the row of photos sideways and keeps the number of years on screen', async ({ page, isMobile }) => {
     await page.goto('/');
-    const last = page.locator('[data-row] > :last-child');
+    const last = page.locator('[data-row] figure').last();
     await page.locator('[data-years]').evaluate((el) => scrollTo({ top: el.offsetTop, behavior: 'instant' }));
     await expect(last).not.toBeInViewport();
     await page.locator('[data-years]').evaluate((el) => scrollTo({ top: el.offsetTop + el.offsetHeight - innerHeight, behavior: 'instant' }));
@@ -195,6 +195,14 @@ test.describe('with motion on', () => {
       const apart = box.x >= number.x + number.width || box.y >= number.y + number.height;
       expect(apart, 'no photo covers it').toBe(true);
     }
+
+    // The photos are one size until you are on one
+    const widths = () => page.locator('[data-row] button').evaluateAll((all) => all.map((el) => Math.round(el.offsetWidth)));
+    if (isMobile) return expect(page.locator('[data-row] figure.on')).toHaveCount(1);
+    await page.mouse.move(0, 0);
+    await expect.poll(async () => new Set(await widths()).size).toBe(1);
+    await last.hover();
+    await expect.poll(async () => (await widths())[2] / (await widths())[0]).toBeGreaterThan(1.4);
   });
 
   test('the circling photos can be paused', async ({ page }) => {
