@@ -1,35 +1,39 @@
 ---
+// The map runs edge to edge, and what you need to know sits over it in the season's colour
 import { church } from '../../lib/church';
 import Map from '../Map.astro';
 ---
 
-<section class="stone" id="visit">
-  <div class="words">
-    <h2>Come and see us</h2>
-    <p class="lead">{church.address.street}, {church.address.town} {church.address.postcode}</p>
-    <dl>
-      <dt>Sundays</dt><dd>Holy Communion at {church.sunday.time}</dd>
-      <dt>Third Sunday</dt><dd>A different pattern, so check that week's notices</dd>
-    </dl>
+<section id="visit">
+  <div class="card accent" data-rise>
+    <h2>Come and see&nbsp;us</h2>
+    <div class="when">
+      <p class="time">{church.sunday.time}</p>
+      <p>Holy Communion on Sundays. The third Sunday is different, so check that week's notices.</p>
+    </div>
+    <address>{church.address.street}, {church.address.town}<br />{church.address.post} {church.address.postcode}</address>
     <div class="actions">
       <a class="button" href={church.links.directions}>Get directions</a>
-      <a class="button ghost" href="/visit.html#office">Contact the parish office</a>
+      <a href="/visit.html">Plan your visit</a>
     </div>
   </div>
   <Map />
 </section>
 
 <style>
-  section { display: grid; }
-  section > :global(.map) { border-radius: 0; }
-  .words { display: grid; align-content: center; gap: 1.25rem; padding: var(--space) var(--gutter) 3.5rem; }
-  h2 { font-size: clamp(2.5rem, 4vw + 1rem, 4.75rem); }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem 1.75rem; align-items: baseline; margin-top: 0.75rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
-  .actions { margin-top: 0.75rem; }
+  section { position: relative; display: grid; background: var(--stone); }
+  section > :global(.map) { min-height: 38rem; border-radius: 0; }
+  .card { display: grid; align-content: space-between; gap: 2.25rem; padding: var(--space) var(--gutter) 3.5rem; }
+  h2 { font-size: clamp(2.75rem, 4vw + 1rem, 4.75rem); }
+  .when { padding-top: 1.5rem; border-top: 1px solid rgb(255 255 255 / 0.35); }
+  .time { font: 400 clamp(4.5rem, 7vw, 7rem) / 0.9 var(--font-head); font-variant-numeric: lining-nums; }
+  .when p:last-child { max-width: 34ch; margin-top: 1rem; }
+  address { font-size: var(--lead); font-style: normal; line-height: 1.4; }
 
-  @media (min-width: 56.25rem) {
-    section { grid-template-columns: 1fr 1fr; min-height: min(86dvh, 47.5rem); }
-    /* Lines up with the rest of the page on the left while the map runs to the edge of the screen */
-    .words { padding: var(--space) clamp(1.5rem, 5vw, 5rem) var(--space) max(var(--gutter), (100vw - var(--wrap)) / 2 + var(--gutter)); }
+  @media (min-width: 60rem) {
+    section { grid-template-columns: minmax(0, 36rem) 1fr; min-height: max(44rem, 100dvh - 4.75rem); padding-block: clamp(2rem, 6vh, 4rem); padding-left: max(var(--gutter), (100vw - var(--wrap)) / 2 + var(--gutter)); }
+    .card { z-index: 2; padding: clamp(2rem, 3.5vw, 3.5rem); border-radius: var(--radius); }
+    /* The map starts behind the middle of the card and runs off the right of the screen, top to bottom */
+    section > :global(.map) { grid-area: 1 / 2; min-height: 0; margin: calc(clamp(2rem, 6vh, 4rem) * -1) 0 calc(clamp(2rem, 6vh, 4rem) * -1) -18rem; }
   }
 </style>

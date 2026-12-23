@@ -93,6 +93,27 @@ test('every address the old site had still works', async ({ request }) => {
   }
 });
 
+test('Google Maps loads only after a yes, remembers it, and can be switched off', async ({ page }) => {
+  let asked = 0;
+  await page.route('https://www.google.com/**', (route) => {
+    asked += 1;
+    return route.fulfill({ contentType: 'text/html', body: '<p>Google map</p>' });
+  });
+  await page.goto('/visit.html');
+  const google = page.frameLocator('[data-map] iframe').getByText('Google map');
+  await page.getByRole('button', { name: 'No, keep this map' }).click();
+  await expect(page.getByRole('img', { name: /^Map of Penkridge/ })).toBeVisible();
+  expect(asked, 'nothing goes to Google without a yes').toBe(0);
+  await page.getByRole('button', { name: 'Use Google Maps' }).click();
+  await expect(google).toBeVisible();
+  await page.goto('/');
+  await page.locator('#visit').scrollIntoViewIfNeeded();
+  await expect(google).toBeVisible();
+  await page.getByRole('button', { name: 'Stop using Google Maps' }).click();
+  await expect(page.locator('[data-map] iframe')).toHaveCount(0);
+  await expect(page.getByRole('img', { name: /^Map of Penkridge/ })).toBeVisible();
+});
+
 test('the map is part of the site and loads nothing from anyone else', async ({ page }) => {
   const others = [];
   page.on('request', (request) => {
