@@ -1,23 +1,17 @@
 ---
 // Church photos circle slowly round the two ways to give on a tilted path,
-// smallest at the top left and largest at the bottom right. The `detail` ones are close-ups cut from the same photos.
+// smallest at the top left and largest at the bottom right.
 import { Image } from 'astro:assets';
 import angels from '../../assets/photos/angel-window.webp';
 import altar from '../../assets/photos/bishop-at-altar.webp';
 import crocuses from '../../assets/photos/churchyard-crocus.webp';
-import altarCloth from '../../assets/photos/detail-altar.webp';
-import petals from '../../assets/photos/detail-blossom.webp';
-import door from '../../assets/photos/detail-door.webp';
-import snowdrops from '../../assets/photos/detail-snowdrops.webp';
-import tower from '../../assets/photos/detail-tower.webp';
-import glass from '../../assets/photos/detail-window.webp';
 import spring from '../../assets/photos/churchyard-spring.webp';
 import window from '../../assets/photos/east-window.webp';
 import blossom from '../../assets/photos/tower-blossom.jpg';
 import sunset from '../../assets/photos/tower-sunset.webp';
 import { church } from '../../lib/church';
 
-const photos = [altar, blossom, door, angels, snowdrops, sunset, altarCloth, crocuses, glass, petals, spring, window, tower];
+const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
 ---
 
 <section id="give">
@@ -45,7 +39,6 @@ const photos = [altar, blossom, door, angels, snowdrops, sunset, altarCloth, cro
 
   // Points along the tilted path, each with how far along it is, so the photos keep an even distance from each other
   let path: { x: number; y: number; corner: number; along: number }[] = [];
-  let shown = photos;
   function measure() {
     const wide = innerWidth >= 1000;
     const across = wide ? Math.min(700, innerWidth * 0.45) : Math.min(200, innerWidth * 0.4);
@@ -61,16 +54,13 @@ const photos = [altar, blossom, door, angels, snowdrops, sunset, altarCloth, cro
       if (i) along += Math.hypot(point.x - path[i - 1].x, point.y - path[i - 1].y);
       point.along = along;
     });
-    // The short path on a phone has room for ten
-    shown = wide ? photos : photos.slice(0, 10);
-    photos.forEach((photo) => (photo.hidden = !shown.includes(photo)));
     place();
   }
 
   function place() {
     const round = path[path.length - 1].along;
-    shown.forEach((photo, i) => {
-      const along = ((turned / lap + i / shown.length) % 1) * round;
+    photos.forEach((photo, i) => {
+      const along = ((turned / lap + i / photos.length) % 1) * round;
       const next = Math.max(1, path.findIndex((point) => point.along >= along));
       const [a, b] = [path[next - 1], path[next]];
       const part = (along - a.along) / (b.along - a.along);
