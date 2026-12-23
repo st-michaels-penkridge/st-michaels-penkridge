@@ -108,7 +108,7 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
   .menu a:not([aria-current], :hover) { text-decoration: none; }
 
   .tabs { display: none; gap: 0.125rem; }
-  .tab { display: flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding-inline: 1rem; border: 0; border-radius: 99rem; background: none; color: inherit; font: 400 var(--small) / 1.2 var(--font); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--ease); }
+  .tab { display: flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding-inline: 1rem; border: 0; border-radius: 99rem; background: none; color: inherit; font: 400 var(--small) / 1.2 var(--font); white-space: nowrap; text-decoration: none; cursor: pointer; }
   .tab:is(:hover, [aria-current], .here), [data-tab]:has(:popover-open) .tab { background: color-mix(in srgb, currentColor 14%, transparent); }
   .tab svg { transition: rotate var(--ease); }
   [data-tab]:has(:popover-open) svg { rotate: 180deg; }
