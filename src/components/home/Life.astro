@@ -46,8 +46,13 @@ const rows = [
   a { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.4rem 1.25rem; padding-block: 1.25rem; text-decoration: none; }
   strong { font: 400 clamp(1.5rem, 1.5vw + 1rem, 2.375rem) / 1.1 var(--font-head); }
   a span { grid-column: 1; font-size: var(--small); }
-  em { display: grid; place-items: center; grid-area: 1 / 2 / span 2; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--paper); color: var(--ink); font: 1.25rem var(--font); transition: translate 250ms; }
+  em { display: grid; place-items: center; grid-area: 1 / 2 / span 2; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--paper); color: var(--ink); font: 1.25rem var(--font); transition: scale 300ms var(--spring); }
   .rows img { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) { a:hover em { scale: 1.12; } }
+    a:focus-visible em { scale: 1.12; }
+    a:active em { scale: 0.95; }
+  }
 
   @media (hover: hover) and (min-width: 56.25rem) {
     /* The list never changes height: the row you are on takes its extra from the others. So the pointer always stays
@@ -61,7 +66,6 @@ const rows = [
     a span { grid-column: auto; font-size: var(--body); }
     strong, a span { text-shadow: 0 0 0.75rem rgb(0 0 0 / 0.6); }
     em { grid-area: auto; }
-    a:hover em { translate: 6px; }
 
     /* Each picture is already its full size behind its row, so opening uncovers it from the middle, up and down */
     .rows img { position: absolute; top: 50%; left: 0; z-index: -2; display: block; width: 100%; height: var(--open); object-fit: cover; object-position: 50% 40%; opacity: 0; translate: 0 -50%; transition: opacity 450ms 90ms; }

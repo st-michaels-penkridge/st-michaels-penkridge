@@ -343,6 +343,24 @@ test.describe('with motion on', () => {
     }
   });
 
+  test('buttons swell under the mouse and dip when pressed, without moving', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'there is no mouse to hover with');
+    await page.goto('/sundays.html');
+    const middle = (box) => [box.x + box.width / 2, box.y + box.height / 2].map(Math.round);
+    for (const button of [page.getByRole('link', { name: 'Get directions' }).first(), page.getByRole('link', { name: 'Members sign in' }), page.getByRole('button', { name: 'Worship' }), page.getByRole('button', { name: 'Next' })]) {
+      await button.scrollIntoViewIfNeeded();
+      const before = await button.boundingBox();
+      const scale = () => button.evaluate((el) => Number(getComputedStyle(el).scale));
+      await button.hover({ position: { x: 5, y: before.height / 2 } });
+      await expect.poll(scale).toBe(1.05);
+      expect(middle(await button.boundingBox())).toEqual(middle(before));
+      await page.mouse.down();
+      await expect.poll(scale).toBe(0.95);
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
+  });
+
   test('the circling photos can be paused', async ({ page }) => {
     await page.goto('/');
     await page.locator('#give').scrollIntoViewIfNeeded();
