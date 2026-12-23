@@ -53,7 +53,7 @@ const rows = [
     /* The list never changes height: the row you are on takes its extra from the others. So the pointer always stays
        on the row it is on, and gliding down the list opens one after another without anything jumping away.
        The short delay keeps a quick pass across the list calm. */
-    .rows { --open: 17rem; display: flex; flex-direction: column; height: clamp(29rem, 100dvh - 20rem, 42rem); }
+    .rows { --open: 17rem; display: flex; flex-direction: column; height: clamp(29rem, 100svh - 20rem, 42rem); }
     .rows > li { display: block; flex: 1 1 0; min-height: 0; transition: flex-grow 650ms var(--glide) 90ms; }
     .rows > li:is(:hover, :has(:focus-visible)) { flex-grow: 3.6; }
     a { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto; gap: 2rem; isolation: isolate; overflow: hidden; height: 100%; padding: 0 1.5rem; }

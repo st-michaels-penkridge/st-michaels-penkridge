@@ -26,10 +26,12 @@ import { nextEvent, orEmpty, readEvents } from '../../lib/live';
 </div>
 
 <style>
-  .hero { position: relative; height: 190dvh; }
-  .pin { position: sticky; top: 0; height: 100dvh; overflow: hidden; }
-  img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 40%; scale: calc(1 + var(--zoom, 0) * 0.35); }
-  .copy { position: absolute; inset: auto 0 0; padding-block: 10rem clamp(2.5rem, 8vh, 6rem); background: linear-gradient(transparent, rgb(0 0 0 / 0.7) 60%); opacity: var(--name, 1); translate: 0 calc((1 - var(--name, 1)) * 2.5rem); }
+  /* Heights that never follow a phone's toolbar as it slides away, or the page would jump under your finger.
+     The photo is as tall as the screen can get, and its words stay above the toolbar. */
+  .hero { position: relative; height: 190lvh; }
+  .pin { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
+  img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 40%; scale: calc(1 + var(--zoom, 0) * 0.35); will-change: scale; }
+  .copy { position: absolute; inset: auto 0 0; padding-block: 10rem calc(clamp(2.5rem, 8vh, 6rem) + 100lvh - 100svh); background: linear-gradient(transparent, rgb(0 0 0 / 0.7) 60%); opacity: var(--name, 1); translate: 0 calc((1 - var(--name, 1)) * 2.5rem); will-change: opacity, translate; }
   h1 { max-width: 12ch; font-size: clamp(2.75rem, 7vw + 1rem, 7rem); }
   .row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem; margin-top: 1.75rem; }
   .row p + p:not(:empty) { margin-top: 0.75rem; }

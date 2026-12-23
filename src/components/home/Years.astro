@@ -8,11 +8,7 @@ import { churchAge } from '../../lib/age';
 const age = churchAge(new Date());
 // TODO: three photos that mean something in the church's history, from the parish. Give each a src, alt, caption and
 // `story`, which shows beside the large version. Until then each one holds its place.
-const photos: { src?: ImageMetadata; alt?: string; caption: string; story?: string }[] = [
-  { caption: 'Historical photo 1' },
-  { caption: 'Historical photo 2' },
-  { caption: 'Historical photo 3' },
-];
+const photos: { src?: ImageMetadata; alt?: string; caption?: string; story?: string }[] = [{}, {}, {}];
 const noStory = 'The story behind this photo is coming soon.';
 ---
 
@@ -27,10 +23,10 @@ const noStory = 'The story behind this photo is coming soon.';
     <div class="photos" data-reel role="region" aria-label="The church in pictures" tabindex="0">
       {photos.map(({ src, alt = '', caption, story = noStory }) => (
         <figure>
-          <button type="button" data-story={story} aria-label={src ? caption : `${caption}. Photo coming soon`}>
+          <button type="button" data-story={story} aria-label={src && caption}>
             {src ? <Image {src} {alt} widths={[600, 1000, src.width]} sizes="(min-width: 60rem) 52rem, 40rem" quality={70} /> : <span class="coming"><span>Photo coming soon</span></span>}
           </button>
-          <figcaption class="small">{caption}</figcaption>
+          {caption && <figcaption class="small">{caption}</figcaption>}
         </figure>
       ))}
     </div>
@@ -136,7 +132,7 @@ const noStory = 'The story behind this photo is coming soon.';
       const copy = opener.cloneNode(true) as HTMLElement;
       if (copy instanceof HTMLImageElement) copy.sizes = '(min-width: 50rem) 60vw, 100vw';
       large.replaceChildren(copy);
-      dialog.querySelector('h2')!.textContent = button.nextElementSibling!.textContent;
+      dialog.querySelector('h2')!.textContent = button.ariaLabel ?? button.textContent!.trim();
       dialog.querySelector('p')!.textContent = button.dataset.story!;
       void morph(opener, large, () => dialog.showModal());
     });
