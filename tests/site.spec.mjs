@@ -375,10 +375,23 @@ test.describe('with motion on', () => {
     const place = () => page.locator('[data-orbit] li').first().evaluate((el) => el.style.transform);
     const before = await place();
     await expect.poll(place).not.toBe(before);
-    await page.getByRole('button', { name: 'Pause the photos' }).click();
-    const paused = await place();
-    await page.waitForTimeout(300);
-    expect(await place()).toBe(paused);
+    const stopped = async () => {
+      const paused = await place();
+      await page.waitForTimeout(300);
+      expect(await place()).toBe(paused);
+    };
+    const button = page.locator('[data-pause]');
+    await expect(button, 'no button shows').toHaveCSS('opacity', '0');
+    await page.locator('#give').getByRole('link', { name: 'Give once' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(button, 'until the keyboard reaches it').toBeFocused();
+    await expect(button).toHaveCSS('opacity', '1');
+    await page.keyboard.press('Enter');
+    await stopped();
+    await page.keyboard.press('Enter');
+    await expect.poll(place, 'and it starts them again').not.toBe(await place());
+    await page.locator('[data-orbit] li').last().dispatchEvent('click');
+    await stopped();
   });
 });
 
