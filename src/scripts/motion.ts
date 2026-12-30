@@ -37,7 +37,7 @@ addEventListener('resize', () => {
 });
 
 const header = document.querySelector<HTMLElement>('[data-header]');
-const headWords = document.querySelector<HTMLElement>(':is([data-hero], [data-head]) .wrap');
+const headWords = document.querySelector<HTMLElement>('[data-hero] h1, [data-head] .wrap');
 const drifting = all('[data-drift]');
 const moments = all('[data-moment]');
 

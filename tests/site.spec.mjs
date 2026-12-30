@@ -228,7 +228,8 @@ test.describe('with motion on', () => {
     await page.goto('/');
     const rows = page.locator('section:has(+ #first-sunday) .rows > li');
     if (isMobile) return expect(page.locator('section:has(+ #first-sunday) .rows img').first()).toBeHidden();
-    await rows.first().evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 120, behavior: 'instant' }));
+    // Its last line has just come on screen. A little further and the first Sunday swoops up over it.
+    await rows.last().evaluate((el) => scrollTo({ top: el.closest('section').getBoundingClientRect().bottom + scrollY - innerHeight, behavior: 'instant' }));
     await page.waitForTimeout(900);
     const rest = await rows.first().boundingBox();
     const list = () => rows.first().evaluate((el) => el.parentElement.offsetHeight);
@@ -245,20 +246,46 @@ test.describe('with motion on', () => {
     }
   });
 
-  test('each part of the first Sunday slides up over the one before', async ({ page }) => {
+  test('each part of the first Sunday swoops up over the one before', async ({ page }) => {
     await page.goto('/');
-    for (const [under, over] of [['main div > section:has(+ #first-sunday)', '#first-sunday'], ['#first-sunday > li:nth-child(1)', '#first-sunday > li:nth-child(2)'], ['#first-sunday > li:nth-child(2)', '#first-sunday > li:nth-child(3)']]) {
-      const place = (share) => page.evaluate(async ([under, over, share]) => {
-        const [a, b] = [under, over].map((name) => document.querySelector(name));
-        for (let i = 0; i < 3; i += 1) scrollBy({ top: b.getBoundingClientRect().top - innerHeight * share, behavior: 'instant' });
-        await new Promise((done) => setTimeout(done, 100));
-        return [a.getBoundingClientRect().top, b.getBoundingClientRect().top / innerHeight];
-      }, [under, over, share]);
-      const [before, low] = await place(0.8);
-      const [after, high] = await place(0.3);
-      expect(low, 'the next part has moved up').toBeGreaterThan(high + 0.4);
-      expect(Math.abs(after - before), `${under} stays put underneath`).toBeLessThan(2);
+    await expect(page.locator('#first-sunday')).toHaveClass(/line/);
+    // Scrolls to just before (-1) or just after a part arrives, then says where everything is, in screens
+    const arrive = (part) => page.evaluate(async (part) => {
+      const line = document.querySelector('#first-sunday');
+      const parts = [...line.children];
+      const life = line.previousElementSibling;
+      const lead = parseFloat(line.style.paddingTop);
+      const turn = Math.max(0, parts[0].offsetHeight - innerHeight) + innerHeight * 0.4 * part;
+      scrollTo({ top: line.getBoundingClientRect().top + scrollY + lead + (part < 0 ? -4 : turn + 4), behavior: 'instant' });
+      await new Promise((done) => setTimeout(done, 1000));
+      return { tops: parts.map((el) => el.getBoundingClientRect().top / innerHeight), life: life.getBoundingClientRect().bottom / innerHeight };
+    }, part);
+    const before = await arrive(-1);
+    expect(before.life, 'the whole of Life has been seen first').toBeLessThanOrEqual(1.01);
+    for (const top of before.tops) expect(top, 'nothing covers it early').toBeGreaterThan(0.99);
+    for (const part of [0, 1, 2, 1, 0]) {
+      const { tops } = await arrive(part);
+      tops.forEach((top, i) => {
+        if (i <= part) expect(top, `part ${i + 1} fills the screen`).toBeLessThan(0.01);
+        else expect(top, `part ${i + 1} waits its turn`).toBeGreaterThan(0.99);
+      });
     }
+  });
+
+  test('the scroll prompt comes and goes, and the arrow goes back to the top', async ({ page }) => {
+    await page.goto('/');
+    const cue = page.getByRole('button', { name: 'Scroll down' });
+    const toTop = page.getByRole('button', { name: 'Back to top' });
+    await expect(toTop).toBeHidden();
+    await expect(cue).toBeVisible({ timeout: 8000 });
+    await expect(cue).toBeInViewport({ ratio: 1 });
+    await cue.click();
+    await expect.poll(() => page.evaluate(() => Math.round(document.querySelector('[data-hero]').getBoundingClientRect().bottom - document.querySelector('[data-header]').offsetHeight))).toBeLessThanOrEqual(1);
+    await expect(cue).toBeHidden();
+    await expect(toTop).toBeInViewport({ ratio: 1 });
+    await toTop.click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(toTop).toBeHidden();
   });
 
   test('the home page film plays, can be paused, and its words are there from the start', async ({ page, isMobile }) => {
