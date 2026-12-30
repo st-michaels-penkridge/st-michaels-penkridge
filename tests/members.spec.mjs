@@ -149,6 +149,66 @@ test('admin pages stay locked until the two-step code, then work', async ({ page
   await checkFits(page);
 });
 
+test('an editor changes the notice board, and sees nobody\'s details', async ({ page }) => {
+  await signIn(page, 'editor');
+  const menu = page.getByRole('navigation', { name: 'Members area' });
+  await expect(menu.getByRole('link', { name: 'Notice board' })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'People' })).toHaveCount(0);
+  await page.goto('/members/editor.html');
+  await expect(page.getByRole('heading', { name: 'Turn on two-step sign-in' })).toBeVisible();
+  await expect(page.getByText(/^You're an editor, so you need a second code before the notice board opens/)).toBeVisible();
+  await expect(page.getByText('Add a notice')).toHaveCount(0);
+  await checkAccessible(page);
+
+  await page.getByRole('link', { name: 'Set it up' }).click();
+  await page.getByRole('button', { name: 'Set it up' }).click();
+  await page.getByLabel('The 6 numbers').fill('123456');
+  await page.getByRole('button', { name: 'Turn it on' }).click();
+  await expect(page.getByText('Two-step sign-in is on.')).toBeVisible();
+
+  // Next time, it asks for the code
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.goto('/members/');
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await expect(page.getByRole('heading', { name: 'Unlock the notice board' })).toBeVisible();
+  await page.getByLabel('Code from your authenticator app').fill('123456');
+  await page.getByRole('button', { name: 'Unlock the notice board' }).click();
+  await expect(page.getByText('Notice board unlocked.')).toBeVisible();
+
+  await page.goto('/members/editor.html');
+  await page.getByText('Add a notice').click();
+  const form = page.locator('form', { has: page.getByRole('button', { name: 'Add the notice' }) });
+  await expect(form.getByText(/^Anyone can read this, not only members/)).toBeVisible();
+  await form.getByLabel('Title').fill('Harvest supper');
+  await form.getByRole('button', { name: 'Add the notice' }).click();
+  await expect(page.getByRole('heading', { name: 'Harvest supper' })).toBeVisible();
+  await checkAccessible(page);
+  await checkFits(page);
+
+  await page.goto('/members/people.html');
+  await expect(page.getByText('This page is for the parish office and other admins.')).toBeVisible();
+  await expect(page.getByText('@example.org')).toHaveCount(0);
+});
+
+test('an admin makes someone an editor, and stops them being one', async ({ page }) => {
+  await signIn(page, 'admin');
+  await unlock(page);
+  await page.goto('/members/people.html');
+  const joy = page.getByRole('row', { name: /Joy Bennett/ });
+  await joy.getByRole('button', { name: 'Make editor' }).click();
+  await joy.getByRole('button', { name: 'Yes, make editor' }).click();
+  await expect(page.getByText(/^Joy Bennett is now an editor/)).toBeVisible();
+  await expect(joy.getByText('Editor', { exact: true })).toBeVisible();
+  await expect(page.getByText('made Joy Bennett an editor')).toBeVisible();
+  await checkAccessible(page);
+  await checkFits(page);
+  await joy.getByRole('button', { name: 'Remove editor' }).click();
+  await joy.getByRole('button', { name: 'Yes, remove editor' }).click();
+  await expect(joy.getByRole('button', { name: 'Make editor' })).toBeVisible();
+  // An admin can already do it all
+  await expect(page.getByRole('row', { name: /Alex Morgan/ }).getByRole('button', { name: 'Make editor' })).toHaveCount(0);
+});
+
 test('members can not open admin pages', async ({ page }) => {
   await signIn(page);
   await page.goto('/members/people.html');

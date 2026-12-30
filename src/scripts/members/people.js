@@ -151,6 +151,27 @@ export async function peoplePage() {
             const c = byId[p.id] || {};
             const self = p.id === state.myId;
             const acts = h('div', { class: 'm-row' });
+            // An admin can already do what an editor can
+            if (!p.is_admin) {
+              add(
+                acts,
+                confirmButton(
+                  p.is_editor ? 'Remove editor' : 'Make editor',
+                  p.is_editor ? 'Yes, remove editor' : 'Yes, make editor',
+                  async () => {
+                    await api.setEditor(p.id, !p.is_editor);
+                    say(
+                      p.is_editor
+                        ? `${p.full_name} is no longer an editor.`
+                        : `${p.full_name} is now an editor. They'll need to set up two-step sign-in, then they can change the notice board.`,
+                      'ok',
+                    );
+                    route();
+                  },
+                  'button quiet',
+                ),
+              );
+            }
             add(
               acts,
               confirmButton(
@@ -186,7 +207,7 @@ export async function peoplePage() {
                 'td',
                 { 'data-label': 'Name' },
                 h('strong', { text: p.full_name || 'No name yet' }),
-                p.is_admin ? h('span', { class: 'm-tag', text: 'Admin' }) : null,
+                (p.is_admin || p.is_editor) && h('span', { class: 'm-tag', text: p.is_admin ? 'Admin' : 'Editor' }),
                 p.approved ? null : h('span', { class: 'm-tag', text: 'Not approved' }),
               ),
               h('td', { 'data-label': 'Email' }, c.email ? h('a', { href: `mailto:${c.email}`, text: c.email }) : ''),
@@ -201,6 +222,10 @@ export async function peoplePage() {
   );
   add(
     s2,
+    h('p', {
+      class: 'm-help',
+      text: "Editors change the notice board, What's on and the page text. They can't see contact details or this page. Admins can do everything, so keep them to two or three people.",
+    }),
     h('p', { class: 'm-help', text: 'Removing someone deletes their account, contact details, team places, dates and away dates. Do it when they leave.' }),
   );
   add(main, s2);
@@ -310,6 +335,8 @@ function describe(x) {
     'profiles:invited': `invited ${who}`,
     'profiles:approved': `approved ${who}`,
     'profiles:removed': 'removed a member',
+    'profiles:made editor': `made ${who} an editor`,
+    'profiles:editor removed': `stopped ${who} being an editor`,
     'profiles:made admin': `made ${who} an admin`,
     'profiles:admin removed': `stopped ${who} being an admin`,
   };

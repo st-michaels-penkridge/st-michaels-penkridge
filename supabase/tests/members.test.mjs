@@ -116,6 +116,26 @@ test("a member cannot make themselves an admin or a lead, or edit the public pag
   assert.equal(r4.data?.length ?? 0, 0);
 });
 
+test("an editor changes the public pages, only with their code, and sees no contact details", async () => {
+  const alex = await signIn(ALEX);
+  await twoStep(alex);
+  const sam = await signIn(SAM);
+  const { data: { user } } = await sam.auth.getUser();
+  assert.ok((await rpc(sam, "set_editor", { p_profile: user.id, p_editor: true })).error, "nobody makes themselves an editor");
+  assert.equal((await rpc(alex, "set_editor", { p_profile: user.id, p_editor: true })).error, null);
+  assert.ok((await sam.from("notices").insert({ title: "Too soon" })).error, "not before the two-step code");
+  await twoStep(sam);
+  const made = await sam.from("notices").insert({ title: "From an editor", published: false }).select("id").single();
+  assert.equal(made.error, null);
+  assert.equal((await sam.from("notices").delete().eq("id", made.data.id)).error, null);
+  const contacts = await sam.from("contact_details").select("email");
+  assert.deepEqual(contacts.data.map((c) => c.email), [SAM]);
+  assert.equal((await sam.from("access_requests").select("id")).data?.length ?? 0, 0);
+  assert.ok((await rpc(sam, "set_admin", { p_profile: user.id, p_admin: true })).error);
+  assert.equal((await rpc(alex, "set_editor", { p_profile: user.id, p_editor: false })).error, null);
+  assert.ok((await sam.from("notices").insert({ title: "Too late" })).error, "it stops straight away");
+});
+
 test("a member can change their own name and phone number, and nobody else's", async () => {
   const daniel = await signIn(DANIEL);
   const { data: { user } } = await daniel.auth.getUser();

@@ -118,7 +118,7 @@ export function liveApi() {
 
     // People ----------------------------------------------------------------
     async people() {
-      return check(await sb.from('profiles').select('id, full_name, is_admin, approved').order('full_name'));
+      return check(await sb.from('profiles').select('id, full_name, is_admin, is_editor, approved').order('full_name'));
     },
     async contacts() {
       return check(await sb.from('contact_details').select('profile_id, email, phone'));
@@ -141,6 +141,9 @@ export function liveApi() {
     },
     async setAdmin(id, value) {
       check(await sb.rpc('set_admin', { p_profile: id, p_admin: value }));
+    },
+    async setEditor(id, value) {
+      check(await sb.rpc('set_editor', { p_profile: id, p_editor: value }));
     },
     async accessRequests() {
       return check(await sb.from('access_requests').select('id, full_name, email, message, created_at').order('created_at'));

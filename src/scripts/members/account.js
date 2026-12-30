@@ -1,7 +1,7 @@
 // My details, two-step sign-in, and a person's own data
 import { api } from './api.js';
 import { frame, main, route, state } from './app.js';
-import { aboutApp, getApp, twoStepGate } from './two-step.js';
+import { aboutApp, getApp, role, tools, twoStepGate } from './two-step.js';
 import { act, add, button, clear, download, field, h, input, say, section } from './ui.js';
 
 export async function accountPage() {
@@ -57,10 +57,10 @@ export async function accountPage() {
           'p',
           null,
           h('span', { class: 'm-tag m-tag-red', text: 'On.' }),
-          " When you sign in, you'll be asked for the code from your authenticator app before the admin tools open.",
+          ` When you sign in, you'll be asked for the code from your authenticator app before the ${tools()} open${a.admin_account ? '' : 's'}.`,
         ),
       );
-      if (a.admin_account && !a.admin)
+      if (a.editor_account && !a.editor)
         add(
           box,
           twoStepGate('banner', () => {
@@ -72,8 +72,8 @@ export async function accountPage() {
     add(
       box,
       h('p', {
-        text: a.admin_account
-          ? "You're an admin, so you need this. As well as the email link, you'll type a code from an authenticator app."
+        text: a.editor_account
+          ? `You're ${role()}, so you need this. As well as the email link, you'll type a code from an authenticator app.`
           : "Optional for members. As well as the email link, you'll type a code from an authenticator app.",
       }),
       aboutApp(),
