@@ -443,6 +443,24 @@ test.describe('moving between pages', () => {
   });
 });
 
+test("nothing swells when a phone browser's bars slide away", async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'only phones have bars that slide away');
+  // Some browsers make the whole page taller as the bars go, which used to look like a zoom
+  const { width, height } = page.viewportSize();
+  const heights = () => page.locator('[data-hero], [data-hero] img, [data-head], main section').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
+  for (const path of ['/', '/sundays']) {
+    await page.setViewportSize({ width, height: height - 70 });
+    await page.goto(path);
+    const before = await heights();
+    expect(before.length).toBeGreaterThan(0);
+    await page.setViewportSize({ width, height });
+    expect(await heights(), path).toEqual(before);
+  }
+  await page.goto('/');
+  await page.setViewportSize({ width: height, height: width });
+  await expect.poll(() => page.locator('[data-hero]').evaluate((el) => el.offsetHeight), 'but turning the phone does change it').toBe(width);
+});
+
 test('the home page film waits to be asked for when less motion is wanted', async ({ page }) => {
   const films = [];
   page.on('request', (request) => request.url().includes('.mp4') && films.push(request.url()));

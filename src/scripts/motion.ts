@@ -11,10 +11,29 @@ const touch = matchMedia('(hover: none)').matches;
 // under a finger, so it is only read again when the width changes too.
 let screenWidth = innerWidth;
 let screenHeight = innerHeight;
+
+// Some browsers, such as the Google app on iPhones, make the whole page taller as their bars slide away, and even svh and
+// lvh follow. A photo that fills the screen would then swell like a zoom, so touch screens hold on to the first heights.
+const root = document.documentElement;
+function holdHeights() {
+  if (!touch) return;
+  const ruler = document.createElement('div');
+  ruler.style.position = 'absolute';
+  ruler.style.visibility = 'hidden';
+  root.append(ruler);
+  for (const unit of ['svh', 'lvh']) {
+    ruler.style.height = `100${unit}`;
+    root.style.setProperty(`--${unit}`, `${ruler.getBoundingClientRect().height / 100}px`);
+  }
+  ruler.remove();
+}
+holdHeights();
+
 addEventListener('resize', () => {
   if (touch && innerWidth === screenWidth) return;
   screenWidth = innerWidth;
   screenHeight = innerHeight;
+  holdHeights();
 });
 
 const header = document.querySelector<HTMLElement>('[data-header]');

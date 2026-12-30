@@ -84,7 +84,7 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
 <style>
   /* Heights that never follow a phone's toolbar as it slides away, or the page would jump under your finger.
      The film is as tall as the screen can get, and its words stay above the toolbar. */
-  .hero { --toolbar: calc(100lvh - 100svh); --night: 9 13 24; position: relative; display: grid; align-items: end; height: 100lvh; overflow: hidden; }
+  .hero { --toolbar: calc(100 * var(--lvh) - 100 * var(--svh)); --night: 9 13 24; position: relative; display: grid; align-items: end; height: calc(100 * var(--lvh)); overflow: hidden; }
   .hero > * { grid-area: 1 / 1; }
   img, video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
   video { opacity: 0; transition: opacity 600ms ease-out; }
@@ -92,13 +92,13 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
 
   /* Dark only behind the menu and the words, so the tower and the sky stay bright */
   .hero::before { content: ""; z-index: 1; grid-area: 1 / 1; align-self: start; height: 9rem; background: linear-gradient(rgb(9 20 40 / 0.66), rgb(9 20 40 / 0.5) 3.5rem, transparent); }
-  .copy { position: relative; z-index: 1; padding-block: 8rem calc(clamp(1.5rem, 4.5vh, 3.25rem) + var(--toolbar)); background: linear-gradient(transparent, rgb(var(--night) / 0.22) 3.5rem, rgb(var(--night) / 0.7) 7.75rem, rgb(var(--night) / 0.85) 12rem, rgb(var(--night) / 0.92)); text-shadow: 0 1px 0.75rem rgb(var(--night) / 0.65); }
+  .copy { position: relative; z-index: 1; padding-block: 8rem calc(clamp(1.5rem, 4.5 * var(--svh), 3.25rem) + var(--toolbar)); background: linear-gradient(transparent, rgb(var(--night) / 0.22) 3.5rem, rgb(var(--night) / 0.7) 7.75rem, rgb(var(--night) / 0.85) 12rem, rgb(var(--night) / 0.92)); text-shadow: 0 1px 0.75rem rgb(var(--night) / 0.65); }
 
   /* As large as the church's name can be and still fit on one line, with Penkridge under it. The welcome is larger than
      elsewhere, so it is easy to read over a moving picture. */
   h1 { font-size: clamp(2.75rem, 6.1vw, 5.75rem); }
   h1 span { display: block; }
-  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.1rem 2rem; margin-top: clamp(0.75rem, 1.6vh, 1.25rem); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.1rem 2rem; margin-top: clamp(0.75rem, 1.6 * var(--svh), 1.25rem); }
   .lead { max-width: none; font-size: clamp(1.3125rem, 1.05rem + 0.75vw, 1.75rem); line-height: 1.4; text-wrap: balance; }
   .row p + p:not(:empty) { margin-top: 0.35rem; font-size: clamp(1.1875rem, 1rem + 0.45vw, 1.375rem); }
   .acts { display: flex; align-items: center; gap: 0.6rem; margin-right: -0.75rem; }
@@ -116,7 +116,7 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
   /* Phones: the film stops where the words begin, and fades away behind the church's name */
   @media (max-width: 700px) and (orientation: portrait) {
     .hero { background: rgb(var(--night)); }
-    img, video { height: calc(100svh - 14rem); object-position: 50% 0; mask-image: linear-gradient(#000 72%, transparent); }
+    img, video { height: calc(100 * var(--svh) - 14rem); object-position: 50% 0; mask-image: linear-gradient(#000 72%, transparent); }
     .copy { padding-top: 5rem; background: linear-gradient(transparent, rgb(var(--night) / 0.2) 2.5rem, rgb(var(--night) / 0.7) 5rem, rgb(var(--night) / 0.85) 8rem, rgb(var(--night)) 11rem); }
     .hero::before { height: 8rem; background: linear-gradient(rgb(9 20 40 / 0.74), rgb(9 20 40 / 0.58) 3.75rem, transparent); }
   }
