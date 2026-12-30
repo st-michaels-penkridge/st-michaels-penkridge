@@ -261,16 +261,24 @@ test.describe('with motion on', () => {
     }
   });
 
-  test('the home page moves as you scroll and ends up readable', async ({ page }) => {
+  test('the home page film plays, can be paused, and its words are there from the start', async ({ page }) => {
     await page.goto('/');
     const title = page.locator('h1');
-    const seen = () => title.evaluate((el) => Number(getComputedStyle(el.closest('.copy')).opacity));
-    expect(await seen(), 'the photo comes first').toBeLessThan(0.1);
-    const photo = () => page.locator('[data-hero] img').evaluate((el) => el.getBoundingClientRect().width / innerWidth);
-    expect(await photo(), 'and fills the screen').toBeCloseTo(1, 1);
-    await page.evaluate(() => scrollTo({ top: innerHeight * 1.15, behavior: 'instant' }));
-    await expect.poll(seen, 'then the name').toBe(1);
-    expect(await photo(), 'while the photo zooms in').toBeGreaterThan(1.25);
+    const film = page.locator('[data-hero] video');
+    const fills = (part) => part.evaluate((el) => [el.getBoundingClientRect().width / innerWidth, el.getBoundingClientRect().height / innerHeight]);
+    await expect(title).toBeInViewport({ ratio: 1 });
+    expect(await title.evaluate((el) => Number(getComputedStyle(el.closest('.copy')).opacity)), 'the name shows the whole time').toBe(1);
+    await expect.poll(() => film.evaluate((el) => !el.paused && el.currentTime > 0 && el.muted && el.loop), 'the film plays silently, round and round').toBe(true);
+    await expect(film).toHaveCSS('opacity', '1');
+    for (const part of [film, page.locator('[data-hero] img')]) {
+      const [width, height] = await fills(part);
+      expect(width, 'it fills the screen').toBeCloseTo(1, 1);
+      expect(height, 'and its height').toBeCloseTo(1, 1);
+    }
+    await page.getByRole('button', { name: 'Pause the film' }).click();
+    expect(await film.evaluate((el) => el.paused), 'anyone can stop it').toBe(true);
+    await page.getByRole('button', { name: 'Play the film' }).click();
+    await expect.poll(() => film.evaluate((el) => el.paused)).toBe(false);
     await page.locator('#visit h2').scrollIntoViewIfNeeded();
     await expect(page.locator('#visit h2')).toHaveCSS('opacity', '1');
     await expect(page.locator('[data-header]')).toHaveClass(/solid/);
@@ -431,6 +439,17 @@ test.describe('moving between pages', () => {
     await expect(page.locator('html')).toHaveClass(/arriving-photo/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
+});
+
+test('the home page film waits to be asked for when less motion is wanted', async ({ page }) => {
+  const films = [];
+  page.on('request', (request) => request.url().includes('.mp4') && films.push(request.url()));
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('[data-hero] img')).toBeVisible();
+  expect(films, 'only the still has downloaded').toEqual([]);
+  await page.getByRole('button', { name: 'Play the film' }).click();
+  await expect.poll(() => page.locator('[data-hero] video').evaluate((el) => el.paused)).toBe(false);
+  expect(films.length, 'and then just one film').toBe(1);
 });
 
 test('sign in is one press away on every size of screen', async ({ page }) => {

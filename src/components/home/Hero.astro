@@ -1,44 +1,122 @@
 ---
-// The photo fills the screen, then scrolling zooms in on the tower while the church's name rises over it.
-// Greg's drone photo stands in until the new drone shot is ready. The only copy is 1600px wide, so it has been enlarged
-// and sharpened to hold up on big screens and through the zoom.
-import { Image } from 'astro:assets';
-import photo from '../../assets/photos/tower-sunset.webp';
+// Our own drone film glides round the church and back, with the church's name over it the whole time.
+// A still of its first frame shows straight away. The film only downloads once the page is ready, and waits to be asked
+// for on slow or metered connections and for people who ask their device for less motion.
+// Upright screens get a tall version that follows the tower.
+import { getImage } from 'astro:assets';
+import tallFilm from '../../assets/film/tall.mp4?url';
+import tallStill from '../../assets/film/tall.webp';
+import wideFilm from '../../assets/film/wide.mp4?url';
+import wideStill from '../../assets/film/wide.webp';
 import { church } from '../../lib/church';
 import { nextEvent, orEmpty, readEvents } from '../../lib/live';
+
+const tall = await getImage({ src: tallStill, widths: [540, tallStill.width], quality: 72 });
+const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], quality: 44 });
 ---
 
 <div class="hero ink" data-hero>
-  <div class="pin">
-    <Image src={photo} alt="" widths={[1000, 1600, photo.width]} sizes="max(130vw, 195vh)" quality={78} loading="eager" fetchpriority="high" />
-    <div class="copy">
-      <div class="wrap">
-        <h1>{church.name}, {church.address.town}</h1>
-        <div class="row">
-          <div>
-            <p class="lead">The parish church in the middle of Penkridge. Everyone is welcome.</p>
-            <p data-live="next" set:html={nextEvent(await orEmpty(readEvents()))} />
-          </div>
+  <picture>
+    <source media="(max-aspect-ratio: 1/1)" srcset={tall.srcSet.attribute} sizes="75vh" />
+    <img src={wide.src} srcset={wide.srcSet.attribute} sizes="max(100vw, 178vh)" alt="" width={wideStill.width} height={wideStill.height} fetchpriority="high" />
+  </picture>
+  <video data-wide={wideFilm} data-tall={tallFilm} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  <div class="copy">
+    <div class="wrap">
+      <h1><span>{church.name},</span> <span>{church.address.town}</span></h1>
+      <div class="row">
+        <div>
+          <p class="lead">The parish church in the middle of Penkridge. Everyone is welcome.</p>
+          <p data-live="next" set:html={nextEvent(await orEmpty(readEvents()))} />
+        </div>
+        <div class="acts">
           <a class="button" href="#first-sunday">Your first Sunday</a>
+          <button class="hold" type="button" aria-label="Play the film" hidden>
+            <svg viewBox="0 0 18 18" width="20" height="20" aria-hidden="true"><path class="go" d="M4 2l12 7-12 7z" /><path class="stop" d="M3 2h4v14H3zM11 2h4v14h-4z" /></svg>
+          </button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
+<script>
+  const film = document.querySelector<HTMLVideoElement>('[data-hero] video')!;
+  const hold = document.querySelector<HTMLButtonElement>('[data-hero] .hold')!;
+  const upright = matchMedia('(max-aspect-ratio: 1/1)');
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
+  const wait = matchMedia('(prefers-reduced-motion: reduce)').matches || connection?.saveData || /2g|3g/.test(connection?.effectiveType ?? '');
+
+  const play = () => {
+    const src = (upright.matches ? film.dataset.tall : film.dataset.wide)!;
+    if (film.getAttribute('src') !== src) film.src = src;
+    film.play().catch(() => {}); // A phone saving its battery may refuse. The still and the play button stay.
+  };
+  const label = () => {
+    hold.classList.toggle('playing', !film.paused);
+    hold.setAttribute('aria-label', film.paused ? 'Play the film' : 'Pause the film');
+  };
+
+  hold.hidden = false;
+  hold.addEventListener('click', () => (film.paused ? play() : film.pause()));
+  film.addEventListener('play', label);
+  film.addEventListener('pause', label);
+  film.addEventListener('playing', () => film.classList.add('ready'));
+  upright.addEventListener('change', () => {
+    film.classList.remove('ready');
+    if (!film.paused) play();
+  });
+
+  if (!wait) {
+    if (document.readyState === 'complete') play();
+    else addEventListener('load', play, { once: true });
+  }
+</script>
+
 <style>
   /* Heights that never follow a phone's toolbar as it slides away, or the page would jump under your finger.
-     The photo is as tall as the screen can get, and its words stay above the toolbar. */
-  .hero { position: relative; height: 190lvh; }
-  .pin { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
-  img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 40%; scale: calc(1 + var(--zoom, 0) * 0.35); will-change: scale; }
-  .copy { position: absolute; inset: auto 0 0; padding-block: 10rem calc(clamp(2.5rem, 8vh, 6rem) + 100lvh - 100svh); background: linear-gradient(transparent, rgb(0 0 0 / 0.7) 60%); opacity: var(--name, 1); translate: 0 calc((1 - var(--name, 1)) * 2.5rem); will-change: opacity, translate; }
-  h1 { max-width: 12ch; font-size: clamp(2.75rem, 7vw + 1rem, 7rem); }
-  .row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem; margin-top: 1.75rem; }
-  .row p + p:not(:empty) { margin-top: 0.75rem; }
+     The film is as tall as the screen can get, and its words stay above the toolbar. */
+  .hero { --toolbar: calc(100lvh - 100svh); --night: 9 13 24; position: relative; display: grid; align-items: end; height: 100lvh; overflow: hidden; }
+  .hero > * { grid-area: 1 / 1; }
+  img, video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+  video { opacity: 0; transition: opacity 600ms ease-out; }
+  video.ready { opacity: 1; }
 
-  @media (prefers-reduced-motion: reduce) {
-    .hero { height: auto; }
-    .pin { position: relative; }
+  /* Dark only behind the menu and the words, so the tower and the sky stay bright */
+  .hero::before { content: ""; z-index: 1; grid-area: 1 / 1; align-self: start; height: 9rem; background: linear-gradient(rgb(9 20 40 / 0.66), rgb(9 20 40 / 0.5) 3.5rem, transparent); }
+  .copy { position: relative; z-index: 1; padding-block: 8rem calc(clamp(1.5rem, 4.5vh, 3.25rem) + var(--toolbar)); background: linear-gradient(transparent, rgb(var(--night) / 0.22) 3.5rem, rgb(var(--night) / 0.7) 7.75rem, rgb(var(--night) / 0.85) 12rem, rgb(var(--night) / 0.92)); text-shadow: 0 1px 0.75rem rgb(var(--night) / 0.65); }
+
+  /* As large as the church's name can be and still fit on one line, with Penkridge under it. The welcome is larger than
+     elsewhere, so it is easy to read over a moving picture. */
+  h1 { font-size: clamp(2.75rem, 6.1vw, 5.75rem); }
+  h1 span { display: block; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.1rem 2rem; margin-top: clamp(0.75rem, 1.6vh, 1.25rem); }
+  .lead { max-width: none; font-size: clamp(1.3125rem, 1.05rem + 0.75vw, 1.75rem); line-height: 1.4; text-wrap: balance; }
+  .row p + p:not(:empty) { margin-top: 0.35rem; font-size: clamp(1.1875rem, 1rem + 0.45vw, 1.375rem); }
+  .acts { display: flex; align-items: center; gap: 0.6rem; margin-right: -0.75rem; }
+  .button { min-height: 3.5rem; padding-inline: 1.75rem; font-size: clamp(1.1875rem, 1rem + 0.4vw, 1.375rem); text-shadow: none; }
+  .hold { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  .hold[hidden], .hold:not(.playing) .stop, .hold.playing .go { display: none; }
+  .hold svg { fill: currentColor; }
+
+  @media (max-width: 700px) {
+    h1 { font-size: clamp(2.125rem, 10.6vw, 3.25rem); }
+    .acts { width: calc(100% + 0.75rem); justify-content: space-between; }
+  }
+
+  /* Phones on their side */
+  @media (max-height: 520px) {
+    .hero::before { height: 7rem; background: linear-gradient(rgb(9 20 40 / 0.8), rgb(9 20 40 / 0.62) 3.75rem, transparent); }
+    .copy { padding-top: 5rem; background: linear-gradient(transparent, rgb(var(--night) / 0.72) 4.5rem, rgb(var(--night) / 0.9) 9rem); }
+    h1 { font-size: clamp(1.75rem, 9.4vh, 2.75rem); }
+    h1 span { display: inline; }
+    .lead { font-size: 1.1875rem; }
+    .button { min-height: 3rem; }
+  }
+
+  /* The smallest phones leave the next event out, to keep the tower clear. It is further down the page as well. */
+  @media (max-width: 500px) and (max-height: 640px) {
+    .row p + p { display: none; }
+    .copy { padding-bottom: calc(1.1rem + var(--toolbar)); }
   }
 </style>

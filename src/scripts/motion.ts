@@ -19,7 +19,6 @@ addEventListener('resize', () => {
 
 const header = document.querySelector<HTMLElement>('[data-header]');
 const headWords = document.querySelector<HTMLElement>(':is([data-hero], [data-head]) .wrap');
-const hero = document.querySelector<HTMLElement>('[data-hero]');
 const drifting = all('[data-drift]');
 const moments = all('[data-moment]');
 
@@ -27,13 +26,6 @@ function draw() {
   // The header is clear over the photo at the top of the page, and solid once the words on it would run underneath
   if (header && headWords) header.classList.toggle('solid', headWords.getBoundingClientRect().top < header.offsetHeight);
   if (still) return;
-
-  // The home page photo zooms in while the church's name rises over it
-  if (hero) {
-    const zoom = clamp(scrollY / Math.max(1, hero.offsetHeight - screenHeight));
-    hero.style.setProperty('--zoom', String(zoom));
-    hero.style.setProperty('--name', String(clamp((zoom - 0.1) / 0.45)));
-  }
 
   if (touch) return;
 
