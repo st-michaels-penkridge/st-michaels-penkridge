@@ -23,6 +23,7 @@
   --font-name: var(--font-head);
   --text: #3a3a40;
   --small: 1rem;
+  --note: var(--small); /* Short sentences beside something bigger. As large as the rest on phones. */
   --body: 1.125rem;
   --lead: clamp(1.25rem, 1vw + 0.875rem, 1.5rem);
   --heading: clamp(2.25rem, 3vw + 1.25rem, 3.75rem);
@@ -33,6 +34,10 @@
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
   --wrap: 85rem;
   --ease: 200ms ease-out;
+  /* A hundredth of the screen's height, with a phone's bars showing and without. Use these for heights, not svh and lvh:
+     motion.ts holds them still on phones, where some browsers would otherwise stretch the page as you scroll. */
+  --svh: 1svh;
+  --lvh: 1lvh;
   --glide: cubic-bezier(0.23, 1, 0.32, 1);
   --spring: cubic-bezier(0.34, 1.7, 0.64, 1);
 }
@@ -120,12 +125,18 @@ figure { margin: 0; }
 /* Long reading pages: privacy, accessibility */
 .prose { max-width: 65ch; }
 .prose > * + * { margin-top: 1rem; }
-.prose h2 { margin-top: 3rem; font-size: var(--lead); }
+.prose h2 { margin-top: 3rem; font-size: clamp(1.25rem, 1vw + 0.875rem, 1.5rem); }
 .prose > h2:first-child { margin-top: 0; }
 
 /* Text */
 .lead { max-width: 40ch; font-size: var(--lead); line-height: 1.4; }
 .small { font-size: var(--small); }
+p.small { font-size: var(--note); }
+/* On phones everything you read is one size: opening lines, ordinary text and notes. Labels, captions, buttons, menus
+   and the footer stay smaller. */
+@media (max-width: 700px) {
+  :root { --lead: var(--body); --note: var(--body); }
+}
 
 /* Buttons: the season's colour for the main action, an outline for the second. White on dark bands. */
 .button {

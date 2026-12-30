@@ -1,7 +1,8 @@
 ---
 import Slot from './Slot.astro';
 
-// The morning in three moments, and the next slides over the last. The first is a photo that fills the screen and also
+// The morning in three moments. The screen holds still while you scroll, and each swoops up from the bottom over the last.
+// The first is a photo that fills the screen and also
 // carries the heading. The others are half photo and half plain white, so the section stays calm.
 // Each photo is still to come: the church door on a Sunday, the church full on a Sunday, people talking after the service.
 const moments = [
@@ -34,17 +35,79 @@ const moments = [
   ))}
 </ol>
 
+<script>
+  // The three moments lie on top of each other. The line starts one screen early, on top of "Life at St Michael's", so the
+  // first moment swoops up over that too. With reduced motion, or where a moment is taller than the screen, they stay as an
+  // ordinary stack.
+  const line = document.querySelector<HTMLElement>('#first-sunday')!;
+  const pages = [...line.children] as HTMLElement[];
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const touch = matchMedia('(hover: none)').matches;
+    let width = innerWidth;
+    let tall = innerHeight;
+    let start = 0;
+    let lead = 0;
+    let waiting = false;
+    const turn = () => {
+      waiting = false;
+      const on = line.classList.contains('line');
+      const past = -line.getBoundingClientRect().top - lead;
+      const at = past < 0 ? -1 : Math.max(0, Math.floor((past - start) / (tall * 0.4)));
+      pages.forEach((page, i) => page.classList.toggle('next', on && i > at));
+    };
+    const measure = () => {
+      // A phone's bars sliding away must not count as a new screen size
+      if (!touch || innerWidth !== width) {
+        width = innerWidth;
+        tall = innerHeight;
+      }
+      const fits = pages.slice(1).every((page) => page.offsetHeight <= parseFloat(getComputedStyle(page).minHeight) + 2);
+      line.classList.toggle('line', fits);
+      start = Math.max(0, pages[0].offsetHeight - tall);
+      lead = Math.round(tall * 0.1);
+      line.style.height = fits ? `${lead + pages[0].offsetHeight + tall * 1.4}px` : '';
+      line.style.paddingTop = fits ? `${lead}px` : '';
+      line.style.marginTop = fits ? `${-tall}px` : '';
+      // Links to this section land just after the first moment has swooped in
+      line.style.scrollMarginTop = fits ? `${-lead - 2}px` : '';
+      turn();
+    };
+    // Tabbing to a link in the first moment brings it up
+    line.addEventListener('focusin', () => {
+      const { top } = line.getBoundingClientRect();
+      if (line.classList.contains('line') && -top < lead) scrollTo({ top: scrollY + top + lead + 2, behavior: 'instant' });
+    });
+    const sizes = new ResizeObserver(measure);
+    pages.forEach((page) => sizes.observe(page));
+    addEventListener('resize', measure);
+    addEventListener('scroll', () => {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(turn);
+    }, { passive: true });
+    measure();
+  }
+</script>
+
 <style>
   .intro h2 { margin-bottom: 1rem; font-size: clamp(2.5rem, 5vw + 1rem, 5.25rem); }
   ol { margin: 0; }
-  li { position: sticky; top: 0; display: flex; align-items: flex-end; height: 100lvh; min-height: 34rem; overflow: hidden; isolation: isolate; background: var(--ink); }
+  li { position: sticky; top: 0; display: flex; align-items: flex-end; height: calc(100 * var(--lvh)); min-height: 34rem; overflow: hidden; isolation: isolate; background: var(--ink); }
   .halves { background: var(--paper); color: var(--ink); }
   .coming { position: absolute; inset: 0; z-index: -2; background-image: repeating-linear-gradient(135deg, #45454c 0 14px, #3e3e45 14px 28px); }
   /* A line along the top, so the edge shows as it slides up */
   .halves { border-top: 1px solid rgb(0 0 0 / 0.15); }
+
+  /* The script adds these when the moments can lie on top of each other */
+  :global(div:has(> .line)) { background: var(--ink); }
+  :global(section:has(+ .line)) { min-height: calc(100 * var(--lvh)); align-content: center; }
+  .line { display: grid; grid-template: 100% / minmax(0, 1fr); overflow: clip; }
+  .line > li { --covered: 0 !important; grid-area: 1 / 1; align-self: start; transition: translate 700ms cubic-bezier(0.5, 0, 0.2, 1); }
+  .line > .next { translate: 0 100%; }
+
   /* Darker towards the words, and darker all over as the next moment covers it */
   li::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(0 0 0 / calc(var(--covered, 0) * 0.5)) 0 0), linear-gradient(rgb(0 0 0 / 0.35), transparent 40% 55%, rgb(0 0 0 / 0.45)); }
-  .wrap { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; align-self: stretch; padding-block: 7rem calc(clamp(2.5rem, 9vh, 6.25rem) + 100lvh - 100svh); scale: calc(1 - var(--covered, 0) * 0.06); transform-origin: 50% 100%; }
+  .wrap { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; align-self: stretch; padding-block: 7rem calc(clamp(2.5rem, 9 * var(--lvh), 6.25rem) + 100 * var(--lvh) - 100 * var(--svh)); scale: calc(1 - var(--covered, 0) * 0.06); transform-origin: 50% 100%; }
   .halves::before { background: rgb(0 0 0 / calc(var(--covered, 0) * 0.25)); }
   .time { max-width: none; font: 400 clamp(3.25rem, 8vw + 1rem, 9rem) / 0.9 var(--font-head); font-variant-numeric: lining-nums; }
   h3 { margin-block: 1rem 0.75rem; font-size: clamp(1.75rem, 2vw + 1.125rem, 3rem); }
@@ -52,14 +115,14 @@ const moments = [
   .wrap div:last-child > p:last-child { max-width: 44ch; }
 
   /* The first picture carries the heading at the top and its own moment at the bottom, with the photo's place between */
-  .first { position: relative; height: auto; min-height: 100lvh; }
+  .first { position: relative; height: auto; min-height: calc(100 * var(--lvh)); }
   .first .time { font-size: clamp(2.75rem, 5vw + 1rem, 5.5rem); }
   .first .actions { margin-top: 1rem; }
   @media (min-width: 60rem) { .first :global(.slot) { position: absolute; top: 50%; right: 12%; } }
 
   /* The photo is the top of the screen on a phone, and takes whatever room the words leave. On a wide screen it is one
      side, then the other. */
-  .halves { flex-direction: column; align-items: stretch; height: auto; min-height: 100lvh; }
+  .halves { flex-direction: column; align-items: stretch; height: auto; min-height: calc(100 * var(--lvh)); }
   .halves .coming { position: relative; flex: 1 0 9rem; display: grid; place-items: center; padding-top: 4rem; color: var(--paper); }
   .halves .wrap { flex: none; align-self: auto; padding-top: 2.5rem; }
   @media (min-width: 60rem), (orientation: landscape) {
