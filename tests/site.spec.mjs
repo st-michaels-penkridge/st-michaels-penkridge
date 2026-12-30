@@ -261,7 +261,7 @@ test.describe('with motion on', () => {
     }
   });
 
-  test('the home page film plays, can be paused, and its words are there from the start', async ({ page }) => {
+  test('the home page film plays, can be paused, and its words are there from the start', async ({ page, isMobile }) => {
     await page.goto('/');
     const title = page.locator('h1');
     const film = page.locator('[data-hero] video');
@@ -273,7 +273,9 @@ test.describe('with motion on', () => {
     for (const part of [film, page.locator('[data-hero] img')]) {
       const [width, height] = await fills(part);
       expect(width, 'it fills the screen').toBeCloseTo(1, 1);
-      expect(height, 'and its height').toBeCloseTo(1, 1);
+      if (!isMobile) expect(height, 'and its height').toBeCloseTo(1, 1);
+      // Phones see more of the church in a film that stops where the words begin
+      else expect(height, 'over half of it on a phone').toBeGreaterThan(0.5);
     }
     await page.getByRole('button', { name: 'Pause the film' }).click();
     expect(await film.evaluate((el) => el.paused), 'anyone can stop it').toBe(true);

@@ -23,6 +23,7 @@
   --font-name: var(--font-head);
   --text: #3a3a40;
   --small: 1rem;
+  --note: var(--small); /* Short sentences beside something bigger. As large as the rest on phones. */
   --body: 1.125rem;
   --lead: clamp(1.25rem, 1vw + 0.875rem, 1.5rem);
   --heading: clamp(2.25rem, 3vw + 1.25rem, 3.75rem);
@@ -120,12 +121,18 @@ figure { margin: 0; }
 /* Long reading pages: privacy, accessibility */
 .prose { max-width: 65ch; }
 .prose > * + * { margin-top: 1rem; }
-.prose h2 { margin-top: 3rem; font-size: var(--lead); }
+.prose h2 { margin-top: 3rem; font-size: clamp(1.25rem, 1vw + 0.875rem, 1.5rem); }
 .prose > h2:first-child { margin-top: 0; }
 
 /* Text */
 .lead { max-width: 40ch; font-size: var(--lead); line-height: 1.4; }
 .small { font-size: var(--small); }
+p.small { font-size: var(--note); }
+/* On phones everything you read is one size: opening lines, ordinary text and notes. Labels, captions, buttons, menus
+   and the footer stay smaller. */
+@media (max-width: 700px) {
+  :root { --lead: var(--body); --note: var(--body); }
+}
 
 /* Buttons: the season's colour for the main action, an outline for the second. White on dark bands. */
 .button {

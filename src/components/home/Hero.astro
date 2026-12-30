@@ -2,8 +2,11 @@
 // Our own drone film glides round the church and back, with the church's name over it the whole time.
 // A still of its first frame shows straight away. The film only downloads once the page is ready, and waits to be asked
 // for on slow or metered connections and for people who ask their device for less motion.
-// Upright screens get a tall version that follows the tower.
+// Upright tablets get a tall version that follows the tower. Phones get a square one across the top of the screen, which
+// fades into the dark behind the words: filling a screen that narrow would crop the church down to its tower.
 import { getImage } from 'astro:assets';
+import phoneFilm from '../../assets/film/phone.mp4?url';
+import phoneStill from '../../assets/film/phone.webp';
 import tallFilm from '../../assets/film/tall.mp4?url';
 import tallStill from '../../assets/film/tall.webp';
 import wideFilm from '../../assets/film/wide.mp4?url';
@@ -11,16 +14,18 @@ import wideStill from '../../assets/film/wide.webp';
 import { church } from '../../lib/church';
 import { nextEvent, orEmpty, readEvents } from '../../lib/live';
 
+const phone = await getImage({ src: phoneStill, widths: [720, phoneStill.width], quality: 66 });
 const tall = await getImage({ src: tallStill, widths: [540, tallStill.width], quality: 72 });
 const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], quality: 44 });
 ---
 
 <div class="hero ink" data-hero>
   <picture>
+    <source media="(max-width: 700px) and (orientation: portrait)" srcset={phone.srcSet.attribute} sizes="115vw" />
     <source media="(max-aspect-ratio: 1/1)" srcset={tall.srcSet.attribute} sizes="75vh" />
     <img src={wide.src} srcset={wide.srcSet.attribute} sizes="max(100vw, 178vh)" alt="" width={wideStill.width} height={wideStill.height} fetchpriority="high" />
   </picture>
-  <video data-wide={wideFilm} data-tall={tallFilm} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  <video data-phone={phoneFilm} data-wide={wideFilm} data-tall={tallFilm} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="copy">
     <div class="wrap">
       <h1><span>{church.name},</span> <span>{church.address.town}</span></h1>
@@ -43,12 +48,13 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
 <script>
   const film = document.querySelector<HTMLVideoElement>('[data-hero] video')!;
   const hold = document.querySelector<HTMLButtonElement>('[data-hero] .hold')!;
+  const phone = matchMedia('(max-width: 700px) and (orientation: portrait)');
   const upright = matchMedia('(max-aspect-ratio: 1/1)');
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
   const wait = matchMedia('(prefers-reduced-motion: reduce)').matches || connection?.saveData || /2g|3g/.test(connection?.effectiveType ?? '');
 
   const play = () => {
-    const src = (upright.matches ? film.dataset.tall : film.dataset.wide)!;
+    const src = (phone.matches ? film.dataset.phone : upright.matches ? film.dataset.tall : film.dataset.wide)!;
     if (film.getAttribute('src') !== src) film.src = src;
     film.play().catch(() => {}); // A phone saving its battery may refuse. The still and the play button stay.
   };
@@ -62,10 +68,12 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
   film.addEventListener('play', label);
   film.addEventListener('pause', label);
   film.addEventListener('playing', () => film.classList.add('ready'));
-  upright.addEventListener('change', () => {
-    film.classList.remove('ready');
-    if (!film.paused) play();
-  });
+  for (const shape of [phone, upright]) {
+    shape.addEventListener('change', () => {
+      film.classList.remove('ready');
+      if (!film.paused) play();
+    });
+  }
 
   if (!wait) {
     if (document.readyState === 'complete') play();
@@ -100,8 +108,17 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
   .hold svg { fill: currentColor; }
 
   @media (max-width: 700px) {
-    h1 { font-size: clamp(2.125rem, 10.6vw, 3.25rem); }
+    h1 { font-size: clamp(1.9rem, 9.2vw, 2.9rem); }
+    .lead, .row p + p:not(:empty) { font-size: var(--body); line-height: 1.45; }
     .acts { width: calc(100% + 0.75rem); justify-content: space-between; }
+  }
+
+  /* Phones: the film stops where the words begin, and fades away behind the church's name */
+  @media (max-width: 700px) and (orientation: portrait) {
+    .hero { background: rgb(var(--night)); }
+    img, video { height: calc(100svh - 14rem); object-position: 50% 0; mask-image: linear-gradient(#000 72%, transparent); }
+    .copy { padding-top: 5rem; background: linear-gradient(transparent, rgb(var(--night) / 0.2) 2.5rem, rgb(var(--night) / 0.7) 5rem, rgb(var(--night) / 0.85) 8rem, rgb(var(--night)) 11rem); }
+    .hero::before { height: 8rem; background: linear-gradient(rgb(9 20 40 / 0.74), rgb(9 20 40 / 0.58) 3.75rem, transparent); }
   }
 
   /* Phones on their side */
