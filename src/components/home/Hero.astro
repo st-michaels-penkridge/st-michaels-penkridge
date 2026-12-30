@@ -2,8 +2,9 @@
 // Our own drone film glides round the church and back, with the church's name over it the whole time.
 // A still of its first frame shows straight away. The film only downloads once the page is ready, and waits to be asked
 // for on slow or metered connections and for people who ask their device for less motion.
-// Upright tablets get a tall version that follows the tower. Phones get a square one across the top of the screen, which
-// fades into the dark behind the words: filling a screen that narrow would crop the church down to its tower.
+// Upright tablets get a tall version that follows the tower. Phones get one with the
+// whole church in its top part. The camera filmed nothing below that, so its lowest strip is stretched and softened to run
+// on down behind the words: enlarging the film to fill a screen that narrow would crop the church down to its tower.
 import { getImage } from 'astro:assets';
 import phoneFilm from '../../assets/film/phone.mp4?url';
 import phoneStill from '../../assets/film/phone.webp';
@@ -113,11 +114,11 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
     .acts { width: calc(100% + 0.75rem); justify-content: space-between; }
   }
 
-  /* Phones: the film stops where the words begin, and fades away behind the church's name */
+  /* Phones: the church keeps clear of the words, and the soft part of the film runs on behind them */
   @media (max-width: 700px) and (orientation: portrait) {
     .hero { background: rgb(var(--night)); }
-    img, video { height: calc(100 * var(--svh) - 14rem); object-position: 50% 0; mask-image: linear-gradient(#000 72%, transparent); }
-    .copy { padding-top: 5rem; background: linear-gradient(transparent, rgb(var(--night) / 0.2) 2.5rem, rgb(var(--night) / 0.7) 5rem, rgb(var(--night) / 0.85) 8rem, rgb(var(--night)) 11rem); }
+    img, video { height: calc(max(100vw, 100 * var(--svh) - 14rem) * 16 / 9); object-position: 50% 0; }
+    .copy { padding-top: 7rem; background: linear-gradient(transparent, rgb(var(--night) / 0.2) 3rem, rgb(var(--night) / 0.58) 6.5rem, rgb(var(--night) / 0.74) 10rem, rgb(var(--night) / 0.82) 14rem); }
     .hero::before { height: 8rem; background: linear-gradient(rgb(9 20 40 / 0.74), rgb(9 20 40 / 0.58) 3.75rem, transparent); }
   }
 

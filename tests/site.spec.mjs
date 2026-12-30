@@ -274,8 +274,8 @@ test.describe('with motion on', () => {
       const [width, height] = await fills(part);
       expect(width, 'it fills the screen').toBeCloseTo(1, 1);
       if (!isMobile) expect(height, 'and its height').toBeCloseTo(1, 1);
-      // Phones see more of the church in a film that stops where the words begin
-      else expect(height, 'over half of it on a phone').toBeGreaterThan(0.5);
+      // On a phone the film's soft lower part may run on past the bottom of the screen
+      else expect(height, 'all the way down on a phone too').toBeGreaterThan(0.99);
     }
     await page.getByRole('button', { name: 'Pause the film' }).click();
     expect(await film.evaluate((el) => el.paused), 'anyone can stop it').toBe(true);
