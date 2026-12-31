@@ -108,14 +108,17 @@ alter policy "Admins add pictures" on public.board_pictures rename to "Editors a
 alter policy "Admins change pictures" on public.board_pictures rename to "Editors change pictures";
 alter policy "Admins remove pictures" on public.board_pictures rename to "Editors remove pictures";
 
--- The picture files. Deleting a file needs to read its row first, so editors can see them as well
-alter policy "Admins upload notice board pictures" on storage.objects with check (bucket_id = 'notice-board' and public.is_editor());
-alter policy "Admins replace notice board pictures" on storage.objects
-  using (bucket_id = 'notice-board' and public.is_editor()) with check (bucket_id = 'notice-board' and public.is_editor());
-alter policy "Admins remove notice board pictures" on storage.objects using (bucket_id = 'notice-board' and public.is_editor());
-alter policy "Admins upload notice board pictures" on storage.objects rename to "Editors upload notice board pictures";
-alter policy "Admins replace notice board pictures" on storage.objects rename to "Editors replace notice board pictures";
-alter policy "Admins remove notice board pictures" on storage.objects rename to "Editors remove notice board pictures";
+-- The picture files. Supabase owns this table and won't let a rule on it be renamed, so these are replaced.
+-- Deleting a file needs to read its row first, so editors can see them as well
+drop policy "Admins upload notice board pictures" on storage.objects;
+drop policy "Admins replace notice board pictures" on storage.objects;
+drop policy "Admins remove notice board pictures" on storage.objects;
 drop policy if exists "Admins see notice board pictures" on storage.objects;
 create policy "Editors see notice board pictures" on storage.objects
   for select to authenticated using (bucket_id = 'notice-board' and public.is_editor());
+create policy "Editors upload notice board pictures" on storage.objects
+  for insert to authenticated with check (bucket_id = 'notice-board' and public.is_editor());
+create policy "Editors replace notice board pictures" on storage.objects
+  for update to authenticated using (bucket_id = 'notice-board' and public.is_editor()) with check (bucket_id = 'notice-board' and public.is_editor());
+create policy "Editors remove notice board pictures" on storage.objects
+  for delete to authenticated using (bucket_id = 'notice-board' and public.is_editor());
