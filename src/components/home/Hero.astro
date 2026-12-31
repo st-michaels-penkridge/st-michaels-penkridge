@@ -13,7 +13,8 @@ import tallStill from '../../assets/film/tall.webp';
 import wideFilm from '../../assets/film/wide.mp4?url';
 import wideStill from '../../assets/film/wide.webp';
 import { church } from '../../lib/church';
-import { nextEvent, orEmpty, readEvents } from '../../lib/live';
+import { orEmpty, readEvents } from '../../lib/live';
+import { nextEvent } from '../../lib/live-html';
 
 const phone = await getImage({ src: phoneStill, widths: [720, phoneStill.width], quality: 66 });
 const tall = await getImage({ src: tallStill, widths: [540, tallStill.width], quality: 72 });

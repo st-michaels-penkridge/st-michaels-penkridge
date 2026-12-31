@@ -1,4 +1,5 @@
-import { eventList, nextEvent, noticeList, pastList, pictureList, readEvents, readNotices, readPastNotices, readPictures, readSiteText } from '../lib/live';
+import { readEvents, readNotices, readPastNotices, readPictures, readSiteText } from '../lib/live';
+import { eventList, nextEvent, noticeList, pastList, pictureList } from '../lib/live-html';
 
 // If the database can't be reached, whatever the build wrote into the page stays
 async function fill<T>(name: string, reading: () => Promise<T[]>, html: (rows: T[]) => string) {

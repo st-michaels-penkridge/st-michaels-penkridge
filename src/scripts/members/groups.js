@@ -1,7 +1,8 @@
 // Every rota and club, asking to join one, and sending an idea for a new one
 import { api } from './api.js';
-import { main, nameOf, route, state } from './app.js';
+import { route } from './app.js';
 import { rotaPage } from './rota.js';
+import { main, nameOf, state } from './state.js';
 import { act, add, button, field, h, input, intro, row, rows, say, section } from './ui.js';
 
 const hrefOf = (group) => `rota.html?rota=${encodeURIComponent(group.slug)}`;

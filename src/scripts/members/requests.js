@@ -1,7 +1,8 @@
 // For admins: everything waiting for a yes or a no
 import { api } from './api.js';
-import { main, nameOf, route, state } from './app.js';
+import { route } from './app.js';
 import { joinRequests } from './groups.js';
+import { main, nameOf, state } from './state.js';
 import { act, add, confirmButton, h, row, rows, say, section } from './ui.js';
 
 const KINDS = { rota: 'A rota', club: 'A club or group', other: 'An idea' };

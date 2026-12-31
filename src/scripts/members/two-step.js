@@ -1,6 +1,7 @@
 // The second step that admins and editors take when they sign in
 import { api } from './api.js';
-import { route, state } from './app.js';
+import { route } from './app.js';
+import { state } from './state.js';
 import { act, add, button, field, h, input, say } from './ui.js';
 
 // Official store pages for Google Authenticator, so nobody is left stranded at the setup step

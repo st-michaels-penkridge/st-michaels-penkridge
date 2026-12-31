@@ -6,11 +6,12 @@ This is the static website for St Michael's Church, Penkridge, built with Astro 
 The site is being rewritten in `src/`. Plan: https://claude.ai/artifact/TnzQuFCPS6PxCXhaywzip2
 - `src/lib/church.ts` holds the church's facts and `src/lib/pages.ts` holds the page list. Change them there, never in a page.
 - `src/styles/global.css` holds the design rules. Reuse its variables and classes. Styles for one component go in that component.
-- `src/lib/live.ts` reads the dates and notices the office publishes from the members area.
+- `src/lib/live.ts` reads the dates and notices the office publishes from the members area, and `live-html.ts` turns them into HTML.
 - `Photo.astro` shows a "coming soon" space until there is a church photo to put in it.
 - `public/` is copied to the site as it is. Photos go in `src/assets/` so Astro can resize them.
 - Every public address stays the same, such as `/visit.html`.
-- `src/scripts/members/` is the members area. `app.js` decides who sees what, and `live.js` talks to Supabase. The tests swap `live.js` for made-up people in `tests/fake-members.js`, so both must offer the same functions.
+- Every file and function has one job, said in the comment at its top. If a change gives one a second job, put that in its own file.
+- `src/scripts/members/` is the members area. `app.js` decides who sees what, `pages.js` lists the pages, each page has its own file, and `live.js` talks to Supabase. The tests swap `live.js` for made-up people in `tests/fake-members.js`, so both must offer the same functions.
 - `site.css`, `buttons.js`, `fonts/`, `images/` and `graveyard/` in the top folder are left over from the old site. Nothing in `src/` uses them.
 
 ## The site
