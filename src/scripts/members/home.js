@@ -1,9 +1,11 @@
 // What is next for the person who signed in, then their groups and the church's news
 import { api } from './api.js';
-import { main, mine, route, state } from './app.js';
+import { route } from './app.js';
 import { bigDate, cover, coverActions } from './dates.js';
+import { dayLong, firstName, plainDate, time } from './format.js';
+import { main, mine, state } from './state.js';
 import { twoStepGate } from './two-step.js';
-import { act, add, dayLong, firstName, h, intro, panel, plainDate, row, rows, say, section, time } from './ui.js';
+import { act, add, h, intro, panel, row, rows, say, section } from './ui.js';
 
 const part = () => {
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));

@@ -1,6 +1,7 @@
 // Signing in, making an account and asking to join
 import { api } from './api.js';
-import { frame, main, restart } from './app.js';
+import { frame, restart } from './app.js';
+import { main } from './state.js';
 import { act, add, button, clear, field, h, input, say } from './ui.js';
 
 const isEmail = (text) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(text);

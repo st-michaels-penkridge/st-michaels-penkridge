@@ -1,13 +1,19 @@
-// My details, two-step sign-in, and a person's own data
+// My details: a person's own name and phone, what we send them, two-step sign-in and their data
 import { api } from './api.js';
-import { frame, main, onRota, route, state } from './app.js';
-import { aboutApp, getApp, role, tools, twoStepGate } from './two-step.js';
-import { act, add, button, clear, download, field, h, input, say, section } from './ui.js';
+import { route } from './app.js';
+import { main, onRota, state } from './state.js';
+import { twoStepSetup } from './two-step-setup.js';
+import { act, add, button, download, field, h, input, say, section } from './ui.js';
 
 export async function accountPage() {
-  const me = await api.myDetails();
+  const [me, getsNewsletter] = await Promise.all([api.myDetails(), api.getsNewsletter()]);
+  add(main, details(me), whatWeSend(getsNewsletter));
+  add(main, await twoStepSetup());
+  add(main, yourData());
+}
 
-  const s1 = section('Your details');
+function details(me) {
+  const box = section('Your details');
   const nm = input({ value: me.full_name, maxlength: '80', required: true, autocomplete: 'name' });
   const ph = input({ type: 'tel', value: me.phone || '', maxlength: '20', autocomplete: 'tel' });
   const save = button('Save', 'button slim');
@@ -37,12 +43,13 @@ export async function accountPage() {
       'Saved.',
     ),
   );
-  add(s1, f);
-  add(main, s1);
+  add(box, f);
+  return box;
+}
 
-  // The newsletter
-  const letters = section('What we send you');
-  const news = input({ type: 'checkbox', checked: await api.getsNewsletter() });
+function whatWeSend(getsNewsletter) {
+  const box = section('What we send you');
+  const news = input({ type: 'checkbox', checked: getsNewsletter });
   news.addEventListener('change', async () => {
     try {
       await api.setNewsletter(news.checked);
@@ -52,113 +59,15 @@ export async function accountPage() {
       say(error.message, 'error');
     }
   });
-  add(letters, h('label', { class: 'm-check' }, news, ' The newsletter'), onRota() && h('p', { class: 'm-help', text: "You also get a reminder in the week before each date you're down for." }));
-  add(main, letters);
+  add(box, h('label', { class: 'm-check' }, news, ' The newsletter'), onRota() && h('p', { class: 'm-help', text: "You also get a reminder in the week before each date you're down for." }));
+  return box;
+}
 
-  // Two-step sign-in
-  const s2 = section('Two-step sign-in');
-  s2.id = 'two-step';
-  const box = h('div');
-  add(s2, box);
-  add(main, s2);
-  async function drawTwoStep() {
-    clear(box);
-    const factors = await api.mfaFactors();
-    const a = state.access;
-    if (factors.length) {
-      add(
-        box,
-        h(
-          'p',
-          null,
-          h('span', { class: 'm-tag m-tag-red', text: 'On.' }),
-          ` When you sign in, you'll be asked for the code from your authenticator app before the ${tools()} open${a.admin_account ? '' : 's'}.`,
-        ),
-      );
-      if (a.editor_account && !a.editor)
-        add(
-          box,
-          twoStepGate('banner', () => {
-            route();
-          }),
-        );
-      return;
-    }
-    add(
-      box,
-      h('p', {
-        text: a.editor_account
-          ? `You're ${role()}, so you need this. As well as the email link, you'll type a code from an authenticator app.`
-          : "Optional for members. As well as the email link, you'll type a code from an authenticator app.",
-      }),
-      aboutApp(),
-      h('p', { text: 'We suggest Google Authenticator. Get it first:' }),
-      getApp(),
-      h('p', { class: 'm-help', text: 'On an iPhone you can use the built-in Passwords app instead, if you prefer.' }),
-    );
-    const start = h('button', { type: 'button', class: 'button slim', text: 'Set it up' });
-    start.addEventListener(
-      'click',
-      act(start, async () => {
-        const e = await api.mfaEnroll();
-        clear(box);
-        const code = input({ inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', class: 'm-code', required: true });
-        const turnOn = button('Turn it on', 'button slim');
-        const form = h(
-          'form',
-          { class: 'm-form' },
-          h(
-            'ol',
-            { class: 'm-steps' },
-            h(
-              'li',
-              null,
-              "Open the Google Authenticator app. Tap the + button, then “Scan a QR code”. Don't have it yet? ",
-              getApp(),
-              h('p', {
-                class: 'm-help',
-                text: 'Using the iPhone Passwords app instead: find or add an entry for this website, tap “Set Up Verification Code”, then “Scan QR Code with Camera”.',
-              }),
-            ),
-            h(
-              'li',
-              null,
-              'The square to scan:',
-              h('img', { class: 'm-qr', src: e.qr, alt: 'QR code for your authenticator app', width: '180', height: '180' }),
-              h(
-                'p',
-                { class: 'm-key' },
-                h('span', { class: 'm-label', text: "Can't scan it? Type this into the app instead: " }),
-                h('code', { text: e.secret.replace(/(.{4})/g, '$1 ').trim() }),
-              ),
-            ),
-            h('li', null, 'The app now shows 6 numbers that change every 30 seconds. Type the numbers you see now.', field('The 6 numbers', code)),
-          ),
-          turnOn,
-        );
-        form.addEventListener(
-          'submit',
-          act(turnOn, async () => {
-            await api.mfaVerify(e.factorId, code.value.replace(/\D/g, ''));
-            state.access = await api.access();
-            say('Two-step sign-in is on.', 'ok');
-            frame();
-            await accountPage();
-          }),
-        );
-        add(box, form);
-        code.focus();
-      }),
-    );
-    add(box, start);
-  }
-  await drawTwoStep();
-
-  // Your data
-  const s3 = section('Your data');
-  s3.id = 'your-data';
+function yourData() {
+  const box = section('Your data');
+  box.id = 'your-data';
   add(
-    s3,
+    box,
     h('p', {
       text: "We keep your name, your email address, your phone number if you've added one, which groups you're in or have asked to join, your rota dates and away dates, ideas you've sent, and whether you get the newsletter. Nothing else.",
     }),
@@ -184,10 +93,10 @@ export async function accountPage() {
     }),
   );
   add(
-    s3,
+    box,
     h('div', { class: 'm-row' }, dl),
     fd,
     h('p', { class: 'm-help' }, h('a', { href: 'privacy.html', text: 'Read how we look after your details' }), '.'),
   );
-  add(main, s3);
+  return box;
 }

@@ -1,7 +1,9 @@
 // The newsletter: getting it, stopping it, reading it and, for editors, writing it
 import { api } from './api.js';
-import { main, markRead, route, state } from './app.js';
+import { route } from './app.js';
+import { main, state } from './state.js';
 import { act, add, button, confirmButton, field, h, input, intro, rows, say, section } from './ui.js';
+import { markRead } from './waiting.js';
 
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric' });
 

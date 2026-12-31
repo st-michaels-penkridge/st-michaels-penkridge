@@ -1,8 +1,10 @@
 // Every date you're down for, and the dates you're away
 import { api } from './api.js';
-import { main, mine, route } from './app.js';
+import { route } from './app.js';
 import { bigDate, cover, coverActions } from './dates.js';
-import { act, add, button, field, h, input, intro, plainDate, rows, say, section, time, today } from './ui.js';
+import { plainDate, time, today } from './format.js';
+import { main, mine } from './state.js';
+import { act, add, button, field, h, input, intro, rows, say, section } from './ui.js';
 
 export async function myRotaPage() {
   const [dates, away, swaps] = await Promise.all([api.myDates(), api.myAway(), api.openSwaps()]);

@@ -1,7 +1,9 @@
 // A person's own dates, and asking for cover. Home shows the next one, My rota shows them all.
 import { api } from './api.js';
-import { nameOf, route } from './app.js';
-import { act, add, button, clear, confirmButton, dayLong, field, h, input, panel, say, time } from './ui.js';
+import { route } from './app.js';
+import { dayLong, time } from './format.js';
+import { nameOf } from './state.js';
+import { act, add, button, clear, confirmButton, field, h, input, panel, say } from './ui.js';
 
 /** "I can't make this" for one date. `after` runs when the answer changes. */
 export function coverActions(date) {

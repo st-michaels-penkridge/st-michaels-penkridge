@@ -2,7 +2,8 @@
 import More from '../components/More.astro';
 import PageHead from '../components/PageHead.astro';
 import Layout from '../layouts/Layout.astro';
-import { eventList, noticeList, orEmpty, pictureList, readEvents, readNotices, readPictures } from '../lib/live';
+import { orEmpty, readEvents, readNotices, readPictures } from '../lib/live';
+import { eventList, noticeList, pictureList } from '../lib/live-html';
 import { photos } from '../lib/photos';
 
 const pictures = await orEmpty(readPictures());
