@@ -93,8 +93,8 @@ export function liveApi() {
       if (r.error) throw new Error("That code didn't work. Check it, or ask for a new link.");
     },
     // The Google account's email has to match an invited member, because sign-ups are switched off in Supabase.
-    // Change this to true once Google is switched on there (Authentication, Sign In / Providers).
-    google: false,
+    // Google itself is switched on there too (Authentication, Sign In / Providers).
+    google: true,
     async signInWithGoogle() {
       const r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: new URL('./', location.href).href } });
       if (r.error) throw friendly(r.error);
