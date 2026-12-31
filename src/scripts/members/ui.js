@@ -145,6 +145,11 @@ export function rows(items) {
 export function row(title, note, ...rest) {
   return h('li', null, h('div', { class: 'm-row-words' }, h('h3', { text: title }), note && h('p', { text: note })), rest);
 }
+/** A quiet band with one thing to do */
+export function panel(title, words, ...rest) {
+  return h('section', { class: 'm-panel' }, h('div', { class: 'm-row-words' }, h('h2', { class: 'm-title', text: title }), h('p', { text: words })), rest);
+}
+
 /** The one or two lines that open a page */
 export function intro(title, lead) {
   return h('div', { class: 'm-hello' }, h('h1', { text: title }), lead && h('p', { class: 'lead', text: lead }));

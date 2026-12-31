@@ -1,6 +1,6 @@
 // One group: who is on when, and who is in it. Leads also get the tools to run it
 import { api } from './api.js';
-import { main, nameOf, onRota, state } from './app.js';
+import { main, nameOf, onRota, showWaiting, state } from './app.js';
 import { joinButton, joinRequests } from './groups.js';
 import { act, add, button, clear, confirmButton, dayLong, dayShort, empty, field, h, input, say, section, time, today, ymd, TZ } from './ui.js';
 
@@ -29,6 +29,7 @@ function drawRota(data) {
     return data.away.some((x) => x.profile_id === pid && x.starts_on <= day && x.ends_on >= day);
   }
   async function reload() {
+    showWaiting();
     drawRota(await api.rota(rota.slug));
   }
 

@@ -62,9 +62,11 @@ export async function groupsPage() {
         rows(
           groups.map((group) => {
             const inIt = state.access.rotas.includes(group.id);
+            const asking = state.access.leads.includes(group.id) && state.asked.filter((request) => request.rota_id === group.id).length;
             return row(
               group.name,
               group.description,
+              asking > 0 && h('span', { class: 'm-tag m-tag-red', text: `${asking} asking to join` }),
               inIt && h('a', { href: hrefOf(group), text: 'Open', 'aria-label': `Open ${group.name}, a group you're in` }),
               !inIt && state.access.admin && h('a', { href: hrefOf(group), text: 'Look', 'aria-label': `Look at ${group.name}` }),
               !inIt && joinButton(group),

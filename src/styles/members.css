@@ -45,13 +45,19 @@
 .m-menu { display: flex; }
 .m-menu a { text-decoration: none; }
 .m-menu svg { flex: none; width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.m-badge { display: grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding-inline: 0.25rem; border-radius: 99rem; background: var(--paper); color: var(--accent); font: 500 var(--small) / 1 var(--font); font-variant-numeric: lining-nums tabular-nums; }
+.m-badge.is-dot { min-width: 0; width: 0.75rem; height: 0.75rem; padding: 0; margin: 0.25rem; }
+:is(.m-menu [aria-current], .m-tools-menu) .m-badge { background: var(--accent); color: var(--paper); }
+.m-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .m-menu:not(.m-tools-menu) { position: fixed; inset: auto 0 0; z-index: 30; gap: 0.25rem; padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom)); background: var(--accent); color: var(--paper); }
-.m-menu:not(.m-tools-menu) a { flex: 1 1 0; display: grid; justify-items: center; align-content: center; gap: 0.25rem; min-width: 0; min-height: 3.5rem; border-radius: var(--radius); font-size: var(--small); line-height: 1.2; white-space: nowrap; }
+.m-menu:not(.m-tools-menu) a { position: relative; flex: 1 1 0; display: grid; justify-items: center; align-content: center; gap: 0.25rem; min-width: 0; min-height: 3.5rem; border-radius: var(--radius); font-size: var(--small); line-height: 1.2; white-space: nowrap; }
 .m-menu:not(.m-tools-menu) [aria-current] { background: var(--paper); color: var(--accent); font-weight: 500; }
 .m-menu:not(.m-tools-menu) :focus-visible { outline-color: var(--brass); outline-offset: -3px; }
+/* On a phone the number sits on the corner of the icon */
+.m-menu:not(.m-tools-menu) .m-badge-place { position: absolute; top: 0; left: calc(50% + 0.5rem); }
 .m-tools-menu { gap: 0 1.5rem; order: 1; width: 100%; font-size: var(--small); }
 .m-tools-menu svg { display: none; }
-.m-tools-menu a { padding-block: 0.75rem; }
+.m-tools-menu a { display: flex; align-items: center; gap: 0.5rem; padding-block: 0.75rem; }
 .m-tools-menu [aria-current] { font-weight: 500; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
 .m-page { width: 100%; max-width: 80rem; padding: 2rem var(--gutter) 3rem; }
 .m-foot { padding-block: 2rem; border-top: 1px solid var(--line); font-size: var(--small); }
@@ -187,6 +193,8 @@ strong + .m-tag { margin-left: 0.5rem; }
   .m-menu a:not([aria-current]):hover { background: rgb(255 255 255 / 0.12); }
   .m-menu:not(.m-tools-menu) [aria-current], .m-tools-menu [aria-current] { background: var(--paper); color: var(--accent); text-decoration: none; }
   .m-tools-menu svg { display: block; }
+  .m-tools-menu a:not([aria-current]) .m-badge { background: var(--paper); color: var(--accent); }
+  .m-menu:not(.m-tools-menu) .m-badge-place, .m-tools-menu .m-badge-place { position: static; margin-left: auto; }
   .m-long { display: inline; }
   .m-short { display: none; }
   .m-out { margin-top: auto; padding-inline: 1rem; }

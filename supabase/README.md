@@ -12,12 +12,14 @@ The members area lets church members sign in, see the rotas, mark the dates they
 - `supabase/migrations/20261223000000_join_request_emails.sql` - calls `notify-admins` when someone asks to join.
 - `supabase/migrations/20261230000000_editors.sql` - editors, who change the public pages without seeing contact details. Apply it before the website that uses it goes live.
 - `supabase/migrations/20261231000000_groups_and_newsletter.sql` - clubs beside rotas, asking to join a group, ideas for new ones, and the newsletter. Apply it, and deploy `send-newsletter` and `notify-admins`, before the website that uses it goes live.
-- `supabase/functions/` - six edge functions, for the jobs that need the secret key:
+- `supabase/migrations/20261231120000_cover_emails.sql` - calls `notify-team` when someone asks for cover. Deploy that function first
+- `supabase/functions/` - seven edge functions, for the jobs that need the secret key:
   - `invite-member` - admins invite someone (sends the invite email, approves them, puts them on teams)
   - `remove-member` - admins remove someone and everything held about them
   - `delete-me` - anyone deletes their own account
   - `send-reminders` - run once a day: emails everyone on a rota in the next seven days, once, and clears out old records
   - `notify-admins` - emails the admins when someone asks to join, or sends an idea for a group
+  - `notify-team` - emails a rota team when one of them can't make a date, leaving out anyone away or already down for it
   - `send-newsletter` - emails a newsletter, once, to everyone who asked for it and has confirmed their address
 - `supabase/templates/` - the sign-in and invite emails
 - `supabase/seed.sql` - made-up people for a local database only
@@ -54,7 +56,7 @@ All of this is enforced by the database (row-level security), not just hidden in
    - Apple (needs the paid Apple Developer Program): make an App ID with Sign in with Apple ticked, then a Services ID (this is the client ID) with the domain `<project-ref>.supabase.co` and the return URL `https://<project-ref>.supabase.co/auth/v1/callback`. Make a signing key and download its `.p8` file (keep it in the password manager, it only downloads once). Make the secret key from it with Supabase's generator on the Apple provider page, paste it with the Services ID into Supabase and turn Apple on. **Apple's secret key stops working after six months**, so put a repeating reminder in the calendar to make a new one
    - Then set `google: true` in `src/scripts/members/live.js` to show the button. The site offers Google only, because Apple charges for it
    - Apple's "Hide My Email" gives a made-up address that won't match an invite. Those members choose "Share My Email" or use the email link
-4. **Deploy the functions**: `npx supabase functions deploy invite-member remove-member delete-me send-reminders notify-admins send-newsletter`, then set their secrets:
+4. **Deploy the functions**: `npx supabase functions deploy invite-member remove-member delete-me send-reminders notify-admins notify-team send-newsletter`, then set their secrets:
    ```
    npx supabase secrets set SITE_URL=https://<the site> RESEND_API_KEY=re_... MAIL_FROM="St Michael's Penkridge <rota@<church domain>>" CRON_SECRET=<a long random string>
    ```
@@ -99,5 +101,4 @@ Needs Docker and the Supabase CLI (`npx supabase`).
 ## Still to do
 
 - The real jobs on the AV rota (it starts with one, "Screens")
-- Emailing the team when someone asks for a swap
 - The privacy notice finished and published, and the real project set up as above (the PCC has approved the members area)
