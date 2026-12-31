@@ -39,7 +39,8 @@
 
 /* The menu. On a phone the name and sign out are at the top, and the pages are along the bottom, under your thumb */
 .m-side { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; padding: 0.5rem var(--gutter); border-bottom: 1px solid var(--line); }
-.m-name { margin-right: auto; font: 400 var(--lead) / 1.2 var(--font-name); text-decoration: none; }
+.m-name { margin: 0 auto 0 0; font: 400 var(--lead) / 1.2 var(--font-name); }
+.m-name a { display: inline-block; margin-block: -0.75rem; padding-block: 0.75rem; color: inherit; text-decoration: none; }
 .m-name span { display: none; }
 .m-out a, .m-long { display: none; }
 .m-menu { display: flex; }

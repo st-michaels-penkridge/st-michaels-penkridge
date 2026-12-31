@@ -105,7 +105,7 @@ function menu() {
   return h(
     'header',
     { class: 'm-side m-no-print' },
-    h('a', { class: 'm-name', href: './' }, "St Michael's", h('span', { text: 'Members area' })),
+    h('div', { class: 'm-name' }, h('a', { href: '/', text: "St Michael's" }), h('span', { text: 'Members area' })),
     list('Members area', 'm-menu', all.filter((item) => !item.needs)),
     list('Running the site', 'm-menu m-tools-menu', all.filter((item) => item.needs)),
     h('div', { class: 'm-out' }, h('a', { href: '/', text: 'Church website' }), signOutButton()),
