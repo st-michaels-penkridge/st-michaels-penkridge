@@ -15,7 +15,7 @@ export async function homePage() {
     main,
     h('div', { class: 'm-hello' }, h('p', { class: 'm-help', text: dayLong(new Date()) }), h('h1', { text: `Good ${part()}, ${firstName(a.full_name)}` })),
   );
-  if (a.admin_account && !a.admin) add(main, twoStepGate('banner'));
+  if (a.editor_account && !a.editor) add(main, twoStepGate('banner'));
 
   if (a.admin) {
     const waiting = (await api.accessRequests()).length;
@@ -92,7 +92,7 @@ export async function homePage() {
       ),
     );
   } else add(board, empty('No notices just now.'));
-  if (a.admin_account) add(board, h('a', { class: 'button', href: 'editor.html', text: 'Post a notice' }));
+  if (a.editor_account) add(board, h('a', { class: 'button', href: 'editor.html', text: 'Post a notice' }));
 
   const quick = section('Quick links');
   const links = [['rota.html', state.rotas.length === 1 ? `The ${state.rotas[0].name} rota` : 'All rotas']];

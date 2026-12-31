@@ -1,4 +1,4 @@
-// For admins: notices, pictures, dates and the few lines of text the public site shows
+// For editors and admins: notices, pictures, dates and the few lines of text the public site shows
 import { api } from './api.js';
 import { main } from './app.js';
 import { act, add, button, clear, confirmButton, empty, field, h, input, plainDate, say, section, today } from './ui.js';
@@ -13,6 +13,13 @@ export async function editorPage() {
   const res = await Promise.all([api.events(), api.notices(), api.siteText(), api.pictures().catch(() => null)]);
   add(main, eventsEditor(res[0]), noticesEditor(res[1]), picturesEditor(res[3]), textEditor(res[2]));
 }
+
+// Shown above every save button that puts words on the public website
+const beforeYouPublish = () =>
+  h('p', {
+    class: 'm-help',
+    text: "Anyone can read this, not only members. Check with people before you name them, above all if they're ill or grieving.",
+  });
 
 function counter(el, max) {
   const c = h('span', { class: 'm-count', 'aria-live': 'off' });
@@ -41,6 +48,7 @@ function eventForm(evt, onDone) {
     field('A line or two about it', summary),
     counter(summary, 300),
     h('label', { class: 'm-check' }, pub, ' Show it on the website'),
+    beforeYouPublish(),
     h(
       'div',
       { class: 'm-row' },
@@ -174,6 +182,7 @@ function noticeForm(n, onDone) {
     h('div', { class: 'm-row m-wrap' }, field('Show from', from), field('Until (optional)', until, 'Leave empty to show it until you remove it.')),
     h('label', { class: 'm-check' }, pub, ' Show it on the website'),
     h('label', { class: 'm-check' }, keep, ' Keep it in Bygone days after its last day'),
+    beforeYouPublish(),
     h(
       'div',
       { class: 'm-row' },

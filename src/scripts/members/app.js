@@ -12,13 +12,15 @@ import { act, add, clear, flash, h, say } from './ui.js';
 const PAGES = {
   home: { label: 'Home', href: './', draw: homePage },
   rota: { label: 'Rotas', href: 'rota.html', draw: rotaPage },
-  editor: { label: 'Notice board', href: 'editor.html', draw: editorPage, title: 'Notice board', admin: true },
-  people: { label: 'People', href: 'people.html', draw: peoplePage, title: 'People', admin: true },
+  editor: { label: 'Notice board', href: 'editor.html', draw: editorPage, title: 'Notice board', needs: 'editor' },
+  people: { label: 'People', href: 'people.html', draw: peoplePage, title: 'People', needs: 'admin' },
   account: { label: 'My details', href: 'account.html', draw: accountPage, title: 'My details' },
 };
 
 const root = document.getElementById('members-app');
 const page = PAGES[root.dataset.page];
+// my_access() answers twice for each level: `editor_account` says they are one, `editor` that they've also typed their code
+const allowed = (item) => !item.needs || state.access[`${item.needs}_account`];
 
 export const main = h('div', { class: 'm-main' });
 export const state = { access: null, names: {}, people: [], rotas: [], signedIn: null, myId: null };
@@ -44,7 +46,7 @@ export function signOutButton() {
 }
 
 function header() {
-  const links = Object.values(PAGES).filter((item) => !item.admin || state.access.admin_account);
+  const links = Object.values(PAGES).filter(allowed);
   return h(
     'header',
     { class: 'm-header m-no-print' },
@@ -93,13 +95,13 @@ export async function route() {
     if (!state.access.approved) return waitingPage();
     await loadBasics();
     frame();
-    if (page.admin && !state.access.admin_account) {
+    if (!allowed(page)) {
       add(
         main,
-        h('p', { text: 'This page is for the parish office and other admins.' }),
+        h('p', { text: `This page is for the parish office and other ${page.needs}s.` }),
         h('a', { class: 'button', href: './', text: 'Back to members home' }),
       );
-    } else if (page.admin && !state.access.admin) add(main, twoStepGate('page'));
+    } else if (page.needs && !state.access[page.needs]) add(main, twoStepGate('page'));
     else await page.draw();
   } catch (error) {
     // Without this, a failure before the page is drawn would leave "Loading" on the screen

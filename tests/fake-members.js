@@ -1,5 +1,5 @@
 // Stands in for src/scripts/members/live.js in the tests: the same functions, with made-up people kept in the browser.
-// Never part of the site. The tests choose who to be with localStorage 'fake-role': member, lead or admin.
+// Never part of the site. The tests choose who to be with localStorage 'fake-role': member, lead, editor or admin.
 import { slugify, startOfToday, todayISO } from '../src/scripts/members/shared.js';
 
 export function liveApi() {
@@ -36,6 +36,7 @@ export function liveApi() {
       id: `p${i + 1}`,
       full_name: name,
       is_admin: i === 0,
+      is_editor: i === 4,
       approved: true,
       email: `${name.toLowerCase().replace(' ', '.')}@example.org`,
       phone: i === 2 ? '07700 900123' : '',
@@ -177,7 +178,7 @@ export function liveApi() {
     throw new Error("You don't have permission to do that.");
   }
   function meId() {
-    return { member: 'p3', lead: 'p2', admin: 'p1' }[db().role] || 'p3';
+    return { member: 'p3', lead: 'p2', editor: 'p5', admin: 'p1' }[db().role] || 'p3';
   }
   function me() {
     const m = meId();
@@ -185,6 +186,9 @@ export function liveApi() {
   }
   function isAdmin() {
     return Boolean(me() && me().is_admin && db().aal2);
+  }
+  function isEditor() {
+    return Boolean(me() && (me().is_admin || me().is_editor) && db().aal2);
   }
   function leads(rotaId) {
     return isAdmin() || db().team.some((t) => t.rota_id === rotaId && t.profile_id === meId() && t.is_lead);
@@ -246,13 +250,15 @@ export function liveApi() {
     },
     async access() {
       const s = db();
-      if (!s.signedIn) return { signed_in: false, approved: false, admin_account: false, admin: false, aal: '', full_name: '', leads: [], rotas: [] };
+      if (!s.signedIn) return { signed_in: false, approved: false, admin_account: false, admin: false, editor_account: false, editor: false, aal: '', full_name: '', leads: [], rotas: [] };
       const m = me();
       return {
         signed_in: true,
         approved: true,
         admin_account: m.is_admin,
         admin: isAdmin(),
+        editor_account: m.is_admin || m.is_editor,
+        editor: isEditor(),
         aal: s.aal2 ? 'aal2' : 'aal1',
         full_name: m.full_name,
         leads: s.team.filter((t) => t.profile_id === m.id && t.is_lead).map((t) => t.rota_id),
@@ -289,6 +295,7 @@ export function liveApi() {
           id: p.id,
           full_name: p.full_name,
           is_admin: p.is_admin,
+          is_editor: Boolean(p.is_editor),
           approved: p.approved,
         })),
       );
@@ -326,6 +333,14 @@ export function liveApi() {
         if (p.id === pid) p.is_admin = value;
       });
       log('profiles', value ? 'made admin' : 'admin removed', pid);
+      changed();
+    },
+    async setEditor(pid, value) {
+      if (!isAdmin()) deny();
+      db().people.forEach((p) => {
+        if (p.id === pid) p.is_editor = value;
+      });
+      log('profiles', value ? 'made editor' : 'editor removed', pid);
       changed();
     },
     async accessRequests() {
@@ -669,11 +684,11 @@ export function liveApi() {
     },
 
     async events() {
-      if (!isAdmin()) deny();
+      if (!isEditor()) deny();
       return copy(db().events).sort((a, b) => (a.starts_on < b.starts_on ? -1 : 1));
     },
     async saveEvent(d) {
-      if (!isAdmin()) deny();
+      if (!isEditor()) deny();
       if (!d.title.trim() || !d.starts_on) throw new Error('Give the event a date and a title.');
       const s = db();
       if (d.id) s.events = s.events.map((e) => (e.id === d.id ? d : e));
@@ -685,20 +700,20 @@ export function liveApi() {
       changed();
     },
     async deleteEvent(eid) {
-      if (!isAdmin()) deny();
+      if (!isEditor()) deny();
       db().events = db().events.filter((e) => e.id !== eid);
       log('events', 'delete', eid);
       changed();
     },
     async notices() {
-      if (!isAdmin()) deny();
+      if (!isEditor()) deny();
       return copy(db().notices);
     },
     async publicNotices() {
       return copy(db().notices.filter((n) => n.published && n.show_from <= todayISO() && (!n.show_until || n.show_until >= todayISO())));
     },
     async saveNotice(d) {
-      if (!isAdmin()) deny();
+      if (!isEditor()) deny();
       if (!d.title.trim()) throw new Error('Give the notice a title.');
       const s = db();
       if (d.id) s.notices = s.notices.map((x) => (x.id === d.id ? d : x));
@@ -710,18 +725,18 @@ export function liveApi() {
       changed();
     },
     async deleteNotice(nid) {
-      if (!isAdmin()) deny();
+      if (!isEditor()) deny();
       db().notices = db().notices.filter((x) => x.id !== nid);
       log('notices', 'delete', nid);
       changed();
     },
     // The stand-in keeps each picture in this browser as text, so it has to stay small
     async pictures() {
-      if (!isAdmin()) deny();
+      if (!isEditor()) deny();
       return copy(db().pictures || []);
     },
     async savePicture(d, file) {
-      if (!isAdmin()) deny();
+      if (!isEditor()) deny();
       const row = copy(d);
       if (file) {
         row.src = await new Promise((done, fail) => {
@@ -747,7 +762,7 @@ export function liveApi() {
       changed();
     },
     async deletePicture(p) {
-      if (!isAdmin()) deny();
+      if (!isEditor()) deny();
       db().pictures = (db().pictures || []).filter((x) => x.id !== p.id);
       log('board_pictures', 'delete', p.id);
       changed();
@@ -756,7 +771,7 @@ export function liveApi() {
       return copy(db().siteText);
     },
     async saveSiteText(key, value) {
-      if (!isAdmin()) deny();
+      if (!isEditor()) deny();
       db().siteText.forEach((t) => {
         if (t.key === key) t.value = value;
       });

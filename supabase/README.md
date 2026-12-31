@@ -10,6 +10,7 @@ The members area lets church members sign in, see the rotas, mark the dates they
 - `supabase/migrations/20261118000000_notice_board_pictures.sql` - pictures pinned to the Notices page, and their storage bucket
 - `supabase/migrations/20261119000000_bygone_notices.sql` - the "Keep it in Bygone days" tick box on notices, and the rule that shows kept notices under Past events once their last day has passed
 - `supabase/migrations/20261223000000_join_request_emails.sql` - calls `notify-admins` when someone asks to join.
+- `supabase/migrations/20261230000000_editors.sql` - editors, who change the public pages without seeing contact details. Apply it before the website that uses it goes live.
 - `supabase/functions/` - five edge functions, for the jobs that need the secret key:
   - `invite-member` - admins invite someone (sends the invite email, approves them, puts them on teams)
   - `remove-member` - admins remove someone and everything held about them
