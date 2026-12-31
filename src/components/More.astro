@@ -2,21 +2,17 @@
 // A row of other pages to look at next. Each card shows the photo its page opens with, which grows into place there.
 // It swipes, scrolls with the arrow buttons, and the middle card is the largest.
 import { Image } from 'astro:assets';
-import angels from '../assets/photos/angel-window.webp';
-import altar from '../assets/photos/bishop-at-altar.webp';
-import crocuses from '../assets/photos/churchyard-crocus.webp';
-import spring from '../assets/photos/churchyard-spring.webp';
-import window from '../assets/photos/east-window.webp';
-import sunset from '../assets/photos/tower-sunset.webp';
+import { photos } from '../lib/photos';
+import Slot from './Slot.astro';
 
 const here = Astro.url.pathname.replace(/\.html$/, '');
 const cards = [
-  { href: '/sundays.html', title: 'Sundays', words: 'Holy Communion at 10:30', src: altar },
-  { href: '/messy-church.html', title: 'Messy Church', words: 'Once a month, crafts and food', src: angels },
-  { href: '/coffee-mornings.html', title: 'Coffee mornings', words: 'Tea, cake and a chat', src: window },
-  { href: '/life-events.html', title: "Life's big moments", words: 'Baptisms, weddings, funerals', src: spring },
-  { href: '/notices.html', title: 'Notices', words: 'News from the parish', src: sunset },
-  { href: '/churchyard.html', title: 'Find a grave', words: 'Search the churchyard', src: crocuses },
+  { href: '/sundays.html', title: 'Sundays', words: 'Holy Communion at 10:30', photo: photos.sundays },
+  { href: '/messy-church.html', title: 'Messy Church', words: 'Once a month, crafts and food', photo: photos.messyChurch },
+  { href: '/coffee-mornings.html', title: 'Coffee mornings', words: 'Tea, cake and a chat', photo: photos.coffee },
+  { href: '/life-events.html', title: "Life's big moments", words: 'Baptisms, weddings, funerals', photo: photos.lifeEvents },
+  { href: '/notices.html', title: 'Notices', words: 'News from the parish', photo: photos.notices },
+  { href: '/churchyard.html', title: 'Find a grave', words: 'Search the churchyard', photo: photos.churchyard },
 ].filter((card) => card.href.replace(/\.html$/, '') !== here);
 ---
 
@@ -27,7 +23,7 @@ const cards = [
       {cards.map((card) => (
         <li>
           <a href={card.href}>
-            <span class="frame"><Image src={card.src} alt="" widths={[600, 1000, card.src.width]} sizes="(min-width: 38rem) 27.5rem, 72vw" quality={65} /></span>
+            <span class:list={['frame', { coming: !card.photo.src }]}>{card.photo.src ? <Image src={card.photo.src} alt="" widths={[600, 1000, card.photo.src.width]} sizes="(min-width: 38rem) 27.5rem, 72vw" quality={65} /> : <Slot want={card.photo.want} />}</span>
             <strong>{card.title}</strong>
             <span>{card.words}</span>
           </a>
@@ -92,8 +88,9 @@ const cards = [
   li.mid { scale: 1; }
   a { display: block; text-decoration: none; }
   a:hover strong { text-decoration: underline; }
-  .frame { display: block; overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--radius); opacity: 0.6; transition: opacity 450ms; }
+  .frame { overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--radius); opacity: 0.6; transition: opacity 450ms; }
+  .frame:not(.coming) { display: block; }
   .frame img { width: 100%; height: 100%; object-fit: cover; }
-  .mid .frame { opacity: 1; }
+  .mid .frame, .frame.coming { opacity: 1; }
   strong { display: block; margin-top: 1rem; font: 400 1.625rem / 1.2 var(--font-head); }
 </style>

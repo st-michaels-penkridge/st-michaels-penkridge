@@ -188,8 +188,7 @@ p.small { font-size: var(--note); }
 }
 
 /* Space held for a church photo that hasn't been taken yet */
-.coming { display: grid; place-items: end start; padding: 1.25rem; background: repeating-linear-gradient(135deg, #2a2a2e 0 14px, #24242a 14px 28px); }
-.coming p, .coming > span { padding: 0.5rem 0.75rem; border-radius: var(--radius); background: rgb(0 0 0 / 0.55); color: var(--paper); font-size: var(--small); }
+.coming { display: grid; place-items: center; background: var(--shade); }
 
 /* Things that rise into place as they are reached. src/scripts/motion.ts adds these, so without it everything is simply there. */
 .rise { opacity: 0; translate: 0 1.75rem; }

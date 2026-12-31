@@ -1,14 +1,14 @@
 ---
-import spring from '../assets/photos/churchyard-spring.webp';
 import More from '../components/More.astro';
 import PageHead from '../components/PageHead.astro';
 import Photo from '../components/Photo.astro';
 import Layout from '../layouts/Layout.astro';
 import { church } from '../lib/church';
+import { photos } from '../lib/photos';
 ---
 
 <Layout title="Baptisms, weddings and funerals" description="Arrange a baptism, wedding or funeral at St Michael and All Angels, Penkridge. Speak to the Rector on 01785 714344.">
-  <PageHead title="Baptisms, weddings and funerals" lead="St Michael's has marked the big moments of Penkridge life for centuries. Whatever you're planning, the Rector will talk it through with you." photo={spring} />
+  <PageHead title="Baptisms, weddings and funerals" lead="St Michael's has marked the big moments of Penkridge life for centuries. Whatever you're planning, the Rector will talk it through with you." photo={photos.lifeEvents} />
 
   {/* TODO: confirm details, fees and how to book with the parish */}
   <section class="section" id="baptism">
@@ -17,8 +17,7 @@ import { church } from '../lib/church';
         <h2>Baptism</h2>
         <p>Baptism, sometimes called christening, welcomes a child or an adult into the Christian family. To arrange one, for your child or for yourself, talk to the Rector.</p>
       </div>
-      {/* To come: the font */}
-      <Photo />
+      <Photo photo={photos.font} />
     </div>
   </section>
 
@@ -29,8 +28,7 @@ import { church } from '../lib/church';
         <p>You can marry at St Michael's if you live in the parish or come to church here. You can also marry here if you have a family connection to the church, for example if you were baptised here or a parent or grandparent was married here.</p>
         <p>The Rector can tell you whether you qualify and what happens next.</p>
       </div>
-      {/* To come: the church ready for a wedding */}
-      <Photo />
+      <Photo photo={photos.wedding} />
     </div>
   </section>
 
@@ -41,8 +39,7 @@ import { church } from '../lib/church';
         <p>A funeral can be held at St Michael's whether or not the person came to church. Your funeral director can contact us for you, or you can call the Rector yourself.</p>
         <a href="/churchyard.html">Looking for a grave?</a>
       </div>
-      {/* To come: candles in the church */}
-      <Photo />
+      <Photo photo={photos.funeral} />
     </div>
   </section>
 

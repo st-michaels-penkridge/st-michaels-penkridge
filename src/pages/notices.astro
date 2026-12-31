@@ -1,15 +1,15 @@
 ---
-import sunset from '../assets/photos/tower-sunset.webp';
 import More from '../components/More.astro';
 import PageHead from '../components/PageHead.astro';
 import Layout from '../layouts/Layout.astro';
 import { eventList, noticeList, orEmpty, pictureList, readEvents, readNotices, readPictures } from '../lib/live';
+import { photos } from '../lib/photos';
 
 const pictures = await orEmpty(readPictures());
 ---
 
 <Layout title="Notices" description="News and notices from St Michael and All Angels, Penkridge, including pictures pinned up by the parish office.">
-  <PageHead title="Notices" lead="News from the parish." photo={sunset} />
+  <PageHead title="Notices" lead="News from the parish." photo={photos.notices} />
 
   <section class="section">
     <div class="wrap split">

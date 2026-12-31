@@ -1,13 +1,13 @@
 ---
-import blossom from '../assets/photos/tower-blossom.jpg';
 import Giving from '../components/Giving.astro';
 import PageHead from '../components/PageHead.astro';
 import Layout from '../layouts/Layout.astro';
 import { church } from '../lib/church';
+import { photos } from '../lib/photos';
 ---
 
 <Layout title="Give" description="Give to St Michael and All Angels, Penkridge: a monthly gift through the Parish Giving Scheme, one-off gifts, Gift Aid, gifts in memory and gifts in wills.">
-  <PageHead title="Give to St Michael's" lead="St Michael's has been at the heart of Penkridge for about 800 years. It is paid for mainly by the people who give to it." photo={blossom} />
+  <PageHead title="Give to St Michael's" lead="St Michael's has been at the heart of Penkridge for about 800 years. It is paid for mainly by the people who give to it." photo={photos.give} />
 
   <section class="section">
     <div class="wrap stack">
