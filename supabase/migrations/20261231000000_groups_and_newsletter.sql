@@ -2,6 +2,7 @@
 --
 --   account    Anyone signed in. Sees the list of groups, the newsletter and their own details. Nobody else's name.
 --   member     profiles.approved, as before. Someone becomes one when an admin lets them into their first group.
+--              Sees who is in their own groups. Being in some groups says something private, so nobody sees the others.
 --
 -- A group is a row in rotas, so everything that runs a rota works as it did. A club is a group with no jobs or dates.
 
@@ -65,9 +66,23 @@ as $$
   );
 $$;
 
--- An account that isn't in a group yet can only be seen by its owner, the admins and the leads it asked
+create function public.shares_group(person uuid) returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select public.is_member() and exists (
+    select 1 from public.rota_members me
+    join public.rota_members them on them.rota_id = me.rota_id
+    where me.profile_id = (select auth.uid()) and them.profile_id = person
+  );
+$$;
+
+-- You see the people in your groups. Leads see every member, so they can add them, and whoever has asked to join.
+-- An account that isn't in a group yet can only be seen by its owner, the admins and the leads it asked.
 alter policy "Members see names" on public.profiles
-  using ((approved and public.is_member()) or id = (select auth.uid()) or public.is_admin() or public.asked_me(id));
+  using (id = (select auth.uid()) or public.shares_group(id) or public.asked_me(id) or (approved and public.leads_any_rota()) or public.is_admin());
+alter policy "Members see teams" on public.rota_members using (public.in_rota(rota_id) or public.is_admin());
+alter policy "Members see who is on" on public.assignments
+  using (public.in_rota(public.rota_of_position(position_id)) or public.is_admin());
 
 -- Only names and descriptions of groups, so that people can choose one to ask to join
 alter policy "Members see rotas" on public.rotas using ((select auth.uid()) is not null);
@@ -251,12 +266,12 @@ as $$
 $$;
 
 revoke execute on function
-  public.asked_me(uuid), public.ask_to_join(uuid), public.answer_join(uuid, uuid, boolean),
+  public.shares_group(uuid), public.asked_me(uuid), public.ask_to_join(uuid), public.answer_join(uuid, uuid, boolean),
   public.suggest_group(text, text, text, boolean), public.answer_suggestion(uuid, boolean),
   public.set_newsletter(boolean), public.stop_newsletter(uuid), public.newsletter_addresses()
   from public, anon, authenticated;
 grant execute on function
-  public.asked_me(uuid), public.ask_to_join(uuid), public.answer_join(uuid, uuid, boolean),
+  public.shares_group(uuid), public.asked_me(uuid), public.ask_to_join(uuid), public.answer_join(uuid, uuid, boolean),
   public.suggest_group(text, text, text, boolean), public.answer_suggestion(uuid, boolean),
   public.set_newsletter(boolean)
   to authenticated;

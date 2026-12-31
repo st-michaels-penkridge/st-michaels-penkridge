@@ -395,7 +395,7 @@ export function liveApi() {
     async people() {
       signedIn();
       return copy(
-        db().people.filter((p) => p.id === meId() || isAdmin() || (p.approved && me().approved) || db().asked.some((q) => q.profile_id === p.id && me().approved && leads(q.rota_id))).map((p) => ({
+        db().people.filter((p) => p.id === meId() || isAdmin() || (p.approved && me().approved && (leadsAny() || db().team.some((t) => t.profile_id === p.id && inRota(t.rota_id)))) || db().asked.some((q) => q.profile_id === p.id && me().approved && leads(q.rota_id))).map((p) => ({
           id: p.id,
           full_name: p.full_name,
           is_admin: p.is_admin,
@@ -558,6 +558,7 @@ export function liveApi() {
       const s = db();
       const rota = s.rotas.filter((r) => r.slug === slug)[0];
       if (!rota) return null;
+      if (!inRota(rota.id) && !isAdmin()) return copy({ rota, positions: [], team: [], services: [], assignments: [], swaps: [], away: [] });
       const since = startOfToday();
       const positions = s.positions.filter((p) => p.rota_id === rota.id).sort((a, b) => a.sort - b.sort);
       const services = s.services.filter((x) => x.starts_at >= since).sort((a, b) => (a.starts_at < b.starts_at ? -1 : 1));

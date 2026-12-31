@@ -278,6 +278,15 @@ test('someone new makes an account, asks to join a group, sends an idea and gets
   await checkFits(page);
 });
 
+test('a member sees who is in their own groups, and nobody else\'s', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/members/rota.html?rota=av');
+  await expect(page.getByText('Ruth Ashby')).not.toHaveCount(0);
+  await page.goto('/members/rota.html?rota=walking');
+  await expect(page.getByRole('button', { name: 'Ask to join Walking group' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: "Who's in it" })).toHaveCount(0);
+});
+
 test('until sign-up is opened, nobody can make their own account', async ({ page }) => {
   await usePeople(page);
   await page.goto('/members/');

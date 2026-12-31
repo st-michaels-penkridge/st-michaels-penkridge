@@ -62,12 +62,11 @@ export async function groupsPage() {
         rows(
           groups.map((group) => {
             const inIt = state.access.rotas.includes(group.id);
-            // Members can open any group. Someone new sees what it is, and can ask
             return row(
               group.name,
               group.description,
               inIt && h('a', { href: hrefOf(group), text: 'Open', 'aria-label': `Open ${group.name}, a group you're in` }),
-              !inIt && state.access.approved && h('a', { href: hrefOf(group), text: 'Look', 'aria-label': `Look at ${group.name}` }),
+              !inIt && state.access.admin && h('a', { href: hrefOf(group), text: 'Look', 'aria-label': `Look at ${group.name}` }),
               !inIt && joinButton(group),
             );
           }),

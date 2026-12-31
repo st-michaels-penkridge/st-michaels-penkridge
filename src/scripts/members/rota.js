@@ -51,7 +51,8 @@ function drawRota(data) {
       photo,
     ),
   );
-  if (!a.approved) return;
+  // Who is in a group is for the people in it
+  if (!onTeam && !a.admin) return;
 
   const asking = isLead ? state.asked.filter((request) => request.rota_id === rota.id) : [];
   if (asking.length) add(main, add(section('Asking to join'), joinRequests(asking)));

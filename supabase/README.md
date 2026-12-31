@@ -33,7 +33,7 @@ The members area lets church members sign in, see the rotas, mark the dates they
 
 - **Visitors** see published Coming up events, current notices and Notices page pictures, past notices the office chose to keep, and the service details. Nothing else
 - **Anyone with an account** sees the names of the groups (not who is in them), the newsletters and their own details. They can ask to join a group, send an idea and get the newsletter
-- **Members** (approved, by an invite or by an admin letting them into their first group) see names on every rota, their own contact details, ask for swaps on their own dates, take swaps on their own teams, and manage their own away dates
+- **Members** (approved, by an invite or by an admin letting them into their first group) see who is in their own groups and on their rotas, their own contact details, ask for swaps on their own dates, take swaps on their own teams, and manage their own away dates
 - **Rota leads** (per rota) also see their team's contact details and away dates, add dates, put people on and take them off, manage the team and the jobs on their rota
 - **Admins** do everything, but only after their two-step code (an authenticator app) in that session. Without it they are treated as a member
 
