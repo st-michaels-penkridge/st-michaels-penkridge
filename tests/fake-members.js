@@ -376,6 +376,9 @@ export function liveApi() {
       db().letters = db().letters.filter((l) => l.id !== lid);
       changed();
     },
+    async newestNewsletter() {
+      return db().letters.filter((l) => l.sent_at).map((l) => l.sent_at).sort().at(-1);
+    },
     async sendNewsletter(lid) {
       await wait();
       if (!isEditor()) deny();
@@ -450,6 +453,9 @@ export function liveApi() {
     async accessRequests() {
       if (!isAdmin()) return [];
       return copy(db().requests);
+    },
+    async waiting() {
+      return db().requests.length + db().ideas.filter((i) => i.status === 'new').length;
     },
     async declineRequest(rid) {
       if (!isAdmin()) deny();

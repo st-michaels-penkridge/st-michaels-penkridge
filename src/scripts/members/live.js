@@ -160,6 +160,15 @@ export function liveApi() {
     async accessRequests() {
       return check(await sb.from('access_requests').select('id, full_name, email, message, created_at').order('created_at'));
     },
+    /** How many people are asking to join the members area, or have sent an idea nobody has answered */
+    async waiting() {
+      const counts = await Promise.all([
+        sb.from('access_requests').select('id', { count: 'exact', head: true }),
+        sb.from('suggestions').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+      ]);
+      counts.forEach(check);
+      return counts[0].count + counts[1].count;
+    },
     async declineRequest(id) {
       check(await sb.from('access_requests').delete().eq('id', id));
     },
@@ -230,6 +239,10 @@ export function liveApi() {
     },
     async deleteNewsletter(id) {
       check(await sb.from('newsletters').delete().eq('id', id));
+    },
+    /** When the newest one went out */
+    async newestNewsletter() {
+      return check(await sb.from('newsletters').select('sent_at').not('sent_at', 'is', null).order('sent_at', { ascending: false }).limit(1))[0]?.sent_at;
     },
     async sendNewsletter(id) {
       return invoke('send-newsletter', { id });

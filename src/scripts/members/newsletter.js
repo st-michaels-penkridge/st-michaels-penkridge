@@ -1,6 +1,6 @@
 // The newsletter: getting it, stopping it, reading it and, for editors, writing it
 import { api } from './api.js';
-import { main, route, state } from './app.js';
+import { main, markRead, route, state } from './app.js';
 import { act, add, button, confirmButton, field, h, input, intro, rows, say, section } from './ui.js';
 
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric' });
@@ -36,6 +36,7 @@ export async function newsletterPage() {
   );
   if (state.access.editor) add(main, writing(letters.filter((letter) => !letter.sent_at)));
   const sent = letters.filter((letter) => letter.sent_at);
+  markRead(sent[0]?.sent_at);
   add(
     main,
     add(

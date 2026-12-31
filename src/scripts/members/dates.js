@@ -1,6 +1,7 @@
 // A person's own dates, and asking for cover. Home shows the next one, My rota shows them all.
 import { api } from './api.js';
-import { act, add, button, clear, field, h, input, say } from './ui.js';
+import { nameOf, route } from './app.js';
+import { act, add, button, clear, confirmButton, dayLong, field, h, input, panel, say, time } from './ui.js';
 
 /** "I can't make this" for one date. `after` runs when the answer changes. */
 export function coverActions(date) {
@@ -60,4 +61,20 @@ export function bigDate(iso) {
     ' ',
     h('span', { text: part(iso, { month: 'long' }) }),
   );
+}
+
+/** A teammate's date that you could take */
+export function cover(swap) {
+  const take = confirmButton(
+    "I'll do it",
+    "Yes, I'll do it",
+    async () => {
+      await api.takeSwap(swap.id);
+      say(`Thank you. ${dayLong(swap.starts_at)} is now yours.`, 'ok');
+      route();
+    },
+    'button',
+  );
+  const why = swap.note ? ` “${swap.note}”` : '';
+  return panel(`Can you cover ${dayLong(swap.starts_at)}?`, `${nameOf(swap.requested_by)} can't do ${swap.job}, ${swap.rota}, at ${time(swap.starts_at)}.${why}`, take);
 }

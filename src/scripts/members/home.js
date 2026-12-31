@@ -1,9 +1,9 @@
 // What is next for the person who signed in, then their groups and the church's news
 import { api } from './api.js';
-import { main, mine, nameOf, route, state } from './app.js';
-import { bigDate, coverActions } from './dates.js';
+import { main, mine, route, state } from './app.js';
+import { bigDate, cover, coverActions } from './dates.js';
 import { twoStepGate } from './two-step.js';
-import { act, add, confirmButton, dayLong, firstName, h, intro, plainDate, row, rows, say, section, time } from './ui.js';
+import { act, add, dayLong, firstName, h, intro, panel, plainDate, row, rows, say, section, time } from './ui.js';
 
 const part = () => {
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
@@ -70,10 +70,6 @@ export async function homePage() {
   add(main, yours ? h('div', { class: 'm-pair' }, yours, church) : church);
 }
 
-function panel(title, words, ...rest) {
-  return h('section', { class: 'm-panel' }, h('div', { class: 'm-row-words' }, h('h2', { class: 'm-title', text: title }), h('p', { text: words })), rest);
-}
-
 function nextDate(date) {
   return h(
     'section',
@@ -88,21 +84,6 @@ function nextDate(date) {
     ),
     coverActions(date),
   );
-}
-
-function cover(swap) {
-  const take = confirmButton(
-    "I'll do it",
-    "Yes, I'll do it",
-    async () => {
-      await api.takeSwap(swap.id);
-      say(`Thank you. ${dayLong(swap.starts_at)} is now yours.`, 'ok');
-      route();
-    },
-    'button',
-  );
-  const why = swap.note ? ` “${swap.note}”` : '';
-  return panel(`Can you cover ${dayLong(swap.starts_at)}?`, `${nameOf(swap.requested_by)} can't do ${swap.job}, ${swap.rota}, at ${time(swap.starts_at)}.${why}`, take);
 }
 
 /** For an account that isn't in a group yet */

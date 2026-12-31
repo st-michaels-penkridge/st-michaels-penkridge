@@ -1,12 +1,12 @@
 // Every date you're down for, and the dates you're away
 import { api } from './api.js';
 import { main, mine, route } from './app.js';
-import { bigDate, coverActions } from './dates.js';
+import { bigDate, cover, coverActions } from './dates.js';
 import { act, add, button, field, h, input, intro, plainDate, rows, say, section, time, today } from './ui.js';
 
 export async function myRotaPage() {
-  const [dates, away] = await Promise.all([api.myDates(), api.myAway()]);
-  add(main, intro('My rota', dates.length ? "The dates you're down for." : "You're not down for anything yet. Your rota lead will put you on."));
+  const [dates, away, swaps] = await Promise.all([api.myDates(), api.myAway(), api.openSwaps()]);
+  add(main, intro('My rota', dates.length ? "The dates you're down for." : "You're not down for anything yet. Your rota lead will put you on."), swaps.map(cover));
   if (dates.length)
     add(
       main,

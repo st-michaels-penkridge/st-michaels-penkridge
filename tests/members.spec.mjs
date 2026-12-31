@@ -334,10 +334,53 @@ test('a newsletter can be stopped from its email without signing in', async ({ p
   await expect(page.getByText("You won't get any more newsletters.")).toBeVisible();
 });
 
+test('the menu counts what is waiting for you, and clears as you deal with it', async ({ page }) => {
+  await signIn(page);
+  const menu = page.getByRole('navigation', { name: 'Members area' });
+  const rota = menu.getByRole('link', { name: /^My rota/ });
+  const news = menu.getByRole('link', { name: /^(Newsletter|News)/ });
+  await expect(rota).toHaveAccessibleName(/1 needing cover$/);
+  await expect(news).toHaveAccessibleName(/new$/);
+  await expect(menu.getByRole('link', { name: /^Home/ }).locator('.m-badge')).toHaveCount(0);
+  await expect(menu.getByRole('link', { name: /^Groups/ }).locator('.m-badge'), 'only for people who can answer').toHaveCount(0);
+  await checkAccessible(page);
+  await checkFits(page);
+
+  await rota.click();
+  await page.getByRole('button', { name: "I'll do it" }).click();
+  await page.getByRole('button', { name: "Yes, I'll do it" }).click();
+  await expect(page.getByText(/is now yours/)).toBeVisible();
+  await expect(rota.locator('.m-badge')).toHaveCount(0);
+
+  await news.click();
+  await expect(page.getByRole('heading', { name: 'January newsletter' })).toBeVisible();
+  await menu.getByRole('link', { name: /^Home/ }).click();
+  await page.waitForURL('**/members/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(news.locator('.m-badge'), 'it has been opened').toHaveCount(0);
+});
+
+test('leads and admins see how many people are waiting for them', async ({ page }) => {
+  await signIn(page, 'lead');
+  await expect(page.getByRole('navigation', { name: 'Members area' }).getByRole('link', { name: /^Groups/ })).toHaveAccessibleName(/1 asking to join$/);
+  await page.evaluate(() => localStorage.clear());
+  await signIn(page, 'admin');
+  const requests = page.getByRole('navigation', { name: 'Running the site' }).getByRole('link', { name: /^Requests/ });
+  await expect(requests.locator('.m-badge'), 'not before the two-step code').toHaveCount(0);
+  await unlock(page);
+  await expect(requests).toHaveAccessibleName(/3 waiting$/);
+  await requests.click();
+  await checkAccessible(page);
+  await checkFits(page);
+  await page.getByRole('button', { name: 'Not now' }).click();
+  await expect(requests).toHaveAccessibleName(/2 waiting$/);
+});
+
 test('the menu shows where you are and never covers the end of a page', async ({ page }) => {
   await signIn(page);
   const menu = page.getByRole('navigation', { name: 'Members area' });
-  for (const [name, path] of [[/^Groups/, 'rota.html'], [/^(Newsletter|News)$/, 'newsletter.html'], [/^(My details|Me)$/, 'account.html']]) {
+  for (const [name, path] of [[/^Groups/, 'rota.html'], [/^(Newsletter|News)/, 'newsletter.html'], [/^(My details|Me)$/, 'account.html']]) {
     await menu.getByRole('link', { name }).click();
     await page.waitForURL(`**/${path}`);
     await expect(menu.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
