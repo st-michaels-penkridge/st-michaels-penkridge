@@ -1,19 +1,19 @@
 ---
 // Every members page is this one, with a different `page`. src/scripts/members/app.js draws what's inside, once it knows who is signed in.
 import '../styles/members.css';
-import { Image } from 'astro:assets';
-import blossom from '../assets/photos/tower-blossom.jpg';
 import Layout from '../layouts/Layout.astro';
 import { church } from '../lib/church';
+import { photos } from '../lib/photos';
+import Slot from './Slot.astro';
 
 interface Props {
   title: string;
-  page: 'home' | 'rota' | 'editor' | 'people' | 'account';
+  page: 'home' | 'mine' | 'rota' | 'suggest' | 'newsletter' | 'account' | 'requests' | 'editor' | 'people';
 }
 const { title, page } = Astro.props;
 ---
 
-<Layout {title} description={`The members area for people on the rotas at ${church.name}, Penkridge.`} hidden bare>
+<Layout {title} description={`The members area for groups, rotas and the newsletter at ${church.name}, Penkridge.`} hidden bare>
   <div id="members-app" data-page={page}>
     <main class="wrap m-loading" id="main">
       <h1>Members area</h1>
@@ -22,11 +22,13 @@ const { title, page } = Astro.props;
     </main>
   </div>
   <template id="members-photo">
-    <div class="m-photo ink">
-      <Image src={blossom} alt="" widths={[600, 1000, 1600]} sizes="(min-width: 60rem) 50vw, 100vw" quality={70} loading="eager" />
-      <p>{church.shortName}</p>
-      <p>Members area for the church family</p>
+    <div class="m-photo coming">
+      <Slot want={photos.members.want} />
     </div>
+  </template>
+  <!-- A group's own photo, by its address -->
+  <template id="group-photo-av">
+    <div class="m-group-photo coming"><Slot want={photos.avDesk.want} /></div>
   </template>
   <footer class="m-foot m-no-print">
     <div class="wrap">

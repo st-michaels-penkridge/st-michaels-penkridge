@@ -1,15 +1,15 @@
 ---
-import crocuses from '../assets/photos/churchyard-crocus.webp';
 import Closing from '../components/Closing.astro';
 import Map from '../components/Map.astro';
 import More from '../components/More.astro';
 import PageHead from '../components/PageHead.astro';
 import Layout from '../layouts/Layout.astro';
 import { church } from '../lib/church';
+import { photos } from '../lib/photos';
 ---
 
 <Layout title="Visit" description="How to find St Michael and All Angels, Penkridge: the address, a map and directions, getting here by train, and the parish office.">
-  <PageHead title="Visit" lead="St Michael's is on St Michael's Square in the centre of Penkridge, a short walk from the railway station." photo={crocuses} />
+  <PageHead title="Visit" lead="St Michael's is on St Michael's Square in the centre of Penkridge, a short walk from the railway station." photo={photos.visit} />
 
   <section class="section">
     <div class="wrap split">

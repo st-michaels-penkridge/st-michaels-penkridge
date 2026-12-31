@@ -227,7 +227,7 @@ test.describe('with motion on', () => {
   test('gliding down the Life rows opens each one under the pointer', async ({ page, isMobile }) => {
     await page.goto('/');
     const rows = page.locator('section:has(+ #first-sunday) .rows > li');
-    if (isMobile) return expect(page.locator('section:has(+ #first-sunday) .rows img').first()).toBeHidden();
+    if (isMobile) return expect(page.locator('section:has(+ #first-sunday) .rows .picture').first()).toBeHidden();
     // Its last line has just come on screen. A little further and the first Sunday swoops up over it.
     await rows.last().evaluate((el) => scrollTo({ top: el.closest('section').getBoundingClientRect().bottom + scrollY - innerHeight, behavior: 'instant' }));
     await page.waitForTimeout(900);
@@ -461,10 +461,12 @@ test.describe('moving between pages', () => {
   });
 
   test('a card grows into the page it opens', async ({ page }) => {
-    await page.goto('/sundays.html');
+    await page.goto('/messy-church.html');
+    await page.locator('[data-slider]').getByRole('button', { name: 'Previous' }).click();
+    await expect(page.locator('[data-slider] li.mid strong')).toHaveText('Sundays');
     await page.locator('[data-slider] .mid a').click();
     await expect(page.locator('.cover.photo img')).toBeVisible();
-    await page.waitForURL('**/coffee-mornings.html');
+    await page.waitForURL('**/sundays.html');
     await expect(page.locator('html')).toHaveClass(/arriving-photo/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
@@ -502,6 +504,18 @@ test('the home page film waits to be asked for when less motion is wanted', asyn
 test('sign in is one press away on every size of screen', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-header]').getByRole('link', { name: 'Members sign in' })).toBeInViewport();
+});
+
+test('no photo is used in two places', async ({ page }) => {
+  // A link to a page may show the photo its page opens with, because it grows into place there
+  const seen = {};
+  for (const path of ['/', '/sundays', '/messy-church', '/coffee-mornings', '/life-events', '/events', '/notices', '/visit', '/churchyard', '/donate', '/gallery', '/members/']) {
+    await page.goto(path);
+    const files = await page.locator('main :not(a) > img, main figure img, .m-photo img').evaluateAll((all) => all.filter((el) => !el.closest('a, [data-hero]')).map((el) => el.src.split('/').pop().split('.')[0]));
+    for (const file of files) (seen[file] ??= []).push(path);
+  }
+  expect(Object.entries(seen).filter(([, places]) => places.length > 1)).toEqual([]);
+  expect(Object.keys(seen).length, 'and there are photos to check').toBeGreaterThan(4);
 });
 
 test('a photo in the row opens large and closes again', async ({ page }) => {

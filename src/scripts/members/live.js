@@ -76,6 +76,18 @@ export function liveApi() {
       if (/signups? not allowed|not found|otp_disabled/i.test(r.error.message) || r.error.status === 422) return;
       throw friendly(r.error);
     },
+    // Whether anyone may make their own account. It stays false until the PCC has agreed the privacy notice; then turn on
+    // "Allow new users to sign up" in Supabase (Authentication, Sign In / Providers) and make this true.
+    open: false,
+    async makeAccount(name, email, newsletter) {
+      const r = await sb.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: true, data: { full_name: name, newsletter }, emailRedirectTo: new URL('./', location.href).href },
+      });
+      if (r.error && (r.error.status === 429 || /rate limit|security purposes/i.test(r.error.message)))
+        throw new Error('A link was sent a moment ago. Please wait a minute before asking for another.');
+      check(r);
+    },
     async verifyCode(email, code) {
       const r = await sb.auth.verifyOtp({ email, token: code, type: 'email' });
       if (r.error) throw new Error("That code didn't work. Check it, or ask for a new link.");
@@ -169,9 +181,63 @@ export function liveApi() {
       await sb.auth.signOut({ scope: 'local' });
     },
 
+    // Groups, asking to join one, and ideas for new ones ------------------------
+    async joinRequests() {
+      return check(await sb.from('group_requests').select('rota_id, profile_id, created_at').order('created_at'));
+    },
+    async askToJoin(rotaId) {
+      check(await sb.rpc('ask_to_join', { p_rota: rotaId }));
+    },
+    async takeBackRequest(rotaId) {
+      check(
+        await sb
+          .from('group_requests')
+          .delete()
+          .eq('rota_id', rotaId)
+          .eq('profile_id', await uid()),
+      );
+    },
+    async answerJoin(rotaId, profileId, yes) {
+      check(await sb.rpc('answer_join', { p_rota: rotaId, p_profile: profileId, p_yes: yes }));
+    },
+    async suggestions() {
+      return check(await sb.from('suggestions').select('id, profile_id, kind, name, about, can_help, status, created_at').order('created_at', { ascending: false }));
+    },
+    async suggest(d) {
+      check(await sb.rpc('suggest_group', { p_kind: d.kind, p_name: d.name, p_about: d.about, p_can_help: d.can_help }));
+    },
+    /** Yes to a rota or a club makes it, and answers with its page */
+    async answerSuggestion(id, yes) {
+      return check(await sb.rpc('answer_suggestion', { p_id: id, p_yes: yes }));
+    },
+
+    // The newsletter ------------------------------------------------------------
+    async getsNewsletter() {
+      return check(await sb.from('newsletter_signups').select('profile_id').eq('profile_id', await uid())).length > 0;
+    },
+    async setNewsletter(on) {
+      check(await sb.rpc('set_newsletter', { p_on: on }));
+    },
+    async stopNewsletter(token) {
+      check(await sb.rpc('stop_newsletter', { p_token: token }));
+    },
+    async newsletters() {
+      return check(await sb.from('newsletters').select('id, title, body, sent_at, updated_at').order('sent_at', { ascending: false, nullsFirst: true }));
+    },
+    async saveNewsletter(d) {
+      const row = { title: d.title, body: d.body };
+      check(d.id ? await sb.from('newsletters').update(row).eq('id', d.id) : await sb.from('newsletters').insert(row));
+    },
+    async deleteNewsletter(id) {
+      check(await sb.from('newsletters').delete().eq('id', id));
+    },
+    async sendNewsletter(id) {
+      return invoke('send-newsletter', { id });
+    },
+
     // Rotas -------------------------------------------------------------------
     async rotas() {
-      return check(await sb.from('rotas').select('id, slug, name, description').order('sort').order('name'));
+      return check(await sb.from('rotas').select('id, slug, name, description, kind').order('sort').order('name'));
     },
     async addRota(name, description) {
       const existing = check(await sb.from('rotas').select('slug'));
@@ -194,7 +260,7 @@ export function liveApi() {
       check(await sb.from('rotas').update({ name: d.name, description: d.description }).eq('id', id));
     },
     async rota(slug) {
-      const rota = check(await sb.from('rotas').select('id, slug, name, description').eq('slug', slug).maybeSingle());
+      const rota = check(await sb.from('rotas').select('id, slug, name, description, kind').eq('slug', slug).maybeSingle());
       if (!rota) return null;
       const since = startOfToday();
       const res = await Promise.all([

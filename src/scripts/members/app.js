@@ -1,20 +1,47 @@
 // The members area: works out who is signed in, then draws the page they asked for
 import { accountPage } from './account.js';
 import { api } from './api.js';
+import { groupsPage, suggestPage } from './groups.js';
 import { homePage } from './home.js';
+import { myRotaPage } from './my-rota.js';
+import { newsletterPage } from './newsletter.js';
 import { editorPage } from './notice-board.js';
 import { peoplePage } from './people.js';
-import { rotaPage } from './rota.js';
-import { signInPage, waitingPage } from './sign-in.js';
+import { requestsPage } from './requests.js';
+import { signInPage } from './sign-in.js';
 import { twoStepGate } from './two-step.js';
 import { act, add, clear, flash, h, say } from './ui.js';
 
+// `icon` is drawn in a 24 by 24 box. `short` is the name under it on phones, where there's less room
 const PAGES = {
-  home: { label: 'Home', href: './', draw: homePage },
-  rota: { label: 'Rotas', href: 'rota.html', draw: rotaPage },
-  editor: { label: 'Notice board', href: 'editor.html', draw: editorPage, title: 'Notice board', needs: 'editor' },
-  people: { label: 'People', href: 'people.html', draw: peoplePage, title: 'People', needs: 'admin' },
-  account: { label: 'My details', href: 'account.html', draw: accountPage, title: 'My details' },
+  home: { label: 'Home', href: './', draw: homePage, icon: 'M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5.5h4V20' },
+  mine: { label: 'My rota', href: 'my-rota.html', draw: myRotaPage, icon: 'M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8M8.5 15l2.5 2.5 4.5-4.5' },
+  rota: {
+    label: 'Groups',
+    href: 'rota.html',
+    draw: groupsPage,
+    icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 11a3 3 0 1 0-1-5.8M17.5 14.3c2.3.6 3.7 2.5 4 5.7',
+  },
+  newsletter: { label: 'Newsletter', short: 'News', href: 'newsletter.html', draw: newsletterPage, icon: 'M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5' },
+  account: {
+    label: 'My details',
+    short: 'Me',
+    href: 'account.html',
+    draw: accountPage,
+    title: 'My details',
+    icon: 'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.5 20.5c.7-4 3.5-6 7.5-6s6.8 2 7.5 6',
+  },
+  requests: { label: 'Requests', href: 'requests.html', draw: requestsPage, title: 'Requests', needs: 'admin', icon: 'M4 13h4.5l1.5 3h4l1.5-3H20M4 13l2.5-8h11L20 13v6.5H4z' },
+  editor: { label: 'Notice board', href: 'editor.html', draw: editorPage, title: 'Notice board', needs: 'editor', icon: 'M4 4.5h16v15H4zM8 9h8M8 12.5h8M8 16h5' },
+  people: {
+    label: 'People',
+    href: 'people.html',
+    draw: peoplePage,
+    title: 'People',
+    needs: 'admin',
+    icon: 'M5 3.5h14v17H5zM12 11.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4M8.3 17c.4-2 1.7-3 3.7-3s3.3 1 3.7 3',
+  },
+  suggest: { draw: suggestPage, under: 'rota' },
 };
 
 const root = document.getElementById('members-app');
@@ -23,7 +50,10 @@ const page = PAGES[root.dataset.page];
 const allowed = (item) => !item.needs || state.access[`${item.needs}_account`];
 
 export const main = h('div', { class: 'm-main' });
-export const state = { access: null, names: {}, people: [], rotas: [], signedIn: null, myId: null };
+export const state = { access: null, names: {}, people: [], rotas: [], asked: [], signedIn: null, myId: null };
+/** The groups this person is in, and whether any of them has a rota */
+export const mine = () => state.rotas.filter((group) => state.access.rotas.includes(group.id));
+export const onRota = () => mine().some((group) => group.kind === 'rota');
 export const nameOf = (id) => state.names[id] || 'Someone';
 
 /** Draw everything again, as someone new */
@@ -45,18 +75,39 @@ export function signOutButton() {
   return button;
 }
 
-function header() {
-  const links = Object.values(PAGES).filter(allowed);
-  return h(
-    'header',
-    { class: 'm-header m-no-print' },
-    h('a', { class: 'm-name', href: '/', text: "St Michael's" }),
+function icon(path) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.append(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+  svg.firstChild.setAttribute('d', path);
+  return svg;
+}
+
+// Down the side on a computer, along the bottom on a phone
+function menu() {
+  const list = (label, name, items) =>
+    items.length > 0 &&
     h(
       'nav',
-      { 'aria-label': 'Members area' },
-      links.map((item) => h('a', { href: item.href, text: item.label, 'aria-current': item === page && 'page' })),
-    ),
-    signOutButton(),
+      { class: name, 'aria-label': label },
+      items.map((item) =>
+        h(
+          'a',
+          { href: item.href, 'aria-current': (item === page || item === PAGES[page.under]) && 'page' },
+          icon(item.icon),
+          item.short ? [h('span', { class: 'm-long', text: item.label }), h('span', { class: 'm-short', text: item.short })] : item.label,
+        ),
+      ),
+    );
+  const all = Object.values(PAGES).filter((item) => item.label && allowed(item) && (item !== PAGES.mine || onRota()));
+  return h(
+    'header',
+    { class: 'm-side m-no-print' },
+    h('a', { class: 'm-name', href: './' }, "St Michael's", h('span', { text: 'Members area' })),
+    list('Members area', 'm-menu', all.filter((item) => !item.needs)),
+    list('Running the site', 'm-menu m-tools-menu', all.filter((item) => item.needs)),
+    h('div', { class: 'm-out' }, h('a', { href: '/', text: 'Church website' }), signOutButton()),
   );
 }
 
@@ -66,7 +117,7 @@ export function frame(signedIn = true, title = page.title) {
   clear(root);
   clear(main);
   if (signedIn) {
-    add(root, header(), h('main', { id: 'main', class: 'wrap' }, flash, main));
+    add(root, menu(), h('main', { id: 'main', class: 'm-page' }, flash, main));
     if (title) add(main, h('h1', { text: title }));
     return;
   }
@@ -76,9 +127,10 @@ export function frame(signedIn = true, title = page.title) {
 }
 
 async function loadBasics() {
-  const [people, rotas] = await Promise.all([api.people(), api.rotas()]);
+  const [people, rotas, asked] = await Promise.all([api.people(), api.rotas(), api.joinRequests()]);
   state.people = people;
   state.rotas = rotas;
+  state.asked = asked;
   state.names = Object.fromEntries(people.map((person) => [person.id, person.full_name || 'Unnamed member']));
 }
 
@@ -90,9 +142,13 @@ export async function route() {
     const session = await api.session();
     state.signedIn = Boolean(session);
     state.myId = session && session.id;
+    // The link at the foot of a newsletter works without signing in
+    if (!session && page === PAGES.newsletter && new URLSearchParams(location.search).get('stop')) {
+      frame(false);
+      return newsletterPage();
+    }
     if (!session) return signInPage();
     state.access = await api.access();
-    if (!state.access.approved) return waitingPage();
     await loadBasics();
     frame();
     if (!allowed(page)) {

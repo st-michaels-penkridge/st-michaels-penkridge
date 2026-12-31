@@ -1,5 +1,5 @@
-// Email the admins when someone asks to join the members area.
-// The database calls this after each new request (see the join_request_emails migration).
+// Email the admins when someone asks to join the members area or a group, or sends an idea for a new one.
+// The database calls this after each of those (see the join_request_emails and groups_and_newsletter migrations).
 // It takes nothing from the caller: it only looks for requests nobody has been told about, so calling it twice does no harm.
 import { handle, HttpError, json, serviceClient, SITE_URL } from "../_shared/common.ts";
 
@@ -18,17 +18,20 @@ Deno.serve(handle(async () => {
   if (!to.length) throw new HttpError(500, "There is no admin to tell");
 
   // Mark them first, so two calls at once can't both send
-  const claimed = await db.from("access_requests").update({ told_admins: true }).eq("told_admins", false).select("id");
-  if (claimed.error) throw claimed.error;
-  const ids = claimed.data.map((r) => r.id);
-  if (!ids.length) return json({ ok: true, told: 0 });
+  const claimed: { table: string; key: string; ids: string[] }[] = [];
+  for (const [table, key] of [["access_requests", "id"], ["group_requests", "profile_id"], ["suggestions", "id"]]) {
+    const rows = await db.from(table).update({ told_admins: true }).eq("told_admins", false).select(key);
+    if (rows.error) throw rows.error;
+    // deno-lint-ignore no-explicit-any
+    if (rows.data.length) claimed.push({ table, key, ids: rows.data.map((r: any) => r[key]) });
+  }
+  if (!claimed.length) return json({ ok: true, told: 0 });
 
   // No names or messages in the email: those stay in the members area
-  const who = ids.length === 1 ? "Someone has" : `${ids.length} people have`;
   const text = [
-    `${who} asked to join the members area.`,
+    "Someone has asked to join, or sent an idea for a new group.",
     "",
-    `See who, and invite or decline them, here: ${SITE_URL}/members/people.html`,
+    `See it and answer it here: ${SITE_URL}/members/requests.html`,
     "",
     "You get this email because you are an admin of the St Michael's members area.",
   ].join("\n");
@@ -38,13 +41,13 @@ Deno.serve(handle(async () => {
     fetch(RESEND_API_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: MAIL_FROM, to: [email], subject: "Someone is asking to join the members area", text }),
+      body: JSON.stringify({ from: MAIL_FROM, to: [email], subject: "The members area has something for you to answer", text }),
     }).then((r) => r.ok, () => false)
   ));
   if (!sent.includes(true)) {
     // Nobody heard, so the next request tries these again
-    await db.from("access_requests").update({ told_admins: false }).in("id", ids);
+    for (const { table, key, ids } of claimed) await db.from(table).update({ told_admins: false }).in(key, ids);
     throw new HttpError(502, "The email could not be sent");
   }
-  return json({ ok: true, told: ids.length });
+  return json({ ok: true, told: claimed.reduce((n, c) => n + c.ids.length, 0) });
 }));

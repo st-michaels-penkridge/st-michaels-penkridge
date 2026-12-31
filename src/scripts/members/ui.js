@@ -138,6 +138,17 @@ export function section(title, note) {
   if (note) add(s, h('p', { class: 'm-help', text: note }));
   return s;
 }
+/** A list split by hairlines: what something is, a line about it, then what you can do */
+export function rows(items) {
+  return h('ul', { class: 'm-rows' }, items);
+}
+export function row(title, note, ...rest) {
+  return h('li', null, h('div', { class: 'm-row-words' }, h('h3', { text: title }), note && h('p', { text: note })), rest);
+}
+/** The one or two lines that open a page */
+export function intro(title, lead) {
+  return h('div', { class: 'm-hello' }, h('h1', { text: title }), lead && h('p', { class: 'lead', text: lead }));
+}
 export function empty(text) {
   return h('p', { class: 'm-empty', text });
 }

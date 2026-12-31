@@ -1,4 +1,4 @@
-// For admins: invites, requests, members, rotas and recent changes
+// For admins: invites, members, new rotas and recent changes
 import { api } from './api.js';
 import { main, nameOf, route, state } from './app.js';
 import { act, add, button, confirmButton, empty, field, h, input, say, section, TZ } from './ui.js';
@@ -39,7 +39,7 @@ export async function peoplePage() {
       ? h(
           'fieldset',
           { class: 'm-fieldset' },
-          h('legend', { text: 'Put them on these teams (optional)' }),
+          h('legend', { text: 'Put them in these groups (optional)' }),
           boxes.map((b) => h('label', { class: 'm-check' }, b.el, ` ${b.name}`)),
         )
       : null,
@@ -61,66 +61,18 @@ export async function peoplePage() {
           : `Invite sent to ${em.value.trim()}.`,
         'ok',
       );
+      history.replaceState(null, '', location.pathname);
       route();
     }),
   );
   add(inviteSection, inviteForm);
 
-  if (requests.length) {
-    const s0 = section('Asking to join');
-    add(
-      s0,
-      h(
-        'ul',
-        { class: 'm-items' },
-        requests.map((q) =>
-          h(
-            'li',
-            { class: 'm-item' },
-            h(
-              'div',
-              { class: 'm-item-date' },
-              h('strong', { text: 'Asked' }),
-              h('span', { text: new Date(q.created_at).toLocaleDateString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short' }) }),
-            ),
-            h(
-              'div',
-              { class: 'm-item-body' },
-              h('h3', { text: q.full_name }),
-              h('p', { text: q.email }),
-              q.message ? h('p', { class: 'm-note', text: `“${q.message}”` }) : null,
-            ),
-            h(
-              'div',
-              { class: 'm-row' },
-              h('button', {
-                type: 'button',
-                class: 'button slim',
-                text: 'Invite',
-                onclick() {
-                  nm.value = q.full_name;
-                  em.value = q.email;
-                  reqId = q.id;
-                  inviteSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  nm.focus();
-                },
-              }),
-              confirmButton(
-                'Decline',
-                'Yes, decline',
-                async () => {
-                  await api.declineRequest(q.id);
-                  say('Request declined and deleted.', 'ok');
-                  route();
-                },
-                'button quiet',
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    add(main, s0);
+  // "Invite" on the Requests page opens this one with the form filled in
+  const asked = requests.find((q) => q.id === new URLSearchParams(location.search).get('invite'));
+  if (asked) {
+    nm.value = asked.full_name;
+    em.value = asked.email;
+    reqId = asked.id;
   }
   add(main, inviteSection);
 
@@ -141,7 +93,7 @@ export async function peoplePage() {
           h(
             'tr',
             null,
-            ['Name', 'Email', 'Phone', 'Teams', 'Actions'].map((x) => h('th', { scope: 'col', text: x })),
+            ['Name', 'Contact', 'Groups', 'Actions'].map((x) => h('th', { scope: 'col', text: x })),
           ),
         ),
         h(
@@ -151,8 +103,8 @@ export async function peoplePage() {
             const c = byId[p.id] || {};
             const self = p.id === state.myId;
             const acts = h('div', { class: 'm-row' });
-            // An admin can already do what an editor can
-            if (!p.is_admin) {
+            // An admin can already do what an editor can, and someone nobody has let in yet can't be either
+            if (!p.is_admin && p.approved) {
               add(
                 acts,
                 confirmButton(
@@ -172,19 +124,20 @@ export async function peoplePage() {
                 ),
               );
             }
-            add(
-              acts,
-              confirmButton(
-                p.is_admin ? 'Remove admin' : 'Make admin',
-                p.is_admin ? 'Yes, remove admin' : 'Yes, make admin',
-                async () => {
-                  await api.setAdmin(p.id, !p.is_admin);
-                  say(p.is_admin ? `${p.full_name} is no longer an admin.` : `${p.full_name} is now an admin. They'll need to set up two-step sign-in.`, 'ok');
-                  route();
-                },
-                'button quiet',
-              ),
-            );
+            if (p.approved)
+              add(
+                acts,
+                confirmButton(
+                  p.is_admin ? 'Remove admin' : 'Make admin',
+                  p.is_admin ? 'Yes, remove admin' : 'Yes, make admin',
+                  async () => {
+                    await api.setAdmin(p.id, !p.is_admin);
+                    say(p.is_admin ? `${p.full_name} is no longer an admin.` : `${p.full_name} is now an admin. They'll need to set up two-step sign-in.`, 'ok');
+                    route();
+                  },
+                  'button quiet',
+                ),
+              );
             if (!self) {
               add(
                 acts,
@@ -208,11 +161,14 @@ export async function peoplePage() {
                 { 'data-label': 'Name' },
                 h('strong', { text: p.full_name || 'No name yet' }),
                 (p.is_admin || p.is_editor) && h('span', { class: 'm-tag', text: p.is_admin ? 'Admin' : 'Editor' }),
-                p.approved ? null : h('span', { class: 'm-tag', text: 'Not approved' }),
+                p.approved ? null : h('span', { class: 'm-tag', text: 'Not in a group yet' }),
               ),
-              h('td', { 'data-label': 'Email' }, c.email ? h('a', { href: `mailto:${c.email}`, text: c.email }) : ''),
-              h('td', { 'data-label': 'Phone', text: c.phone || '' }),
-              h('td', { 'data-label': 'Teams', text: (teamsOf[p.id] || []).join(', ') || 'None' }),
+              h(
+                'td',
+                { 'data-label': 'Contact' },
+                h('span', { class: 'm-contact' }, c.email && h('a', { href: `mailto:${c.email}`, text: c.email }), c.phone && h('a', { href: `tel:${c.phone.replace(/\s/g, '')}`, text: c.phone })),
+              ),
+              h('td', { 'data-label': 'Groups', text: (teamsOf[p.id] || []).join(', ') || 'None' }),
               h('td', { 'data-label': '' }, acts),
             );
           }),
@@ -230,22 +186,8 @@ export async function peoplePage() {
   );
   add(main, s2);
 
-  // Rotas
-  const s3 = section('Rotas');
-  add(
-    s3,
-    h(
-      'ul',
-      { class: 'm-rotas' },
-      state.rotas.map((r) =>
-        h(
-          'li',
-          null,
-          h('a', { href: `rota.html?rota=${encodeURIComponent(r.slug)}` }, h('strong', { text: r.name }), h('span', { text: r.description || '' })),
-        ),
-      ),
-    ),
-  );
+  // A new rota
+  const s3 = section('Add a rota');
   const rn = input({ maxlength: '60', required: true, placeholder: 'For example: Readers' });
   const rd = input({ maxlength: '300' });
   const addR = button('Add the rota', 'button slim');
@@ -332,6 +274,9 @@ function describe(x) {
     'rota_members:insert': 'added someone to a team',
     'rota_members:update': 'changed a team',
     'rota_members:delete': 'took someone off a team',
+    'newsletters:insert': 'wrote a newsletter',
+    'newsletters:update': 'changed or sent a newsletter',
+    'newsletters:delete': 'removed a newsletter',
     'profiles:invited': `invited ${who}`,
     'profiles:approved': `approved ${who}`,
     'profiles:removed': 'removed a member',

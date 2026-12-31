@@ -2,22 +2,17 @@
 // Church photos circle slowly round the two ways to give on a tilted path,
 // smallest at the top left and largest at the bottom right.
 import { Image } from 'astro:assets';
-import angels from '../../assets/photos/angel-window.webp';
-import altar from '../../assets/photos/bishop-at-altar.webp';
-import crocuses from '../../assets/photos/churchyard-crocus.webp';
-import spring from '../../assets/photos/churchyard-spring.webp';
-import window from '../../assets/photos/east-window.webp';
-import blossom from '../../assets/photos/tower-blossom.jpg';
-import sunset from '../../assets/photos/tower-sunset.webp';
 import { church } from '../../lib/church';
+import { photos } from '../../lib/photos';
+import Slot from '../Slot.astro';
 
-const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
+const ring = [photos.organ, photos.roof, photos.windows, photos.candles, photos.flowers, photos.tower, photos.graves];
 ---
 
 <section id="give">
   <div class="stage" data-stage>
     <ul class="orbit plain" aria-hidden="true" data-orbit>
-      {photos.map((src) => <li><Image {src} alt="" width={240} height={300} fit="cover" /></li>)}
+      {ring.map(({ src, want }) => <li>{src ? <Image {src} alt="" width={240} height={300} fit="cover" /> : <div class="coming"><Slot {want} /></div>}</li>)}
     </ul>
     <div class="wrap">
       <h2 data-rise>Help keep St&nbsp;Michael's open</h2>
@@ -145,7 +140,14 @@ const photos = [altar, blossom, angels, crocuses, window, spring, sunset];
   .stage { position: relative; display: grid; align-content: center; min-height: calc(100 * var(--svh) - 4.75rem); padding-block: calc(var(--size) * 1.5 + 2rem); }
   .orbit { position: absolute; top: 50%; left: 50%; margin: 0; }
   .orbit li { position: absolute; top: calc(var(--size) * -0.625); left: calc(var(--size) / -2); width: var(--size); box-shadow: 0 0.6rem 1.5rem rgb(0 0 0 / 0.28), 0 0.15rem 0.4rem rgb(0 0 0 / 0.16); will-change: transform; }
-  .orbit img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .orbit .coming { background: linear-gradient(var(--shade) 0 0), var(--paper); }
+  .orbit :is(img, .coming) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  /* Too small for all the words: just what the photo will show, and on a phone only the picture sign */
+  .orbit li { container-type: inline-size; }
+  .orbit :global(.slot) { padding: 0; }
+  .orbit :global(.slot > span), .orbit :global(.slot > b) { display: none; }
+  .orbit :global(.slot svg) { margin: 0; }
+  @container (min-width: 4.5rem) { .orbit :global(.slot > b) { display: block; margin-top: 0.25rem; } }
   /* Narrow enough to leave a photo's width clear on both sides */
   .wrap { position: relative; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1.25rem; width: min(46rem, 100% - var(--size) * 2.4 - 2.5rem); padding-inline: 0; text-align: center; }
   .wrap .small { max-width: 36ch; text-wrap: balance; }

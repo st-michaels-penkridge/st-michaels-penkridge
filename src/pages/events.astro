@@ -1,10 +1,10 @@
 ---
-import blossom from '../assets/photos/tower-blossom.jpg';
 import More from '../components/More.astro';
 import PageHead from '../components/PageHead.astro';
 import Layout from '../layouts/Layout.astro';
 import { church } from '../lib/church';
 import { eventList, orEmpty, readEvents } from '../lib/live';
+import { photos } from '../lib/photos';
 
 const year = [
   { name: 'Winter', dates: ['6 January, Epiphany', '2 February, Candlemas'] },
@@ -17,7 +17,7 @@ const year = [
 ---
 
 <Layout title="What's on" description="Sunday worship, Messy Church, coffee mornings and the main dates of the church year at St Michael and All Angels, Penkridge.">
-  <PageHead title="What's on" lead="Services, gatherings and dates for your diary." photo={blossom} />
+  <PageHead title="What's on" lead="Services, gatherings and dates for your diary." photo={photos.whatsOn} />
 
   <section class="section">
     <div class="wrap stack">

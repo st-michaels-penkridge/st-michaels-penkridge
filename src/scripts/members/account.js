@@ -1,6 +1,6 @@
 // My details, two-step sign-in, and a person's own data
 import { api } from './api.js';
-import { frame, main, route, state } from './app.js';
+import { frame, main, onRota, route, state } from './app.js';
 import { aboutApp, getApp, role, tools, twoStepGate } from './two-step.js';
 import { act, add, button, clear, download, field, h, input, say, section } from './ui.js';
 
@@ -39,6 +39,21 @@ export async function accountPage() {
   );
   add(s1, f);
   add(main, s1);
+
+  // The newsletter
+  const letters = section('What we send you');
+  const news = input({ type: 'checkbox', checked: await api.getsNewsletter() });
+  news.addEventListener('change', async () => {
+    try {
+      await api.setNewsletter(news.checked);
+      say(news.checked ? "You're on the list for the newsletter." : "Stopped. You won't get any more.", 'ok');
+    } catch (error) {
+      news.checked = !news.checked;
+      say(error.message, 'error');
+    }
+  });
+  add(letters, h('label', { class: 'm-check' }, news, ' The newsletter'), onRota() && h('p', { class: 'm-help', text: "You also get a reminder in the week before each date you're down for." }));
+  add(main, letters);
 
   // Two-step sign-in
   const s2 = section('Two-step sign-in');
@@ -145,7 +160,7 @@ export async function accountPage() {
   add(
     s3,
     h('p', {
-      text: "We keep your name, your email address, your phone number if you've added one, which teams you're on, your rota dates and your away dates. Nothing else.",
+      text: "We keep your name, your email address, your phone number if you've added one, which groups you're in or have asked to join, your rota dates and away dates, ideas you've sent, and whether you get the newsletter. Nothing else.",
     }),
   );
   const dl = h('button', { type: 'button', class: 'button quiet', text: 'Download my data' });

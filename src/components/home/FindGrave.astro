@@ -1,11 +1,11 @@
 ---
 import { Image } from 'astro:assets';
-import crocuses from '../../assets/photos/churchyard-crocus.webp';
+import { photos } from '../../lib/photos';
 import GraveSearch from '../GraveSearch.astro';
 ---
 
 <section class="backed">
-  <Image class="photo" src={crocuses} alt="" widths={[600, 1000, 1600]} sizes="max(100vw, 150vh)" quality={70} data-drift />
+  <Image class="photo" src={photos.findGrave.src!} alt="" widths={[600, 1000, 1600]} sizes="max(100vw, 150vh)" quality={70} data-drift />
   <div class="wrap">
     <div class="card stack" data-rise>
       <h2>Find a grave</h2>

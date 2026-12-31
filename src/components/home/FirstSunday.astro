@@ -1,21 +1,21 @@
 ---
-import Slot from './Slot.astro';
+import { photos } from '../../lib/photos';
+import Slot from '../Slot.astro';
 
 // The morning in three moments. The screen holds still while you scroll, and each swoops up from the bottom over the last.
 // The first is a photo that fills the screen and also
 // carries the heading. The others are half photo and half plain white, so the section stays calm.
-// Each photo is still to come: the church door on a Sunday, the church full on a Sunday, people talking after the service.
 const moments = [
-  { time: 'Before 10:30', title: 'Come in', words: 'Find a seat wherever you like. Someone will usually say hello.' },
-  { time: '10:30', title: 'Holy Communion', words: 'The service follows Common Worship, with the organ and hymns. All the words are on the screens, and everyone is welcome to come up to the rail, for communion or a blessing.' },
-  { time: 'By 12', title: 'Stay for a chat', words: 'It usually finishes between 11:30 and 12. Stay and talk if you like, or slip away quietly.' },
+  { time: 'Before 10:30', title: 'Come in', photo: photos.door, words: 'Find a seat wherever you like. Someone will usually say hello.' },
+  { time: '10:30', title: 'Holy Communion', photo: photos.full, words: 'The service follows Common Worship, with the organ and hymns. All the words are on the screens, and everyone is welcome to come up to the rail, for communion or a blessing.' },
+  { time: 'By 12', title: 'Stay for a chat', photo: photos.chat, words: 'It usually finishes between 11:30 and 12. Stay and talk if you like, or slip away quietly.' },
 ];
 ---
 
 <ol class="plain" id="first-sunday">
   {moments.map((moment, i) => (
     <li data-moment data-stays={i === 0} class:list={i === 0 ? ['first', 'ink'] : ['halves']}>
-      <div class="coming">{i > 0 && <Slot />}</div>
+      <div class="coming">{i > 0 && <Slot want={moment.photo.want} />}</div>
       <div class="wrap">
         {i === 0 && (
           <div class="intro">
@@ -24,7 +24,7 @@ const moments = [
             <p class="actions"><a href="/sundays.html">More about Sundays</a> <a href="/sundays.html#third-sunday">Children and the third Sunday</a></p>
           </div>
         )}
-        {i === 0 && <Slot />}
+        {i === 0 && <Slot want={moment.photo.want} />}
         <div>
           <p class="time">{moment.time}</p>
           <h3>{moment.title}</h3>
@@ -94,7 +94,7 @@ const moments = [
   ol { margin: 0; }
   li { position: sticky; top: 0; display: flex; align-items: flex-end; height: calc(100 * var(--lvh)); min-height: 34rem; overflow: hidden; isolation: isolate; background: var(--ink); }
   .halves { background: var(--paper); color: var(--ink); }
-  .coming { position: absolute; inset: 0; z-index: -2; background-image: repeating-linear-gradient(135deg, #45454c 0 14px, #3e3e45 14px 28px); }
+  .coming { position: absolute; inset: 0; z-index: -2; }
   /* A line along the top, so the edge shows as it slides up */
   .halves { border-top: 1px solid rgb(0 0 0 / 0.15); }
 
@@ -123,7 +123,7 @@ const moments = [
   /* The photo is the top of the screen on a phone, and takes whatever room the words leave. On a wide screen it is one
      side, then the other. */
   .halves { flex-direction: column; align-items: stretch; height: auto; min-height: calc(100 * var(--lvh)); }
-  .halves .coming { position: relative; flex: 1 0 9rem; display: grid; place-items: center; padding-top: 4rem; color: var(--paper); }
+  .halves .coming { position: relative; flex: 1 0 9rem; display: grid; place-items: center; padding-top: 4rem; }
   .halves .wrap { flex: none; align-self: auto; padding-top: 2.5rem; }
   @media (min-width: 60rem), (orientation: landscape) {
     .halves { flex-direction: row; }

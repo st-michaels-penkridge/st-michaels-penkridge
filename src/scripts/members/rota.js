@@ -1,37 +1,13 @@
-// One rota: who is on when. Leads also get the tools to run it
+// One group: who is on when, and who is in it. Leads also get the tools to run it
 import { api } from './api.js';
-import { main, nameOf, state } from './app.js';
+import { main, nameOf, onRota, state } from './app.js';
+import { joinButton, joinRequests } from './groups.js';
 import { act, add, button, clear, confirmButton, dayLong, dayShort, empty, field, h, input, say, section, time, today, ymd, TZ } from './ui.js';
 
 export async function rotaPage() {
-  let slug = new URLSearchParams(location.search).get('rota');
-  if (!slug) {
-    if (state.rotas.length === 1) slug = state.rotas[0].slug;
-    else {
-      add(main, h('h1', { text: 'Rotas' }));
-      const s = h('section', { class: 'm-section' });
-      if (!state.rotas.length) add(s, empty('There are no rotas yet.'));
-      add(
-        s,
-        h(
-          'ul',
-          { class: 'm-rotas' },
-          state.rotas.map((r) =>
-            h(
-              'li',
-              null,
-              h('a', { href: `rota.html?rota=${encodeURIComponent(r.slug)}` }, h('strong', { text: r.name }), h('span', { text: r.description || '' })),
-            ),
-          ),
-        ),
-      );
-      add(main, s);
-      return;
-    }
-  }
-  const data = await api.rota(slug);
+  const data = await api.rota(new URLSearchParams(location.search).get('rota'));
   if (!data) {
-    add(main, h('div', { class: 'm-card' }, h('h1', { text: 'Rota not found' }), h('a', { href: 'rota.html', text: 'See all rotas' })));
+    add(main, h('h1', { text: 'Group not found' }), h('p', null, h('a', { href: 'rota.html', text: 'See all groups' })));
     return;
   }
   drawRota(data);
@@ -57,31 +33,34 @@ function drawRota(data) {
   }
 
   clear(main);
-  const head = h(
-    'div',
-    { class: 'm-rota-head' },
-    h('div', null, h('h1', { text: rota.name }), rota.description ? h('p', { class: 'm-help', text: rota.description }) : null),
+  const club = rota.kind === 'club';
+  const photo = document.getElementById(`group-photo-${rota.slug}`)?.content.cloneNode(true);
+  add(
+    main,
     h(
       'div',
-      { class: 'm-row m-no-print' },
-      h('button', {
-        type: 'button',
-        class: 'button quiet',
-        text: 'Print',
-        onclick() {
-          window.print();
-        },
-      }),
-      state.rotas.length > 1 ? h('a', { class: 'button quiet', href: 'rota.html', text: 'All rotas' }) : null,
+      { class: 'm-rota-head' },
+      h(
+        'div',
+        { class: 'm-hello' },
+        h('p', { class: 'm-no-print' }, h('a', { href: 'rota.html', text: 'All groups' })),
+        h('h1', { text: rota.name }),
+        rota.description && h('p', { class: 'lead', text: rota.description }),
+        !onTeam && joinButton(rota),
+      ),
+      photo,
     ),
   );
-  add(main, head);
+  // Who is in a group is for the people in it
+  if (!onTeam && !a.admin) return;
 
-  if (!data.positions.length) add(main, empty(`This rota has no jobs yet.${isLead ? ' Add one below.' : ''}`));
-  if (!data.services.length) add(main, empty(`No dates yet.${isLead ? ' Add some below.' : ''}`));
+  const asking = isLead ? state.asked.filter((request) => request.rota_id === rota.id) : [];
+  if (asking.length) add(main, add(section('Asking to join'), joinRequests(asking)));
+
+  if (!club && !data.positions.length) add(main, empty(`This rota has no jobs yet.${isLead ? ' Add one below.' : ''}`));
+  else if (!club && !data.services.length) add(main, empty(`No dates yet.${isLead ? ' Add some below.' : ''}`));
 
   if (data.positions.length && data.services.length) {
-    add(main, h('p', { class: 'm-help m-no-print', text: "Your dates are highlighted. “Needs cover” means that person can't make it." }));
     const table = h(
       'table',
       { class: 'm-rota' },
@@ -101,7 +80,19 @@ function drawRota(data) {
         data.services.map((sv) => serviceRow(sv)),
       ),
     );
-    add(main, h('div', { class: 'm-table-wrap' }, table));
+    add(
+      main,
+      add(
+        section("Who's on"),
+        h('div', { class: 'm-table-wrap' }, table),
+        h(
+          'div',
+          { class: 'm-row m-no-print' },
+          h('button', { type: 'button', class: 'button ghost', text: 'Print the rota', onclick: () => window.print() }),
+          onTeam && onRota() && h('a', { href: 'my-rota.html', text: 'See only my dates' }),
+        ),
+      ),
+    );
   }
 
   function serviceRow(sv) {
@@ -195,9 +186,6 @@ function drawRota(data) {
           );
         }
       }
-      if (isLead && !awayOn(x.profile_id, sv.starts_at)) {
-        /* fine */
-      }
       if (isLead && awayOn(x.profile_id, sv.starts_at)) add(chip, h('span', { class: 'm-tag', text: 'Away' }));
       if (isLead) {
         const rm = h('button', {
@@ -257,7 +245,19 @@ function drawRota(data) {
   }
 
   if (isLead) add(main, leadTools(data, reload));
-  else add(main, h('p', { class: 'm-help', text: "Can't make one of your dates? Press “I can't make this” beside it on the Home page." }));
+  else if (data.team.length)
+    add(
+      main,
+      add(
+        section("Who's in it"),
+        h('p', {
+          text: data.team
+            .map((t) => nameOf(t.profile_id) + (t.is_lead ? ' (leads it)' : ''))
+            .sort()
+            .join(', '),
+        }),
+      ),
+    );
 }
 
 function leadTools(data, reload) {
@@ -266,7 +266,8 @@ function leadTools(data, reload) {
   const wrap = h('div', { class: 'm-tools m-no-print' });
 
   // Add dates
-  const s1 = section('Add dates', 'For the rota lead');
+  const club = rota.kind === 'club';
+  const s1 = section('Add dates');
   const weeks = h(
     'select',
     null,
@@ -315,10 +316,10 @@ function leadTools(data, reload) {
     }),
   );
   add(s1, f1, f2);
-  add(wrap, s1);
+  if (!club) add(wrap, s1);
 
   // Team
-  const s2 = section('The team');
+  const s2 = section(club ? 'People' : 'The team');
   api
     .contacts()
     .then((cs) => {
@@ -327,7 +328,7 @@ function leadTools(data, reload) {
         byId[c.profile_id] = c;
       });
       const rows = data.team.slice().sort((x, y) => nameOf(x.profile_id).localeCompare(nameOf(y.profile_id)));
-      if (!rows.length) add(s2, empty('Nobody on this team yet.'));
+      if (!rows.length) add(s2, empty('Nobody in it yet.'));
       add(
         s2,
         h(
@@ -463,15 +464,15 @@ function leadTools(data, reload) {
     ),
   );
   add(s3, fj);
-  add(wrap, s3);
+  if (!club) add(wrap, s3);
 
   // Name and description
-  const s4 = section('About this rota');
+  const s4 = section('About this group');
   const rn = input({ value: rota.name, maxlength: '60', required: true });
   const rd = h('textarea', { rows: '2', maxlength: '300' });
   rd.value = rota.description || '';
   const saveR = button('Save', 'button quiet');
-  const fr = h('form', { class: 'm-form' }, field('Name', rn), field('What the team does', rd), saveR);
+  const fr = h('form', { class: 'm-form' }, field('Name', rn), field('What it does', rd), saveR);
   fr.addEventListener(
     'submit',
     act(
