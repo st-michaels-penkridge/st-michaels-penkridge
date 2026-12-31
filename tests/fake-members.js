@@ -1,5 +1,5 @@
 // Stands in for src/scripts/members/live.js in the tests: the same functions, with made-up people kept in the browser.
-// Never part of the site. The tests choose who to be with localStorage 'fake-role': member, lead, editor or admin.
+// Never part of the site. The tests choose who to be with localStorage 'fake-role': member, lead, editor, admin or new (an account nobody has let in yet).
 import { slugify, startOfToday, todayISO } from '../src/scripts/members/shared.js';
 
 export function liveApi() {
@@ -41,13 +41,14 @@ export function liveApi() {
       email: `${name.toLowerCase().replace(' ', '.')}@example.org`,
       phone: i === 2 ? '07700 900123' : '',
     }));
+    people.push({ id: 'p9', full_name: 'Priya Shah', is_admin: false, is_editor: false, approved: false, email: 'priya.shah@example.org', phone: '' });
     const services = sundays(8).map((d, i) => ({
       id: `s${i + 1}`,
       starts_at: d.toISOString(),
       title: 'Holy Communion',
       notes: '',
     }));
-    const team = people.slice(1).map((p, i) => ({
+    const team = people.slice(1, 8).map((p, i) => ({
       rota_id: 'r1',
       profile_id: p.id,
       is_lead: i === 0,
@@ -64,7 +65,15 @@ export function liveApi() {
       aal2: false,
       mfaEnrolled: { p1: true },
       people,
-      rotas: [{ id: 'r1', slug: 'av', name: 'AV team', description: 'Running the words on the screens (PowerPoint) for the 10:30 service.', sort: 1 }],
+      rotas: [
+        { id: 'r1', slug: 'av', name: 'AV team', description: 'Running the words on the screens (PowerPoint) for the 10:30 service.', sort: 1, kind: 'rota' },
+        { id: 'r2', slug: 'coffee', name: 'Coffee mornings', description: 'Making tea and setting out.', sort: 2, kind: 'rota' },
+        { id: 'r3', slug: 'walking', name: 'Walking group', description: 'A gentle walk once a month.', sort: 3, kind: 'club' },
+      ],
+      asked: [{ rota_id: 'r1', profile_id: 'p1', created_at: new Date().toISOString() }],
+      ideas: [{ id: 'i1', profile_id: 'p3', kind: 'club', name: 'Bell ringing taster day', about: 'One Saturday morning to have a go.', can_help: true, status: 'new', created_at: new Date().toISOString() }],
+      news: ['p2'],
+      letters: [{ id: 'l1', title: 'January newsletter', body: 'A happy new year from everyone at St Michael\'s.\n\nCoffee mornings start again soon.', sent_at: new Date().toISOString(), updated_at: new Date().toISOString() }],
       positions: [{ id: 'pos1', rota_id: 'r1', name: 'Screens', needed: 1, sort: 1 }],
       team,
       services,
@@ -178,7 +187,7 @@ export function liveApi() {
     throw new Error("You don't have permission to do that.");
   }
   function meId() {
-    return { member: 'p3', lead: 'p2', editor: 'p5', admin: 'p1' }[db().role] || 'p3';
+    return { member: 'p3', lead: 'p2', editor: 'p5', admin: 'p1', new: 'p9' }[db().role] || 'p3';
   }
   function me() {
     const m = meId();
@@ -254,7 +263,7 @@ export function liveApi() {
       const m = me();
       return {
         signed_in: true,
-        approved: true,
+        approved: m.approved,
         admin_account: m.is_admin,
         admin: isAdmin(),
         editor_account: m.is_admin || m.is_editor,
@@ -280,6 +289,101 @@ export function liveApi() {
       changed();
     },
 
+    open: localStorage.getItem('fake-open') === 'yes',
+    async makeAccount(name, email, newsletter) {
+      await wait();
+      const s = db();
+      const person = s.people.find((p) => p.id === 'p9');
+      Object.assign(person, { full_name: name, email });
+      s.role = 'new';
+      if (newsletter) s.news.push('p9');
+      save();
+    },
+
+    async joinRequests() {
+      return copy(db().asked.filter((q) => q.profile_id === meId() || (me().approved && leads(q.rota_id))));
+    },
+    async askToJoin(rotaId) {
+      await wait();
+      db().asked.push({ rota_id: rotaId, profile_id: meId(), created_at: new Date().toISOString() });
+      changed();
+    },
+    async takeBackRequest(rotaId) {
+      db().asked = db().asked.filter((q) => q.rota_id !== rotaId || q.profile_id !== meId());
+      changed();
+    },
+    async answerJoin(rotaId, pid, yes) {
+      await wait();
+      if (!leads(rotaId)) deny();
+      const s = db();
+      const person = s.people.find((p) => p.id === pid);
+      if (yes && !person.approved && !isAdmin()) throw new Error('They are new here, so an admin has to let them in');
+      s.asked = s.asked.filter((q) => q.rota_id !== rotaId || q.profile_id !== pid);
+      if (yes) {
+        person.approved = true;
+        s.team.push({ rota_id: rotaId, profile_id: pid, is_lead: false });
+      }
+      changed();
+    },
+    async suggestions() {
+      return copy(db().ideas.filter((i) => i.profile_id === meId() || isAdmin()));
+    },
+    async suggest(d) {
+      await wait();
+      db().ideas.unshift({ id: id(), profile_id: meId(), status: 'new', created_at: new Date().toISOString(), ...d });
+      changed();
+    },
+    async answerSuggestion(iid, yes) {
+      if (!isAdmin()) deny();
+      const s = db();
+      const idea = s.ideas.find((i) => i.id === iid);
+      idea.status = yes ? 'yes' : 'no';
+      let slug = null;
+      if (yes && idea.kind !== 'other') {
+        const group = { id: id(), slug: slugify(idea.name), name: idea.name, description: idea.about, kind: idea.kind, sort: s.rotas.length + 1 };
+        s.rotas.push(group);
+        if (idea.can_help) s.team.push({ rota_id: group.id, profile_id: idea.profile_id, is_lead: true });
+        slug = group.slug;
+      }
+      changed();
+      return slug;
+    },
+
+    async getsNewsletter() {
+      return db().news.includes(meId());
+    },
+    async setNewsletter(on) {
+      const s = db();
+      s.news = s.news.filter((p) => p !== meId());
+      if (on) s.news.push(meId());
+      changed();
+    },
+    async stopNewsletter() {
+      await wait();
+    },
+    async newsletters() {
+      return copy(db().letters.filter((l) => l.sent_at || isEditor()));
+    },
+    async saveNewsletter(d) {
+      if (!isEditor()) deny();
+      const s = db();
+      if (d.id) s.letters = s.letters.map((l) => (l.id === d.id ? { ...l, ...d } : l));
+      else s.letters.unshift({ ...d, id: id(), sent_at: null, updated_at: new Date().toISOString() });
+      changed();
+    },
+    async deleteNewsletter(lid) {
+      if (!isEditor()) deny();
+      db().letters = db().letters.filter((l) => l.id !== lid);
+      changed();
+    },
+    async sendNewsletter(lid) {
+      await wait();
+      if (!isEditor()) deny();
+      db().letters.find((l) => l.id === lid).sent_at = new Date().toISOString();
+      changed();
+      return { ok: true, sent: db().news.length, missed: 0 };
+    },
+
     async requestAccess(name, email, message) {
       await wait();
       if (!name.trim()) throw new Error('Please give your name');
@@ -291,7 +395,7 @@ export function liveApi() {
     async people() {
       signedIn();
       return copy(
-        db().people.map((p) => ({
+        db().people.filter((p) => p.id === meId() || isAdmin() || (p.approved && me().approved) || db().asked.some((q) => q.profile_id === p.id && me().approved && leads(q.rota_id))).map((p) => ({
           id: p.id,
           full_name: p.full_name,
           is_admin: p.is_admin,
@@ -433,7 +537,7 @@ export function liveApi() {
       let slug = base;
       let k = 2;
       while (s.rotas.some((r) => r.slug === slug)) slug = `${base}-${k++}`;
-      const r = { id: id(), slug, name, description: description || '', sort: s.rotas.length + 1 };
+      const r = { id: id(), slug, name, description: description || '', kind: 'rota', sort: s.rotas.length + 1 };
       s.rotas.push(r);
       s.positions.push({ id: id(), rota_id: r.id, name: 'On duty', needed: 1, sort: 1 });
       changed();

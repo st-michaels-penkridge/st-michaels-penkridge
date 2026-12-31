@@ -1,6 +1,6 @@
-// Signing in, asking to join, and waiting to be approved
+// Signing in, making an account and asking to join
 import { api } from './api.js';
-import { frame, main, restart, signOutButton } from './app.js';
+import { frame, main, restart } from './app.js';
 import { act, add, button, clear, field, h, input, say } from './ui.js';
 
 const isEmail = (text) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(text);
@@ -61,14 +61,14 @@ function choices() {
   );
   show(
     'Sign in',
-    h('p', { text: 'For rotas, notices and your details. No password needed.' }),
+    h('p', { text: 'For groups, rotas and the newsletter. No password needed.' }),
     api.google && [googleButton(), h('p', { class: 'm-or', text: 'or' })],
     form,
-    h('p', { class: 'm-help' }, 'New to the members area? ', link('Ask to join', askToJoin), '. ', privacy()),
+    h('p', { class: 'm-help' }, 'New to the members area? ', api.open ? link('Make an account', makeAccount) : link('Ask to join', askToJoin), '. ', privacy()),
   );
 }
 
-function checkEmail(address) {
+function checkEmail(address, isNew = false) {
   say('');
   const code = input({ name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', required: true, class: 'm-code' });
   const go = button('Sign in');
@@ -84,7 +84,9 @@ function checkEmail(address) {
   );
   show(
     'Check your email',
-    h('p', null, 'If ', h('strong', { text: address }), ' is on our list, a sign-in link is on its way. It works once, for the next hour.'),
+    isNew
+      ? h('p', null, 'A link is on its way to ', h('strong', { text: address }), '. Open it to finish making your account. It works once, for the next hour.')
+      : h('p', null, 'If ', h('strong', { text: address }), ' is on our list, a sign-in link is on its way. It works once, for the next hour.'),
     form,
     h(
       'p',
@@ -121,6 +123,40 @@ function resendButton(address) {
   return resend;
 }
 
+function makeAccount() {
+  say('');
+  const name = input({ name: 'name', autocomplete: 'name', required: true, maxlength: '80' });
+  const email = input({ type: 'email', name: 'email', autocomplete: 'email', required: true });
+  const news = input({ type: 'checkbox', name: 'newsletter' });
+  const send = button('Make my account');
+  const form = h(
+    'form',
+    { class: 'm-form', novalidate: true },
+    field('Your name', name),
+    field('Email', email),
+    h('label', { class: 'm-check' }, news, ' Send me the church newsletter by email'),
+    send,
+  );
+  form.addEventListener(
+    'submit',
+    act(send, async () => {
+      const address = email.value.trim();
+      if (!name.value.trim()) throw new Error('Please give your name.');
+      if (!isEmail(address)) throw new Error('Please put in a full email address, like name@example.com.');
+      await api.makeAccount(name.value.trim(), address, news.checked);
+      checkEmail(address, true);
+    }),
+  );
+  show(
+    'Join us',
+    h('p', { text: "You don't need to be on a rota. Anyone can have an account." }),
+    form,
+    h('p', { class: 'm-help' }, 'We use your email to sign you in, and for the newsletter if you tick the box. ', privacy()),
+    link('I already have an account', choices),
+  );
+  name.focus();
+}
+
 function askToJoin() {
   say('');
   const name = input({ name: 'name', autocomplete: 'name', required: true, maxlength: '80' });
@@ -153,13 +189,4 @@ function askToJoin() {
     link('Back to sign in', choices),
   );
   name.focus();
-}
-
-export function waitingPage() {
-  frame(false);
-  show(
-    'Nearly there',
-    h('p', { text: "You're signed in, but the parish office hasn't approved your account yet. Once they have, the rotas will appear here." }),
-    signOutButton(),
-  );
 }

@@ -8,12 +8,12 @@ import Slot from './Slot.astro';
 
 interface Props {
   title: string;
-  page: 'home' | 'rota' | 'editor' | 'people' | 'account';
+  page: 'home' | 'mine' | 'rota' | 'suggest' | 'newsletter' | 'account' | 'requests' | 'editor' | 'people';
 }
 const { title, page } = Astro.props;
 ---
 
-<Layout {title} description={`The members area for people on the rotas at ${church.name}, Penkridge.`} hidden bare>
+<Layout {title} description={`The members area for groups, rotas and the newsletter at ${church.name}, Penkridge.`} hidden bare>
   <div id="members-app" data-page={page}>
     <main class="wrap m-loading" id="main">
       <h1>Members area</h1>
@@ -24,9 +24,11 @@ const { title, page } = Astro.props;
   <template id="members-photo">
     <div class="m-photo coming">
       <Slot want={photos.members.want} />
-      <p>{church.shortName}</p>
-      <p>Members area for the church family</p>
     </div>
+  </template>
+  <!-- A group's own photo, by its address -->
+  <template id="group-photo-av">
+    <div class="m-group-photo coming"><Slot want={photos.avDesk.want} /></div>
   </template>
   <footer class="m-foot m-no-print">
     <div class="wrap">

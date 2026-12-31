@@ -63,6 +63,7 @@ const list = {
   tombs: { want: 'The Littleton tombs in the chancel' },
   screen: { want: 'The wrought-iron chancel screen, made in 1778' },
   members: { want: 'Volunteers getting the church ready' },
+  avDesk: { want: 'The AV desk on a Sunday' },
 } satisfies Record<string, Place>;
 
 export const photos: Record<keyof typeof list, Place> = list;
