@@ -52,6 +52,15 @@ test('signs in with an emailed code and signs out', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 });
 
+test("the church's name always goes to the website's home page", async ({ page }) => {
+  await signIn(page);
+  for (const path of ['', 'newsletter.html', 'account.html']) {
+    await page.goto(`/members/${path}`);
+    await page.getByRole('link', { name: "St Michael's", exact: true }).click();
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
+  }
+});
+
 test('someone new can ask to join', async ({ page }) => {
   await usePeople(page);
   await page.goto('/members/');
