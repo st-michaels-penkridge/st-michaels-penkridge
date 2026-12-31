@@ -92,6 +92,7 @@ alter table public.suggestions enable row level security;
 alter table public.newsletter_signups enable row level security;
 alter table public.newsletters enable row level security;
 revoke all on public.group_requests, public.suggestions, public.newsletter_signups, public.newsletters from anon, authenticated;
+grant all on public.group_requests, public.suggestions, public.newsletter_signups, public.newsletters to service_role;
 
 grant select (rota_id, profile_id, created_at), delete on public.group_requests to authenticated;
 create policy "See requests you made or answer" on public.group_requests
