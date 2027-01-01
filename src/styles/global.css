@@ -79,7 +79,7 @@ b, strong { font-weight: 500; }
 a { color: inherit; text-underline-offset: 0.2em; }
 img { display: block; max-width: 100%; height: auto; }
 /* The arrows of a row of photos. Each sits over the gap between the main photo and the next one along. */
-.arrow { position: absolute; z-index: 1; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; --fill: var(--paper); --edge: inset 0 -2px 0 #77777d; border-radius: var(--corner); background: var(--fill); box-shadow: inset 0 0 0 1px #77777d, var(--edge); color: var(--ink); translate: -50% -50%; cursor: pointer; transition: background-color var(--ease); }
+.arrow { position: absolute; z-index: 1; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; --fill: var(--paper); --edge: inset 0 -2px 0 #77777d; border-radius: var(--corner); background: var(--fill); box-shadow: inset 0 0 0 1px #77777d, var(--edge); color: var(--ink); translate: -50% -50%; cursor: pointer; transition: scale var(--ease); }
 .arrow[hidden] { display: none; }
 address { font-style: normal; }
 
@@ -142,8 +142,8 @@ p.small { font-size: var(--note); }
 }
 
 /* Buttons: a small solid key that fits closely round its words, with a thin darker edge along the bottom that goes when
-   it is pressed. The second of a pair is the same key in pale grey. White on dark bands. Every one turns gold under a
-   mouse. The key is drawn by ::before, so it can be small while the area that answers a finger stays 2.75rem tall. */
+   it is pressed. The second of a pair is the same key in pale grey. White on dark bands. The key is drawn by ::before, so
+   it can be small while the area that answers a finger stays 2.75rem tall. */
 :where(button, .button, .sign-in, .tab) { border: 0; background: none; }
 .button {
   position: relative;
@@ -161,17 +161,19 @@ p.small { font-size: var(--note); }
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: color var(--ease);
 }
-.button::before { content: ""; position: absolute; inset: calc((100% - var(--tall)) / 2) 0; z-index: -1; border-radius: var(--corner); background: var(--fill); box-shadow: var(--edge); transition: background-color var(--ease); }
+.button::before { content: ""; position: absolute; inset: calc((100% - var(--tall)) / 2) 0; z-index: -1; border-radius: var(--corner); background: var(--fill); box-shadow: var(--edge); transition: inset var(--ease), border-radius var(--ease); }
 :is(.ink, .accent) .button { --fill: var(--paper); color: var(--ink); }
 .button.ghost { --fill: color-mix(in srgb, currentColor 10%, transparent); color: inherit; }
 :is(.ink, .accent) .button.ghost { --fill: #d6d6da; color: var(--ink); }
+/* Under a mouse the key grows by the same few pixels all round, and it dips when pressed. Only the key changes size: the
+   words stay sharp and nothing beside it moves. */
+.button:active, .arrow:active { --edge: inset 0 0 0 transparent; }
 /* any-hover, because a computer with a touch screen can say that its main pointer is a finger */
 @media (any-hover: hover) {
-  .button.button:not(.quiet, :disabled):hover, .arrow:hover { --fill: var(--brass); color: var(--ink); }
+  .button:not(.quiet, :disabled, :active):hover::before { inset: calc((100% - var(--tall)) / 2 - 2px) -3px; border-radius: calc(var(--corner) + 2px); }
+  .arrow:not(:active):hover { scale: 1.07; }
 }
-.button.button:not(.quiet, :disabled):active, .arrow:active { --fill: color-mix(in srgb, var(--brass) 85%, var(--ink)); --edge: inset 0 0 0 transparent; color: var(--ink); }
 
 /* A short list that opens under the button that asked for it: a tab of the menu, or Penkridge in the church's name.
    The clear strip above the card lets the mouse travel to it from the button. */
