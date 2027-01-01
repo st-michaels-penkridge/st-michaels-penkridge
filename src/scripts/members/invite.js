@@ -13,7 +13,7 @@ export function invite(asked) {
     el: input({ type: 'checkbox' }),
     name: r.name,
   }));
-  const send = button('Send the invite');
+  const send = button('Send the invite', 'button', { icon: 'send' });
   const inviteForm = h(
     'form',
     { class: 'm-form' },

@@ -1,14 +1,18 @@
 ---
 // The strip of quick facts under a page's heading, with one or two buttons beside it
+import type { Icon as Name } from '../lib/icons';
+import Icon from './Icon.astro';
+
 interface Props {
   facts: [name: string, value: string][];
 }
 const { facts } = Astro.props;
+const about: Record<string, Name> = { When: 'time', Finishes: 'time', Where: 'place', 'Who for': 'people', Cost: 'cost' };
 ---
 
 <section>
   <div class="wrap">
-    <dl class="grid">{facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+    <dl class="grid">{facts.map(([name, value]) => <div><dt>{about[name] && <Icon name={about[name]} />}{name}</dt><dd>{value}</dd></div>)}</dl>
     <div class="actions"><slot /></div>
   </div>
 </section>
@@ -17,4 +21,5 @@ const { facts } = Astro.props;
   .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 1.75rem 3rem; padding-block: 2.25rem; }
   dl { flex: 1 1 36rem; gap: 1.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
   dl > div { gap: 0.25rem; }
+  dt { display: flex; align-items: center; gap: 0.5rem; }
 </style>

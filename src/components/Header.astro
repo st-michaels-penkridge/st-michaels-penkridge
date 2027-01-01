@@ -4,6 +4,7 @@
 import cofeColour from '../assets/church-of-england-colour.svg?url';
 import cofe from '../assets/church-of-england.svg?url';
 import { church } from '../lib/church';
+import Icon from './Icon.astro';
 import { mainPages, otherPages, tabs, type Page } from '../lib/pages';
 
 // Astro.url is /visit in development and /visit.html once built
@@ -24,17 +25,15 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
         : <div data-tab>
             <button class:list={['tab', { here: pages.some(current) }]} type="button" popovertarget={`tab-${n}`}>{label}<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg></button>
             <div class="drop" id={`tab-${n}`} popover>
-              {pages.map((page) => <a href={page.href} aria-current={current(page)}>{page.label}{page.note && <small>{page.note}</small>}</a>)}
+              {pages.map((page) => <a href={page.href} aria-current={current(page)}>{page.icon && <Icon name={page.icon} />}<span>{page.label}{page.note && <small>{page.note}</small>}</span></a>)}
             </div>
           </div>)}
     </nav>
     <button class="menu-button" type="button" popovertarget="menu" aria-label="Menu"><i aria-hidden="true"></i><span>Menu</span></button>
     <a class="sign-in" href="/members/" aria-label="Members sign in">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4.5 20c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5" /></svg>
+      <Icon name="person" /><span>Sign in</span>
     </a>
-    <a class="button give" href="/donate.html">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>Give
-    </a>
+    <a class="button give" href="/donate.html"><Icon name="heart" />Give</a>
   </div>
 
   <nav class="menu ink" id="menu" popover aria-label="All pages">
@@ -42,11 +41,11 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
       <div class="bar">
         <span class="name">{church.shortName}</span>
         <span class="cofe"><img src={cofe} alt="The Church of England" width="170" height="38" /></span>
-        <button class="menu-button" type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
+        <button class="menu-button" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close"><Icon name="close" /><span>Close</span></button>
       </div>
       <div class="pages">
-        <div class="large">{mainPages.map((page) => <a href={page.href} aria-current={current(page)}>{page.label}</a>)}</div>
-        <div class="others">{otherPages.map((page) => <a href={page.href} aria-current={current(page)}>{page.label}</a>)}</div>
+        <div class="large">{mainPages.map((page) => <a href={page.href} aria-current={current(page)}>{page.icon && <Icon name={page.icon} />}{page.label}</a>)}</div>
+        <div class="others">{otherPages.map((page) => <a href={page.href} aria-current={current(page)}>{page.icon && <Icon name={page.icon} />}{page.label}</a>)}</div>
       </div>
       <p class="facts"><a href={church.phone.link}>Call {church.phone.display}</a> <span>{church.address.street}, {church.address.town} {church.address.postcode}</span> <span>{church.sunday.summary}</span></p>
     </div>
@@ -108,16 +107,16 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
   .menu a:not([aria-current], :hover) { text-decoration: none; }
 
   .tabs { display: none; gap: 0.125rem; }
-  .tab { display: flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding-inline: 1rem; border-radius: 99rem; color: inherit; font: 400 var(--small) / 1.2 var(--font); white-space: nowrap; text-decoration: none; cursor: pointer; }
-  .tab:is(:hover, [aria-current], .here), [data-tab]:has(:popover-open) .tab { --fill: color-mix(in srgb, currentColor 14%, transparent); }
-  .tab svg { transition: rotate var(--ease); }
+  .tab { display: flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding-inline: 1rem; color: inherit; font: 400 var(--small) / 1.2 var(--font); white-space: nowrap; text-decoration: none; cursor: pointer; }
+  .tab:is(:hover, [aria-current], .here), [data-tab]:has(:popover-open) .tab { box-shadow: inset 0 -2px 0 var(--brass); }
+  .tab svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: rotate var(--ease); }
   [data-tab]:has(:popover-open) svg { rotate: 180deg; }
   /* The clear strip above the card lets the mouse travel from the tab to the list */
   .drop { position: fixed; inset: var(--y, 4rem) auto auto var(--x, 50%); width: 19rem; margin: 0; padding: 0.625rem 0 0; border: 0; background: none; color: var(--ink); overflow: visible; opacity: 0; translate: 0 -0.5rem; transition: opacity 200ms ease-out, translate 300ms var(--glide), display 200ms allow-discrete, overlay 200ms allow-discrete; }
   .drop:popover-open { opacity: 1; translate: 0; }
   @starting-style { .drop:popover-open { opacity: 0; translate: 0 -0.5rem; } }
-  .drop::before { content: ""; position: absolute; inset: 0.625rem 0 0; z-index: -1; border-radius: 1.5rem; background: var(--paper); box-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 0.18), 0 0 0 1px rgb(0 0 0 / 0.06); }
-  .drop a { display: block; margin-inline: 0.5rem; padding: 0.625rem 1rem; border-radius: 1rem; font-size: var(--small); font-weight: 400; line-height: 1.35; text-decoration: none; transition: background-color var(--ease), color var(--ease); }
+  .drop::before { content: ""; position: absolute; inset: 0.625rem 0 0; z-index: -1; border-radius: calc(var(--corner) + 0.5rem); background: var(--paper); box-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 0.18), 0 0 0 1px rgb(0 0 0 / 0.06); }
+  .drop a { display: flex; gap: 0.75rem; margin-inline: 0.5rem; padding: 0.625rem 0.75rem; border-radius: var(--corner); font-size: var(--small); font-weight: 400; line-height: 1.35; text-decoration: none; transition: background-color var(--ease), color var(--ease); }
   .drop a:first-child { margin-top: 0.5rem; }
   .drop a:last-child { margin-bottom: 0.5rem; }
   .drop a[aria-current] { background: var(--shade); }
@@ -125,25 +124,23 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
   .drop small { display: block; font-size: 0.875rem; font-weight: 300; }
   .menu-button { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0; color: inherit; font: 400 var(--small) / 1.2 var(--font); cursor: pointer; }
   i { width: 1.375rem; height: 0.5rem; border-block: 1.5px solid; }
-  .give { min-height: 2.75rem; padding-inline: 1.125rem; }
-  svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .sign-in { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; --ring: currentColor; border-radius: 50%; }
+  .sign-in { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex: none; min-width: 2.75rem; min-height: 2.75rem; color: inherit; font-size: var(--small); font-weight: 400; text-decoration: none; }
+  .sign-in:hover { text-decoration: underline; }
+  .sign-in span { display: none; }
   /* No room beside the buttons at a readable size, so on phones the logo is in the menu and at the foot of the page */
   @media (max-width: 39rem) {
     header > .bar .name { margin-right: auto; }
     header > .bar .cofe { display: none; }
   }
   @media (max-width: 30rem) {
-    .bar { gap: 0.875rem; }
+    .bar { gap: 0.5rem; }
     .name { font-size: 1.125rem; }
-    .bar [aria-label="Menu"] { justify-content: center; min-width: 2.75rem; }
-    .bar [aria-label="Menu"] span { display: none; }
+    .menu-button { justify-content: center; min-width: 2.75rem; }
+    .menu-button span { display: none; }
   }
   @media (max-width: 23rem) {
-    .bar { gap: 0.5rem; }
     .name { font-size: 1rem; }
-    .give { padding-inline: 0.875rem; }
-    .give svg { display: none; }
+    .give > :global(.icon) { display: none; }
   }
 
   /* Fills the screen. The browser handles opening, closing, Escape and focus. */
@@ -164,16 +161,19 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
   :global(html:has(#menu:popover-open)) { overflow: hidden; }
   .menu > .wrap { display: grid; grid-template-rows: auto 1fr auto; min-height: 100%; padding-bottom: 2rem; }
   .pages { display: grid; gap: 2rem 2.5rem; align-content: start; padding-block: 1.5rem; }
-  .large a { display: block; padding-block: 0.25rem; font: 400 clamp(2.375rem, 5vw + 1rem, 4.75rem) / 1.08 var(--font-head); }
+  .large a { display: flex; gap: 1rem; padding-block: 0.25rem; font: 400 clamp(2.375rem, 5vw + 1rem, 4.75rem) / 1.08 var(--font-head); }
   .large a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
   .others { display: grid; justify-items: start; align-content: start; gap: 0.25rem; }
-  .others a { padding-block: 0.4rem; }
+  .others a { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.4rem; }
+  /* Level with the capitals of the first line */
+  .large :global(.icon) { width: 0.7em; height: 0.7em; margin-top: 0.19em; stroke-width: 1; }
   .facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; max-width: none; font-size: var(--small); }
 
   @media (min-width: 45rem) {
     .pages { grid-template-columns: 1.3fr 1fr; align-content: center; }
   }
   @media (max-width: 80rem) { .tab { padding-inline: 0.625rem; } }
+  @media (min-width: 82rem) { .sign-in span { display: inline; } }
   @media (min-width: 75rem) {
     .tabs { display: flex; }
     .bar [aria-label="Menu"] { display: none; }

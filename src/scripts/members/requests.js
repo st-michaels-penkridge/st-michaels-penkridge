@@ -27,7 +27,7 @@ export async function requestsPage() {
               h(
                 'div',
                 { class: 'm-actions' },
-                h('a', { class: 'button', href: `people.html?invite=${person.id}`, text: 'Invite', 'aria-label': `Invite ${person.full_name}` }),
+                h('a', { class: 'button', icon: 'next', href: `people.html?invite=${person.id}`, text: 'Invite', 'aria-label': `Invite ${person.full_name}` }),
                 confirmButton(
                   'Decline',
                   'Yes, decline',
@@ -37,6 +37,7 @@ export async function requestsPage() {
                     route();
                   },
                   'button ghost',
+                  'close',
                 ),
               ),
             ),
@@ -66,7 +67,7 @@ export async function requestsPage() {
 }
 
 function answer(idea, yes, from) {
-  const press = h('button', { type: 'button', class: yes ? 'button' : 'button ghost', text: yes ? (idea.kind === 'other' ? 'Say yes' : 'Make the group') : 'Say no' });
+  const press = h('button', { type: 'button', class: yes ? 'button' : 'button ghost', icon: yes ? 'tick' : 'close', text: yes ? (idea.kind === 'other' ? 'Say yes' : 'Make the group') : 'Say no' });
   press.addEventListener(
     'click',
     act(press, async () => {

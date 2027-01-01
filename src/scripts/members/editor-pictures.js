@@ -30,7 +30,7 @@ function pictureForm(p, onDone) {
     }
   });
 
-  const save = button(p ? 'Save changes' : 'Pin it to the notice board', 'button slim');
+  const save = button(p ? 'Save changes' : 'Pin it to the notice board', 'button slim', { icon: 'tick' });
   const f = h(
     'form',
     { class: 'm-form m-edit' },
@@ -136,6 +136,7 @@ export function picturesEditor(list) {
                 h('button', {
                   type: 'button',
                   class: 'button quiet',
+                  icon: 'edit',
                   text: 'Edit',
                   onclick() {
                     clear(li);
@@ -157,6 +158,7 @@ export function picturesEditor(list) {
                     redraw();
                   },
                   'button quiet',
+                  'remove',
                 ),
               ),
             );

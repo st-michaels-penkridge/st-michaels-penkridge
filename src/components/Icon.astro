@@ -1,0 +1,10 @@
+---
+// One icon from src/lib/icons.ts. It is always beside words that say the same, or on a button with a name of its own.
+import { icons, type Icon } from '../lib/icons';
+
+interface Props {
+  name: Icon;
+}
+---
+
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={icons[Astro.props.name]} /></svg>

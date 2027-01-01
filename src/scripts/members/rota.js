@@ -63,7 +63,7 @@ function drawRota(data) {
         h(
           'div',
           { class: 'm-row m-no-print' },
-          h('button', { type: 'button', class: 'button ghost', text: 'Print the rota', onclick: () => window.print() }),
+          h('button', { type: 'button', class: 'button ghost', icon: 'print', text: 'Print the rota', onclick: () => window.print() }),
           onTeam && onRota() && h('a', { href: 'my-rota.html', text: 'See only my dates' }),
         ),
       ),

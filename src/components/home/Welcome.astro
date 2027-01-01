@@ -1,5 +1,6 @@
 ---
 // The QR codes around Penkridge open the home page with ?welcome=1, which shows this greeting
+import Button from '../Button.astro';
 import { church } from '../../lib/church';
 ---
 
@@ -9,8 +10,8 @@ import { church } from '../../lib/church';
     <p>We'd love to see you. Holy Communion is every Sunday at {church.sunday.time}, {church.sunday.exception}.</p>
     <p>{church.address.street}, {church.address.town} {church.address.postcode}</p>
     <form class="actions" method="dialog">
-      <a class="button" href="/sundays.html">Plan a visit</a>
-      <button class="button" type="submit">Not today</button>
+      <Button href="/sundays.html">Plan a visit</Button>
+      <button class="button ghost" type="submit">Not today</button>
     </form>
   </div>
 </dialog>

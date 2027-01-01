@@ -1,36 +1,38 @@
 import { church } from './church';
+import type { Icon } from './icons';
 
 // Every public page, once. The menu, footer and sitemap are all built from this list.
 export interface Page {
   href: string;
   label: string;
+  icon?: Icon;
 }
 
 export const menu: { title: string; pages: Page[] }[] = [
   {
     title: 'Worship',
     pages: [
-      { href: '/sundays.html', label: 'Sundays' },
-      { href: '/events.html', label: "What's on" },
-      { href: '/notices.html', label: 'Notices' },
-      { href: '/life-events.html', label: 'Baptisms, weddings and funerals' },
+      { href: '/sundays.html', label: 'Sundays', icon: 'church' },
+      { href: '/events.html', label: "What's on", icon: 'calendar' },
+      { href: '/notices.html', label: 'Notices', icon: 'notice' },
+      { href: '/life-events.html', label: 'Baptisms, weddings and funerals', icon: 'rings' },
     ],
   },
   {
     title: 'Our church',
     pages: [
-      { href: '/gallery.html', label: 'History' },
-      { href: '/bygone.html', label: 'Bygone days' },
-      { href: '/churchyard.html', label: 'Find a grave' },
+      { href: '/gallery.html', label: 'History', icon: 'history' },
+      { href: '/bygone.html', label: 'Bygone days', icon: 'picture' },
+      { href: '/churchyard.html', label: 'Find a grave', icon: 'grave' },
     ],
   },
   {
     title: 'Get involved',
     pages: [
-      { href: '/visit.html', label: 'Visit' },
-      { href: '/contact.html', label: 'Contact us' },
-      { href: '/donate.html', label: 'Give' },
-      { href: '/members/', label: 'Sign in' },
+      { href: '/visit.html', label: 'Visit', icon: 'place' },
+      { href: '/contact.html', label: 'Contact us', icon: 'phone' },
+      { href: '/donate.html', label: 'Give', icon: 'heart' },
+      { href: '/members/', label: 'Sign in', icon: 'person' },
     ],
   },
 ];
@@ -54,9 +56,9 @@ export const tabs: Tab[] = [
   {
     label: 'Contact us',
     pages: [
-      { href: church.phone.link, label: `Call ${church.phone.display}`, note: 'The parish office' },
-      { href: church.links.facebook, label: 'Send a message', note: 'On our Facebook page' },
-      { href: '/contact.html', label: 'Write or visit', note: 'Our addresses and a map' },
+      { href: church.phone.link, label: `Call ${church.phone.display}`, note: 'The parish office', icon: 'phone' },
+      { href: church.links.facebook, label: 'Send a message', note: 'On our Facebook page', icon: 'message' },
+      { href: '/contact.html', label: 'Write or visit', note: 'Our addresses and a map', icon: 'post' },
     ],
   },
 ];

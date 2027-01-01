@@ -19,7 +19,7 @@ function addDates(data, reload) {
   const at = input({ type: 'time', value: '10:30', required: true });
   const title = input({ value: 'Holy Communion', maxlength: '80' });
   const skip = input({ type: 'checkbox', checked: true });
-  const go = button('Add the dates', 'button slim');
+  const go = button('Add the dates', 'button slim', { icon: 'add' });
   const last = data.services.length ? data.services[data.services.length - 1].starts_at : null;
   const fromDay = last ? new Date(new Date(last).getTime() + 86400000) : new Date();
   const f1 = h(
@@ -41,7 +41,7 @@ function addDates(data, reload) {
   const oneDay = input({ type: 'date', min: today(), required: true });
   const oneAt = input({ type: 'time', value: '10:30', required: true });
   const oneTitle = input({ value: 'Holy Communion', maxlength: '80', required: true });
-  const go2 = button('Add this date', 'button quiet');
+  const go2 = button('Add this date', 'button quiet', { icon: 'add' });
   const f2 = h(
     'form',
     { class: 'm-form' },
@@ -106,6 +106,7 @@ function team(data, reload) {
                     reload();
                   },
                   'button quiet',
+                  'remove',
                 ),
               );
             }
@@ -137,7 +138,7 @@ function team(data, reload) {
           h('option', { value: '', text: 'Choose someone…' }),
           others.map((p) => h('option', { value: p.id, text: p.full_name })),
         );
-        const addBtn = button('Add to the team', 'button slim');
+        const addBtn = button('Add to the team', 'button slim', { icon: 'add' });
         const f = h('form', { class: 'm-form m-inline-form' }, field('Add a member to the team', who), addBtn);
         f.addEventListener(
           'submit',
@@ -164,7 +165,7 @@ function jobs(data, reload) {
   data.positions.forEach((p) => {
     const nm = input({ value: p.name, maxlength: '60', required: true });
     const need = input({ type: 'number', min: '1', max: '10', value: p.needed });
-    const save = button('Save', 'button quiet');
+    const save = button('Save', 'button quiet', { icon: 'tick' });
     const f = h(
       'form',
       { class: 'm-form m-inline-form' },
@@ -179,6 +180,7 @@ function jobs(data, reload) {
           reload();
         },
         'button quiet',
+        'remove',
       ),
     );
     f.addEventListener(
@@ -196,7 +198,7 @@ function jobs(data, reload) {
   });
   const newName = input({ maxlength: '60', required: true, placeholder: 'For example: Sound desk' });
   const newNeed = input({ type: 'number', min: '1', max: '10', value: '1' });
-  const addJob = button('Add the job', 'button slim');
+  const addJob = button('Add the job', 'button slim', { icon: 'add' });
   const fj = h('form', { class: 'm-form m-inline-form' }, field('New job', newName), field('People needed', newNeed), addJob);
   fj.addEventListener(
     'submit',
@@ -219,7 +221,7 @@ function about(rota, reload) {
   const rn = input({ value: rota.name, maxlength: '60', required: true });
   const rd = h('textarea', { rows: '2', maxlength: '300' });
   rd.value = rota.description || '';
-  const saveR = button('Save', 'button quiet');
+  const saveR = button('Save', 'button quiet', { icon: 'tick' });
   const fr = h('form', { class: 'm-form' }, field('Name', rn), field('What it does', rd), saveR);
   fr.addEventListener(
     'submit',

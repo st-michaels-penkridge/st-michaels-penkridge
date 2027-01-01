@@ -10,7 +10,7 @@ const hrefOf = (group) => `rota.html?rota=${encodeURIComponent(group.slug)}`;
 /** Ask to join, or take the request back */
 export function joinButton(group) {
   const asked = state.asked.some((request) => request.rota_id === group.id && request.profile_id === state.myId);
-  const press = h('button', { type: 'button', class: asked ? 'button quiet' : 'button ghost', text: asked ? 'Take it back' : 'Ask to join', 'aria-label': `${asked ? 'Take it back: you asked to join' : 'Ask to join'} ${group.name}` });
+  const press = h('button', { type: 'button', class: asked ? 'button quiet' : 'button ghost', icon: !asked && 'add', text: asked ? 'Take it back' : 'Ask to join', 'aria-label': `${asked ? 'Take it back: you asked to join' : 'Ask to join'} ${group.name}` });
   press.addEventListener(
     'click',
     act(press, async () => {
@@ -26,7 +26,7 @@ export function joinButton(group) {
 /** People asking to join a group, for whoever may answer */
 export function joinRequests(requests) {
   const answer = (request, yes) => {
-    const press = h('button', { type: 'button', class: yes ? 'button' : 'button ghost', text: yes ? 'Let them in' : 'Not now' });
+    const press = h('button', { type: 'button', class: yes ? 'button' : 'button ghost', icon: yes ? 'tick' : 'close', text: yes ? 'Let them in' : 'Not now' });
     press.addEventListener(
       'click',
       act(press, async () => {
@@ -83,7 +83,7 @@ export async function groupsPage() {
       'section',
       { class: 'm-panel' },
       h('div', { class: 'm-row-words' }, h('h2', { class: 'm-title', text: 'Something missing?' }), h('p', { text: "Suggest a rota, a club or a group, and we'll look at it." })),
-      h('a', { class: 'button', href: 'suggest.html', text: 'Suggest a group' }),
+      h('a', { class: 'button', icon: 'next', href: 'suggest.html', text: 'Suggest a group' }),
     ),
   );
 }
@@ -100,7 +100,7 @@ export async function suggestPage() {
   const name = input({ maxlength: '60', required: true });
   const about = h('textarea', { rows: '3', maxlength: '300' });
   const help = input({ type: 'checkbox' });
-  const send = button('Send my idea');
+  const send = button('Send my idea', 'button', { icon: 'send' });
   const form = h(
     'form',
     { class: 'm-form' },

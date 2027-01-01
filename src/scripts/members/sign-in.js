@@ -49,7 +49,7 @@ export function signInPage() {
 
 function choices() {
   const email = input({ type: 'email', name: 'email', autocomplete: 'email', required: true });
-  const send = button('Email me a sign-in link');
+  const send = button('Email me a sign-in link', 'button', { icon: 'post' });
   const form = h('form', { class: 'm-form', novalidate: true }, field('Email', email), send);
   form.addEventListener(
     'submit',
@@ -163,7 +163,7 @@ function askToJoin() {
   const name = input({ name: 'name', autocomplete: 'name', required: true, maxlength: '80' });
   const email = input({ type: 'email', name: 'email', autocomplete: 'email', required: true });
   const note = h('textarea', { name: 'message', rows: '3', maxlength: '300' });
-  const send = button('Ask to join');
+  const send = button('Ask to join', 'button', { icon: 'send' });
   const form = h(
     'form',
     { class: 'm-form', novalidate: true },

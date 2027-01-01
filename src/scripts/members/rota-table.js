@@ -22,7 +22,7 @@ export function rotaTable(data, { isLead, onTeam, reload }) {
       sv.notes ? h('span', { class: 'm-what', text: sv.notes }) : null,
     );
     if (isLead) {
-      const edit = h('button', { type: 'button', class: 'button quiet m-no-print', text: 'Edit' });
+      const edit = h('button', { type: 'button', class: 'button quiet m-no-print', icon: 'edit', text: 'Edit' });
       edit.addEventListener('click', () => editService(sv, edit));
       add(th, edit);
     }
@@ -38,7 +38,7 @@ export function rotaTable(data, { isLead, onTeam, reload }) {
   function editService(sv, edit) {
     const title = input({ value: sv.title, maxlength: '80' });
     const notes = input({ value: sv.notes || '', maxlength: '300' });
-    const save = button('Save', 'button slim');
+    const save = button('Save', 'button slim', { icon: 'tick' });
     const form = h(
       'form',
       { class: 'm-form m-mini-form' },
@@ -58,6 +58,7 @@ export function rotaTable(data, { isLead, onTeam, reload }) {
                 reload();
               },
               'button quiet',
+              'remove',
             )
           : null,
       ),
@@ -130,6 +131,7 @@ export function rotaTable(data, { isLead, onTeam, reload }) {
               reload();
             },
             'button slim m-no-print',
+            'tick',
           ),
         );
       }
@@ -140,7 +142,7 @@ export function rotaTable(data, { isLead, onTeam, reload }) {
         type: 'button',
         class: 'm-x m-no-print',
         'aria-label': `Take ${nameOf(x.profile_id)} off ${dayShort(sv.starts_at)}`,
-        text: '×',
+        icon: 'close',
       });
       rm.addEventListener(
         'click',

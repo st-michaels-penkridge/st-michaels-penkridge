@@ -1,5 +1,6 @@
 ---
 // The last thing on an inner page: one action, just above the footer
+import Button from './Button.astro';
 interface Props {
   title: string;
   words?: string;
@@ -13,7 +14,7 @@ const { title, words, href, action } = Astro.props;
   <div class="wrap">
     <h2>{title}</h2>
     {words && <p>{words}</p>}
-    <a class="button" {href}>{action}</a>
+    <Button {href}>{action}</Button>
   </div>
 </section>
 

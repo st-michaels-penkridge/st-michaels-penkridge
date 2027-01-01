@@ -1,6 +1,7 @@
 ---
 // A row of other pages to look at next. Each card shows the photo its page opens with, which grows into place there.
 // It swipes, scrolls with the arrow buttons, and the middle card is the largest.
+import Icon from './Icon.astro';
 import { Image } from 'astro:assets';
 import { photos } from '../lib/photos';
 import Slot from './Slot.astro';
@@ -30,8 +31,8 @@ const cards = [
         </li>
       ))}
     </ul>
-    <button class="arrow" type="button" aria-label="Previous" data-step="-1">←</button>
-    <button class="arrow next" type="button" aria-label="Next" data-step="1">→</button>
+    <button class="arrow" type="button" aria-label="Previous" data-step="-1"><Icon name="previous" /></button>
+    <button class="arrow next" type="button" aria-label="Next" data-step="1"><Icon name="next" /></button>
   </div>
 </section>
 

@@ -1,18 +1,20 @@
 ---
 import { church } from '../lib/church';
+import Icon from './Icon.astro';
 ---
 
 <form role="search" action={church.links.gravefindr} method="get">
   <label class="small" for="grave-name">Surname, or first name and surname</label>
   <div>
     <input id="grave-name" name="q" type="search" required maxlength="100" autocomplete="off" />
-    <button class="button" type="submit">Search</button>
+    <button class="button" type="submit"><Icon name="search" />Search</button>
   </div>
   <p class="small">The search is run by Gravefindr and opens on their website.</p>
 </form>
 
 <style>
   form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; width: 100%; }
-  div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  input { flex: 1 1 14rem; min-width: 0; min-height: 3.25rem; padding-inline: 1.375rem; border: 1px solid #77777d; border-radius: 99rem; background: var(--paper); color: var(--ink); font: inherit; }
+  /* The button sits inside the box, with the same gap above, below and beside it */
+  div { --gap: calc((3rem - var(--tall)) / 2); display: flex; align-items: center; padding-right: var(--gap); border-radius: calc(var(--corner) + var(--gap)); background: var(--paper); box-shadow: inset 0 0 0 1px #77777d; }
+  input { flex: 1; min-width: 0; min-height: 3rem; padding-inline: 1rem; border: 0; border-radius: inherit; appearance: none; background: none; color: var(--ink); font: inherit; }
 </style>

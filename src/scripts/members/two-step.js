@@ -44,12 +44,12 @@ export function twoStepGate(where, after) {
           aboutApp(),
           h('p', { text: 'We suggest Google Authenticator. Get it first:' }),
           getApp(),
-          h('a', { class: 'button', href: 'account.html#two-step', text: 'Set it up' }),
+          h('a', { class: 'button', icon: 'next', href: 'account.html#two-step', text: 'Set it up' }),
         );
         return;
       }
       const code = input({ inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', class: 'm-code' });
-      const go = button(`Unlock ${state.access.admin_account ? '' : 'the '}${tools()}`);
+      const go = button(`Unlock ${state.access.admin_account ? '' : 'the '}${tools()}`, 'button', { icon: 'unlock' });
       const form = h('form', { class: 'm-form m-inline-form' }, field('Code from your authenticator app', code), go);
       form.addEventListener(
         'submit',

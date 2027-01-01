@@ -1,0 +1,18 @@
+---
+// A link that looks like a button. One that does something starts with an icon of what it does: call, find the way, send
+// a message. One that goes to a page ends with an arrow, which points down when the place is further down this page.
+import { church } from '../lib/church';
+import type { Icon as Name } from '../lib/icons';
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  ghost?: boolean;
+}
+const { href, ghost } = Astro.props;
+
+const doing: Record<string, Name> = { [church.phone.link]: 'phone', [church.links.directions]: 'place', [church.links.facebook]: 'message', '/sundays.ics': 'calendar' };
+const does = doing[href];
+---
+
+<a class:list={['button', { ghost }]} {href}>{does && <Icon name={does} />}<slot />{!does && <Icon name={href.startsWith('#') ? 'down' : 'next'} />}</a>

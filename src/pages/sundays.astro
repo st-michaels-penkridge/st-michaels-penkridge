@@ -1,4 +1,5 @@
 ---
+import Button from '../components/Button.astro';
 import Closing from '../components/Closing.astro';
 import Facts from '../components/Facts.astro';
 import More from '../components/More.astro';
@@ -14,8 +15,8 @@ import { photos } from '../lib/photos';
 
   {/* TODO: confirm service pattern, finish time and the details below with Greg */}
   <Facts facts={[['When', `Sundays at ${church.sunday.time}, ${church.sunday.exception}`], ['Finishes', 'Usually between 11:30 and 12'], ['Where', `${church.address.street}, ${church.address.town} ${church.address.postcode}`]]}>
-    <a class="button" href={church.links.directions}>Get directions</a>
-    <a class="button ghost" href="/sundays.ics">Add to calendar</a>
+    <Button href={church.links.directions}>Get directions</Button>
+    <Button href="/sundays.ics" ghost>Add to calendar</Button>
   </Facts>
 
   <section class="section">

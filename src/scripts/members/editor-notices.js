@@ -13,7 +13,7 @@ function noticeForm(n, onDone) {
   const until = input({ type: 'date', value: d.show_until || '' });
   const pub = input({ type: 'checkbox', checked: d.published !== false });
   const keep = input({ type: 'checkbox', checked: !!d.keep });
-  const save = button(n ? 'Save changes' : 'Add the notice', 'button slim');
+  const save = button(n ? 'Save changes' : 'Add the notice', 'button slim', { icon: 'tick' });
   const f = h(
     'form',
     { class: 'm-form m-edit' },
@@ -114,6 +114,7 @@ export function noticesEditor(list) {
                 h('button', {
                   type: 'button',
                   class: 'button quiet',
+                  icon: 'edit',
                   text: 'Edit',
                   onclick() {
                     clear(li);
@@ -135,6 +136,7 @@ export function noticesEditor(list) {
                     redraw();
                   },
                   'button quiet',
+                  'remove',
                 ),
               ),
             );

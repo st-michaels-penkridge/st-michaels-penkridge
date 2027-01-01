@@ -1,5 +1,6 @@
 ---
 // The two ways to give online. Each button appears once its link is filled in in src/lib/church.ts.
+import Button from './Button.astro';
 import { church } from '../lib/church';
 
 const ways = [
@@ -13,7 +14,7 @@ const ways = [
     <li id={way.id}>
       <h3>{way.title}</h3>
       <p>{way.words}</p>
-      {way.link ? <a class="button" href={way.link}>{way.title}</a> : <p><strong>Online giving is coming soon.</strong> Until then, call the parish office on <a href={church.phone.link}>{church.phone.display}</a>.</p>}
+      {way.link ? <Button href={way.link}>{way.title}</Button> : <p><strong>Online giving is coming soon.</strong> Until then, call the parish office on <a href={church.phone.link}>{church.phone.display}</a>.</p>}
     </li>
   ))}
 </ul>
