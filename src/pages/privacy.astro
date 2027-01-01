@@ -1,4 +1,5 @@
 ---
+import DataComplaints from '../components/DataComplaints.astro';
 import PageHead from '../components/PageHead.astro';
 import Layout from '../layouts/Layout.astro';
 import { church } from '../lib/church';
@@ -34,7 +35,8 @@ import { church } from '../lib/church';
         <p>The members area for rotas and notices has its own <a href="/members/privacy.html">privacy notice</a>, which explains what it stores and why.</p>
 
         <h2>Your rights</h2>
-        <p>You can ask to see, correct or delete any information the parish holds about you. Contact the parish office on <a href={church.phone.link}>{church.phone.display}</a>. You can also complain to the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner's Office</a>.</p>
+        <p>You can ask to see, correct or delete any information the parish holds about you. Contact the parish office on <a href={church.phone.link}>{church.phone.display}</a>.</p>
+        <DataComplaints />
       </div>
     </div>
   </section>

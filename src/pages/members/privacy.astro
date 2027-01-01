@@ -1,4 +1,5 @@
 ---
+import DataComplaints from '../../components/DataComplaints.astro';
 import PageHead from '../../components/PageHead.astro';
 import Layout from '../../layouts/Layout.astro';
 ---
@@ -37,7 +38,8 @@ import Layout from '../../layouts/Layout.astro';
         <h2>How long we keep it</h2>
         <p>Until you close your account or ask us to remove you. An account that is never confirmed by email is deleted after a week. Old rota dates are deleted after 13 months, away dates a month after they end, requests to join after 60 days, and ideas a year after we answer them.</p>
         <h2>Your rights</h2>
-        <p>You can see everything we hold about you, correct it, or have it deleted. When you are signed in, <a href="/members/">My details</a> lets you download your data or delete your account straight away. You can also ask the parish office. If you are unhappy with how we have handled your details, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk">ico.org.uk</a> or on 0303 123 1113.</p>
+        <p>You can see everything we hold about you, correct it, or have it deleted. When you are signed in, <a href="/members/">My details</a> lets you download your data or delete your account straight away. You can also ask the parish office.</p>
+        <DataComplaints />
         <h2>Cookies</h2>
         <p>The members area keeps a sign-in token in your browser so you stay signed in. It also remembers which newsletter you last opened, so the menu can show when there is a new one. Both stay on your device only. It uses no advertising or tracking cookies.</p>
         <p>Last updated [date].</p>
