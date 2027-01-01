@@ -422,6 +422,19 @@ test.describe('with motion on', () => {
     }
   });
 
+  test('an empty grave search says what to do, with the ring round the whole box', async ({ page }) => {
+    await page.goto('/');
+    const form = page.locator('form[role="search"]');
+    await form.getByRole('button', { name: 'Search' }).click();
+    await expect(form.getByRole('status')).toHaveText('Type a surname first, then press Search.');
+    const input = form.getByRole('searchbox');
+    await expect(input).toBeFocused();
+    await expect(form.locator('div'), 'the ring is on the box').toHaveCSS('outline-style', 'solid');
+    await expect(input, 'not on part of it').toHaveCSS('outline-style', 'none');
+    await input.fill('Smith');
+    await expect(form.getByRole('status')).toHaveText(/run by Gravefindr/);
+  });
+
   test('the circling photos can be paused', async ({ page }) => {
     await page.goto('/');
     await page.locator('#give').scrollIntoViewIfNeeded();
