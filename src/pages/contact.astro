@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import More from '../components/More.astro';
 import PageHead from '../components/PageHead.astro';
 import Layout from '../layouts/Layout.astro';
@@ -20,15 +21,15 @@ const { address, links, office, phone } = church;
       <div class="ways hairlines">
         {/* TODO: add an email address once the parish has settled on one. There are no office hours. */}
         <div>
-          <h3>Message us</h3>
+          <h3 class="named"><Icon name="message" />Message us</h3>
           <p>Send a message on the <a href={links.facebook}>parish Facebook page</a>.</p>
         </div>
         <div>
-          <h3>Write to us</h3>
+          <h3 class="named"><Icon name="post" />Write to us</h3>
           <address>Parish office, {office.street}<br />{office.town} {office.postcode}</address>
         </div>
         <div>
-          <h3>Find the church</h3>
+          <h3 class="named"><Icon name="place" />Find the church</h3>
           <address>{address.street}, {address.town}<br />{address.post} {address.postcode}</address>
           <p><a href="/visit.html">Map and directions</a></p>
         </div>

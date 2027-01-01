@@ -31,7 +31,7 @@ export async function myRotaPage() {
       h(
         'div',
         { class: 'm-row' },
-        teams.map((group) => h('a', { class: 'button ghost', href: `rota.html?rota=${encodeURIComponent(group.slug)}`, text: `The whole ${group.name} rota` })),
+        teams.map((group) => h('a', { class: 'button ghost', icon: 'next', href: `rota.html?rota=${encodeURIComponent(group.slug)}`, text: `The whole ${group.name} rota` })),
       ),
     awayDates(away),
   );
@@ -45,7 +45,7 @@ function awayDates(away) {
       rows(
         away.map((dates) => {
           const label = dates.starts_on === dates.ends_on ? plainDate(dates.starts_on) : `${plainDate(dates.starts_on)} to ${plainDate(dates.ends_on)}`;
-          const remove = h('button', { type: 'button', class: 'button quiet', text: 'Remove', 'aria-label': `Remove ${label}` });
+          const remove = h('button', { type: 'button', class: 'button quiet', icon: 'remove', text: 'Remove', 'aria-label': `Remove ${label}` });
           remove.addEventListener(
             'click',
             act(remove, async () => {
@@ -63,7 +63,7 @@ function awayDates(away) {
     to.min = from.value || today();
     if (!to.value || to.value < from.value) to.value = from.value;
   });
-  const go = button('Add these dates');
+  const go = button('Add these dates', 'button', { icon: 'add' });
   const form = h('form', { class: 'm-form m-inline-form' }, field('From', from), field('To', to), go);
   form.addEventListener(
     'submit',

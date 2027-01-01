@@ -12,7 +12,7 @@ export async function newsletterPage() {
   if (token) return stopPage(token);
 
   const [gets, letters] = await Promise.all([api.getsNewsletter(), api.newsletters()]);
-  const press = h('button', { type: 'button', class: gets ? 'button ghost' : 'button', text: gets ? 'Stop sending it' : 'Send it to me' });
+  const press = h('button', { type: 'button', class: gets ? 'button ghost' : 'button', icon: gets ? 'close' : 'post', text: gets ? 'Stop sending it' : 'Send it to me' });
   press.addEventListener(
     'click',
     act(press, async () => {
@@ -52,7 +52,7 @@ export async function newsletterPage() {
 
 // From the link in an email. It asks first, because some mail programs open every link to check it's safe.
 function stopPage(token) {
-  const stop = h('button', { type: 'button', class: 'button', text: 'Stop the newsletter' });
+  const stop = h('button', { type: 'button', class: 'button', icon: 'close', text: 'Stop the newsletter' });
   const words = h('p', { text: "Press the button and we won't send you any more." });
   stop.addEventListener(
     'click',
@@ -72,7 +72,7 @@ function writing(drafts) {
     const title = input({ value: draft?.title ?? '', maxlength: '80', required: true });
     const body = h('textarea', { rows: '12', maxlength: '8000' });
     body.value = draft?.body ?? '';
-    const save = button('Save for later', 'button ghost');
+    const save = button('Save for later', 'button ghost', { icon: 'tick' });
     const keep = async () => {
       if (!title.value.trim() || !body.value.trim()) throw new Error('Give it a title and some words first.');
       await api.saveNewsletter({ id: draft?.id, title: title.value.trim(), body: body.value.trim() });
@@ -96,13 +96,20 @@ function writing(drafts) {
               route();
             },
             'button',
+            'send',
           ),
         save,
         draft &&
-          confirmButton('Throw it away', 'Yes, throw it away', async () => {
-            await api.deleteNewsletter(draft.id);
-            route();
-          }),
+          confirmButton(
+            'Throw it away',
+            'Yes, throw it away',
+            async () => {
+              await api.deleteNewsletter(draft.id);
+              route();
+            },
+            'button quiet',
+            'remove',
+          ),
       ),
       !draft && h('p', { class: 'm-help', text: 'Save it first, then you can read it through and send it.' }),
     );

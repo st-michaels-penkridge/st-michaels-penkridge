@@ -1,4 +1,5 @@
 ---
+import Button from '../components/Button.astro';
 import More from '../components/More.astro';
 import PageHead from '../components/PageHead.astro';
 import Photo from '../components/Photo.astro';
@@ -50,7 +51,7 @@ import { photos } from '../lib/photos';
       {/* TODO: confirm Rector's name and number with the parish */}
       <h2>Talk to the Rector</h2>
       <p class="lead">Gregory Yerbury will talk it through with you.</p>
-      <a class="button" href={church.phone.link}>Call {church.phone.display}</a>
+      <Button href={church.phone.link}>Call {church.phone.display}</Button>
     </div>
   </section>
 </Layout>

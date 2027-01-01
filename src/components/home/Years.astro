@@ -1,6 +1,7 @@
 ---
 // How long the present church has stood, counted from St Michael's Day, 29 September 1226, beside a row of
 // photos. The words and the number always stay put. The arrows, or a swipe, move the photos.
+import Icon from '../Icon.astro';
 import { Image } from 'astro:assets';
 import { churchAge } from '../../lib/age';
 import { photos as all, type Place } from '../../lib/photos';
@@ -31,13 +32,13 @@ const noStory = 'The story behind this photo is coming soon.';
         </figure>
       ))}
     </div>
-    <button class="arrow" type="button" aria-label="Previous picture" data-move="-1" hidden>←</button>
-    <button class="arrow" type="button" aria-label="Next picture" data-move="1" hidden>→</button>
+    <button class="arrow" type="button" aria-label="Previous picture" data-move="-1" hidden><Icon name="previous" /></button>
+    <button class="arrow" type="button" aria-label="Next picture" data-move="1" hidden><Icon name="next" /></button>
   </div>
 </section>
 
 <dialog class="ink" id="photo" aria-labelledby="photo-title">
-  <form method="dialog"><button class="button ghost" type="submit">Close</button></form>
+  <form method="dialog"><button class="button ghost" type="submit"><Icon name="close" />Close</button></form>
   <figure>
     <div data-large></div>
     <figcaption><h2 id="photo-title"></h2><p></p></figcaption>

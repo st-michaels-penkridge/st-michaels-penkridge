@@ -1,12 +1,15 @@
 // Small building blocks used by every members page
+import { icon as draw } from './icon.js';
 
-// Build elements safely: text always goes in as text, never as HTML
+// Build elements safely: text always goes in as text, never as HTML. `icon` is a name from src/lib/icons.ts: it goes
+// before the words, except the arrow to another page, which goes after them.
 export function h(tag, attrs) {
   const el = document.createElement(tag);
   if (attrs) {
     Object.keys(attrs).forEach((k) => {
       const v = attrs[k];
       if (v === null || v === undefined || v === false) return;
+      if (k === 'icon') return;
       if (k === 'class') el.className = v;
       else if (k === 'text') el.textContent = v;
       else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
@@ -15,6 +18,7 @@ export function h(tag, attrs) {
     });
   }
   for (let i = 2; i < arguments.length; i++) add(el, arguments[i]);
+  if (attrs?.icon) el[attrs.icon === 'next' ? 'append' : 'prepend'](draw(attrs.icon));
   return el;
 }
 // add(parent, child, child, ...): strings become text, arrays are flattened, empty values skipped
@@ -67,18 +71,19 @@ export function act(btn, fn, okMsg) {
 }
 
 // A button that asks "are you sure?" in place before it does anything
-export function confirmButton(label, confirmLabel, fn, cls) {
-  const b = h('button', { type: 'button', class: cls || 'button quiet', text: label });
+export function confirmButton(label, confirmLabel, fn, cls, icon) {
+  const words = document.createTextNode(label);
+  const b = h('button', { type: 'button', class: cls || 'button quiet', icon }, words);
   let armed = false,
     timer = null;
   b.addEventListener('click', async () => {
     if (!armed) {
       armed = true;
-      b.textContent = confirmLabel;
+      words.data = confirmLabel;
       b.classList.add('is-armed');
       timer = setTimeout(() => {
         armed = false;
-        b.textContent = label;
+        words.data = label;
         b.classList.remove('is-armed');
       }, 5000);
       return;
@@ -86,7 +91,7 @@ export function confirmButton(label, confirmLabel, fn, cls) {
     clearTimeout(timer);
     armed = false;
     b.classList.remove('is-armed');
-    b.textContent = label;
+    words.data = label;
     await act(b, fn)();
   });
   return b;

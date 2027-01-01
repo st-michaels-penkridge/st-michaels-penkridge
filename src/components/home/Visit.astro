@@ -1,5 +1,6 @@
 ---
 // Everything about finding the church on one screen, with the map in the bottom corner
+import Button from '../Button.astro';
 import { church } from '../../lib/church';
 import Map from '../Map.astro';
 ---
@@ -13,7 +14,7 @@ import Map from '../Map.astro';
     </div>
     <address>{church.address.street}, {church.address.town}<br />{church.address.post} {church.address.postcode}</address>
     <div class="actions">
-      <a class="button" href={church.links.directions}>Get directions</a>
+      <Button href={church.links.directions}>Get directions</Button>
       <a href="/visit.html">Plan your visit</a>
     </div>
   </div>

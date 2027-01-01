@@ -389,20 +389,33 @@ test.describe('with motion on', () => {
     }
   });
 
-  test('buttons swell under the mouse and dip when pressed, without moving', async ({ page, isMobile }) => {
+  test('buttons turn gold under the mouse, without moving', async ({ page, isMobile }) => {
     test.skip(isMobile, 'there is no mouse to hover with');
     await page.goto('/sundays.html');
-    for (const button of [page.getByRole('link', { name: 'Get directions' }).first(), page.getByRole('link', { name: 'Members sign in' }), page.getByRole('button', { name: 'Worship' }), page.getByRole('button', { name: 'Next' })]) {
+    const gold = 'rgb(227, 196, 142)';
+    const ink = 'rgb(20, 20, 22)';
+    for (const button of [page.getByRole('link', { name: 'Get directions' }).first(), page.getByRole('link', { name: 'Add to calendar' }), page.locator('[data-header]').getByRole('link', { name: 'Give' }), page.locator('footer').getByRole('link', { name: 'Message us' }), page.getByRole('button', { name: 'Next' })]) {
       await button.scrollIntoViewIfNeeded();
       const before = await button.boundingBox();
-      const scale = () => button.evaluate((el) => Number(getComputedStyle(el, '::before').scale));
-      await button.hover({ position: { x: 5, y: before.height / 2 } });
-      await expect.poll(scale).toBeGreaterThanOrEqual(1.08);
-      expect(await button.boundingBox(), 'the words keep their size and place, so they stay sharp').toEqual(before);
+      const colour = () => button.evaluate((el) => getComputedStyle(el, el.matches('.arrow') ? null : '::before').backgroundColor);
+      expect(await colour()).not.toBe(gold);
+      await button.hover({ position: { x: 8, y: before.height / 2 } });
+      await expect.poll(colour).toBe(gold);
+      await expect(button, 'the words stay easy to read on gold').toHaveCSS('color', ink);
+      expect(await button.boundingBox(), 'the button and its words keep their size and place').toEqual(before);
       await page.mouse.down();
-      await expect.poll(scale).toBe(0.92);
+      await expect.poll(colour, 'pressing it shows').not.toBe(gold);
       await page.mouse.move(0, 0);
       await page.mouse.up();
+    }
+  });
+
+  test('every button says what it does with an icon, and is big enough for a finger', async ({ page }) => {
+    for (const path of ['/', '/sundays.html', '/visit.html', '/donate.html', '/life-events.html']) {
+      await page.goto(path);
+      const buttons = await page.locator('body > :is(header, main, footer) a.button').evaluateAll((all) => all.filter((el) => el.checkVisibility()).map((el) => ({ name: el.textContent.trim(), icon: !!el.querySelector('svg.icon[aria-hidden="true"]'), height: el.offsetHeight })));
+      expect(buttons.filter(({ icon }) => !icon), `buttons with no icon on ${path}`).toEqual([]);
+      expect(buttons.filter(({ height }) => height < 44), `buttons too small to press on ${path}`).toEqual([]);
     }
   });
 

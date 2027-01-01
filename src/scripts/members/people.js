@@ -139,6 +139,7 @@ function actionsFor(p) {
           route();
         },
         'button quiet',
+        'remove',
       ),
     );
   }
@@ -149,7 +150,7 @@ function newRota() {
   const box = section('Add a rota');
   const rn = input({ maxlength: '60', required: true, placeholder: 'For example: Readers' });
   const rd = input({ maxlength: '300' });
-  const addR = button('Add the rota', 'button slim');
+  const addR = button('Add the rota', 'button slim', { icon: 'add' });
   const fr = h(
     'form',
     { class: 'm-form' },

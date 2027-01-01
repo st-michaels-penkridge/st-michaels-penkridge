@@ -12,7 +12,7 @@ function eventForm(evt, onDone) {
   const summary = h('textarea', { rows: '3', maxlength: '300' });
   summary.value = d.summary || '';
   const pub = input({ type: 'checkbox', checked: d.published !== false });
-  const save = button(evt ? 'Save changes' : 'Add to Coming up', 'button slim');
+  const save = button(evt ? 'Save changes' : 'Add to Coming up', 'button slim', { icon: 'tick' });
   const f = h(
     'form',
     { class: 'm-form m-edit' },
@@ -95,7 +95,7 @@ export function eventsEditor(list) {
         h(
           'div',
           { class: 'm-row' },
-          h('button', { type: 'button', class: 'button quiet', text: 'Edit', onclick: edit }),
+          h('button', { type: 'button', class: 'button quiet', icon: 'edit', text: 'Edit', onclick: edit }),
           confirmButton(
             'Remove',
             'Yes, remove it',
@@ -105,6 +105,7 @@ export function eventsEditor(list) {
               redraw();
             },
             'button quiet',
+            'remove',
           ),
         ),
       );

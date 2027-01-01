@@ -36,7 +36,7 @@ export async function homePage() {
       panel(
         waiting === 1 ? 'Someone is waiting for an answer' : `${waiting} people are waiting for an answer`,
         'They have asked to join, or sent an idea for a group.',
-        h('a', { class: 'button', href: 'requests.html', text: 'See who' }),
+        h('a', { class: 'button', icon: 'next', href: 'requests.html', text: 'See who' }),
       ),
     );
 
@@ -91,7 +91,7 @@ function nextDate(date) {
 /** For an account that isn't in a group yet */
 async function firstSteps() {
   const gets = await api.getsNewsletter();
-  const send = h('button', { type: 'button', class: 'button ghost', text: 'Send it to me' });
+  const send = h('button', { type: 'button', class: 'button ghost', icon: 'post', text: 'Send it to me' });
   send.addEventListener(
     'click',
     act(send, async () => {
@@ -101,12 +101,12 @@ async function firstSteps() {
     }),
   );
   return add(section('What you can do'), rows([
-    row('Join a group', 'See the rotas and clubs, and ask to join one.', h('a', { class: 'button', href: 'rota.html', text: 'See the groups' })),
+    row('Join a group', 'See the rotas and clubs, and ask to join one.', h('a', { class: 'button', icon: 'next', href: 'rota.html', text: 'See the groups' })),
     row(
       'Get the newsletter',
       gets ? "You're on the list. Stop it whenever you like." : 'News from the church by email. Stop it whenever you like.',
       gets ? link('newsletter.html', 'Open') : send,
     ),
-    row('Suggest something new', "A rota, a club or a group we don't have yet.", h('a', { class: 'button ghost', href: 'suggest.html', text: 'Suggest it' })),
+    row('Suggest something new', "A rota, a club or a group we don't have yet.", h('a', { class: 'button ghost', icon: 'next', href: 'suggest.html', text: 'Suggest it' })),
   ]));
 }

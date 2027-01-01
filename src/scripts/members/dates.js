@@ -24,10 +24,10 @@ export function coverActions(date) {
       );
       return add(actions, h('span', { class: 'm-tag', text: 'Looking for cover' }), cancel);
     }
-    const ask = h('button', { type: 'button', class: 'button ghost', text: "I can't make it" });
+    const ask = h('button', { type: 'button', class: 'button ghost', icon: 'close', text: "I can't make it" });
     ask.addEventListener('click', () => {
       const note = input({ maxlength: '200', placeholder: 'For example: away that weekend' });
-      const send = button('Ask the team');
+      const send = button('Ask the team', 'button', { icon: 'send' });
       const form = h(
         'form',
         { class: 'm-form m-swap-form' },
@@ -76,6 +76,7 @@ export function cover(swap) {
       route();
     },
     'button',
+    'tick',
   );
   const why = swap.note ? ` “${swap.note}”` : '';
   return panel(`Can you cover ${dayLong(swap.starts_at)}?`, `${nameOf(swap.requested_by)} can't do ${swap.job}, ${swap.rota}, at ${time(swap.starts_at)}.${why}`, take);

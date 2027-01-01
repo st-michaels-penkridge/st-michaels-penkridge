@@ -1,6 +1,7 @@
 ---
 // Church photos circle slowly round the two ways to give on a tilted path,
 // smallest at the top left and largest at the bottom right.
+import Button from '../Button.astro';
 import { Image } from 'astro:assets';
 import { church } from '../../lib/church';
 import { photos } from '../../lib/photos';
@@ -18,8 +19,8 @@ const ring = [photos.organ, photos.roof, photos.windows, photos.candles, photos.
       <h2 data-rise>Help keep St&nbsp;Michael's open</h2>
       <p class="lead" data-rise>Your gift keeps a Grade I church warm, lit and open for worship and for everyone in Penkridge.</p>
       <div class="ways" data-rise>
-        <a class="button" href="/donate.html#monthly">Give monthly</a>
-        <a class="button ghost" href="/donate.html#once">Give once</a>
+        <Button href="/donate.html#monthly">Give monthly</Button>
+        <Button href="/donate.html#once" ghost>Give once</Button>
       </div>
       <p class="small">Gift Aid adds 25p to every £1 if you pay UK tax. Registered charity {church.charityNumber}.</p>
     </div>
@@ -152,7 +153,7 @@ const ring = [photos.organ, photos.roof, photos.windows, photos.candles, photos.
   .wrap { position: relative; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1.25rem; width: min(46rem, 100% - var(--size) * 2.4 - 2.5rem); padding-inline: 0; text-align: center; }
   .wrap .small { max-width: 36ch; text-wrap: balance; }
   h2 { max-width: 17ch; text-wrap: balance; font-size: clamp(min(8vw, 2rem), 3vw + 1rem, 3.75rem); }
-  .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.6rem; width: 100%; max-width: 32rem; margin-top: 1rem; }
+  .ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
   .pause { position: absolute; left: calc(var(--gutter) + 0.75rem); bottom: 1rem; z-index: 20; min-height: 2.75rem; padding: 0; --fill: var(--paper); color: inherit; font-family: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
   .pause:not(:focus-visible) { opacity: 0; pointer-events: none; }
 </style>

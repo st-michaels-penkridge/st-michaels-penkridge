@@ -80,7 +80,7 @@ export async function route() {
       add(
         main,
         h('p', { text: `This page is for the parish office and other ${page.needs}s.` }),
-        h('a', { class: 'button', href: './', text: 'Back to members home' }),
+        h('a', { class: 'button', icon: 'next', href: './', text: 'Back to members home' }),
       );
     } else if (page.needs && !state.access[page.needs]) add(main, twoStepGate('page'));
     else await DRAW[root.dataset.page]();

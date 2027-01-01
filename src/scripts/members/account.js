@@ -16,7 +16,7 @@ function details(me) {
   const box = section('Your details');
   const nm = input({ value: me.full_name, maxlength: '80', required: true, autocomplete: 'name' });
   const ph = input({ type: 'tel', value: me.phone || '', maxlength: '20', autocomplete: 'tel' });
-  const save = button('Save', 'button slim');
+  const save = button('Save', 'button slim', { icon: 'tick' });
   const f = h(
     'form',
     { class: 'm-form' },
@@ -72,7 +72,7 @@ function yourData() {
       text: "We keep your name, your email address, your phone number if you've added one, which groups you're in or have asked to join, your rota dates and away dates, ideas you've sent, and whether you get the newsletter. Nothing else.",
     }),
   );
-  const dl = h('button', { type: 'button', class: 'button quiet', text: 'Download my data' });
+  const dl = h('button', { type: 'button', class: 'button quiet', icon: 'download', text: 'Download my data' });
   dl.addEventListener(
     'click',
     act(dl, async () => {
@@ -80,7 +80,7 @@ function yourData() {
     }),
   );
   const confirmText = input({ autocomplete: 'off', placeholder: 'delete' });
-  const del = button('Delete my account', 'button quiet m-danger');
+  const del = button('Delete my account', 'button quiet m-danger', { icon: 'remove' });
   const fd = h('form', { class: 'm-form m-inline-form' }, field('To delete your account and everything above, type “delete”', confirmText), del);
   fd.addEventListener(
     'submit',

@@ -11,7 +11,7 @@ export function textEditor(list) {
   list.forEach((t) => {
     const v = h('textarea', { rows: '2', maxlength: '400' });
     v.value = t.value || '';
-    const save = button('Save', 'button quiet');
+    const save = button('Save', 'button quiet', { icon: 'tick' });
     const f = h('form', { class: 'm-form m-edit' }, field(t.label, v, t.help), save);
     f.addEventListener(
       'submit',
