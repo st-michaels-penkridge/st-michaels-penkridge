@@ -16,6 +16,8 @@ export const church = {
   giving: { once: '', monthly: '' },
   links: {
     directions: 'https://www.google.com/maps/dir/?api=1&destination=52.72503,-2.11776',
+    googleMaps: 'https://www.google.com/maps/search/?api=1&query=52.72503,-2.11776',
+    appleMaps: 'https://maps.apple.com/?ll=52.72503,-2.11776&q=St%20Michael%20and%20All%20Angels',
     // Shown inside the page, and only after a visitor agrees to Google's cookies (Map.astro)
     embed: 'https://www.google.com/maps?q=52.72503,-2.11776&z=16&hl=en-GB&output=embed',
     facebook: 'https://www.facebook.com/penkridgeparishchurch',

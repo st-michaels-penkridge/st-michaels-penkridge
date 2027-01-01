@@ -2,9 +2,9 @@
 // Our own drone film glides round the church and back, with the church's name over it the whole time.
 // A still of its first frame shows straight away. The film only downloads once the page is ready, and waits to be asked
 // for on slow or metered connections and for people who ask their device for less motion.
-// Upright tablets get a tall version that follows the tower. Phones get one with the
-// whole church in its top part. The camera filmed nothing below that, so its lowest strip is stretched and softened to run
-// on down behind the words: enlarging the film to fill a screen that narrow would crop the church down to its tower.
+// Upright tablets get a tall version that follows the tower. Phones get one with the whole church in its top part. The
+// camera filmed nothing below that, so the picture fades into plain dark there, behind the words: enlarging the film to
+// fill a screen that narrow would crop the church down to its tower.
 import Button from '../Button.astro';
 import { getImage } from 'astro:assets';
 import phoneFilm from '../../assets/film/phone.mp4?url';
@@ -14,6 +14,8 @@ import tallStill from '../../assets/film/tall.webp';
 import wideFilm from '../../assets/film/wide.mp4?url';
 import wideStill from '../../assets/film/wide.webp';
 import { church } from '../../lib/church';
+import Icon from '../Icon.astro';
+import Maps from './Maps.astro';
 import { orEmpty, readEvents } from '../../lib/live';
 import { nextEvent } from '../../lib/live-html';
 
@@ -31,7 +33,8 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
   <video data-phone={phoneFilm} data-wide={wideFilm} data-tall={tallFilm} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="copy">
     <div class="wrap">
-      <h1><span>St Michael &amp;&nbsp;All&nbsp;Angels,</span> <span>{church.address.town}</span></h1>
+      <h1><span>St Michael &amp;&nbsp;All&nbsp;Angels,</span> <span><button class="place" type="button" popovertarget="place-maps" title="Find us on a map"><Icon name="place" />{church.address.town}</button></span></h1>
+      <Maps />
       <div class="row">
         <div>
           <p class="lead">A church at the heart of the Penkridge community, open to all. Come for worship, friendship or a quiet moment.</p>
@@ -106,7 +109,7 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
 <style>
   /* Heights that never follow a phone's toolbar as it slides away, or the page would jump under your finger.
      The film is as tall as the screen can get, and its words stay above the toolbar. */
-  .hero { --toolbar: calc(100 * var(--lvh) - 100 * var(--svh)); --night: 9 13 24; position: relative; display: grid; align-items: end; height: calc(100 * var(--lvh)); overflow: hidden; }
+  .hero { --toolbar: calc(100 * var(--lvh) - 100 * var(--svh)); --night: 9 13 24; position: relative; display: grid; grid-template-columns: 100%; align-items: end; height: calc(100 * var(--lvh)); overflow: hidden; }
   .hero > * { grid-area: 1 / 1; }
   img, video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
   video { opacity: 0; transition: opacity 600ms ease-out; }
@@ -116,13 +119,19 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
   .hero::before { content: ""; z-index: 1; grid-area: 1 / 1; align-self: start; height: 9rem; background: linear-gradient(rgb(9 20 40 / 0.66), rgb(9 20 40 / 0.5) 3.5rem, transparent); }
   .copy { position: relative; z-index: 1; padding-block: 8rem calc(3.5rem + var(--toolbar)); background: linear-gradient(transparent, rgb(var(--night) / 0.22) 3.5rem, rgb(var(--night) / 0.7) 7.75rem, rgb(var(--night) / 0.85) 12rem, rgb(var(--night) / 0.92)); text-shadow: 0 1px 0.75rem rgb(var(--night) / 0.65); }
 
-  /* As large as the church's name can be and still fit on one line, with Penkridge under it. The welcome is larger than
-     elsewhere, so it is easy to read over a moving picture. */
-  h1 { font-size: clamp(2.75rem, 6.1vw, 5.75rem); }
+  /* As large as the church's name can be and still fit on one line, with Penkridge small under it */
+  h1 { font-size: clamp(3.1625rem, 7.82vw, 7.1875rem); }
   h1 span { display: block; }
+  h1 span + span { font-size: max(0.35em, 1.25rem); }
+  @media (min-width: 701px) { h1 span:first-child { letter-spacing: -0.04em; word-spacing: -0.08em; } }
+  /* Penkridge opens a list of maps. The area a finger can press reaches past the word without moving anything. */
+  .place { --reach: max(0px, (2.75rem - 1.05em) / 2); display: inline-flex; align-items: center; gap: 0.3em; margin-block: calc(var(--reach) * -1); padding: var(--reach) 0; color: inherit; font: inherit; letter-spacing: inherit; text-shadow: inherit; text-decoration: underline; text-decoration-thickness: max(1px, 0.04em); text-underline-offset: 0.16em; cursor: pointer; transition: color var(--ease); }
+  .place > :global(.icon) { width: 0.8em; height: 0.8em; }
+  .place:active { color: var(--brass); }
+  @media (any-hover: hover) { .place:hover { color: var(--brass); } }
   .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.1rem 2rem; margin-top: clamp(0.75rem, 1.6 * var(--svh), 1.25rem); }
-  .lead { max-width: none; font-size: clamp(1.3125rem, 1.05rem + 0.75vw, 1.75rem); line-height: 1.4; text-wrap: balance; }
-  .row p + p:not(:empty) { margin-top: 0.35rem; font-size: clamp(1.1875rem, 1rem + 0.45vw, 1.375rem); }
+  .lead { max-width: none; font-size: var(--body); line-height: 1.45; text-wrap: balance; }
+  .row p + p:not(:empty) { margin-top: 0.35rem; font-size: var(--body); }
   .acts { display: flex; align-items: center; gap: 0.6rem; margin-right: -0.75rem; }
   .acts :global(.button) { text-shadow: none; }
   .hold { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
@@ -134,18 +143,19 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
   @keyframes cue { 0%, 100% { translate: 0 -2px; } 50% { translate: 0 4px; } }
 
   @media (max-width: 700px) {
-    h1 { font-size: clamp(1.9rem, 9.2vw, 2.9rem); }
-    .lead, .row p + p:not(:empty) { font-size: var(--body); line-height: 1.45; }
+    h1 { font-size: clamp(2.415rem, 12.075vw, 3.565rem); }
     .acts { width: calc(100% + 0.75rem); justify-content: space-between; }
     /* The words take up most of a small screen, so the dark behind them builds slowly and stays see-through. A dark edge
        round each letter does the rest. */
     .copy { padding-top: 9rem; background: linear-gradient(transparent, rgb(var(--night) / 0.13) 3rem, rgb(var(--night) / 0.4) 6.5rem, rgb(var(--night) / 0.56) 10rem, rgb(var(--night) / 0.64) 15rem); text-shadow: 0 0 0.2rem rgb(var(--night) / 0.55), 0 0 0.9rem rgb(var(--night) / 0.75); }
   }
 
-  /* Phones: the church keeps clear of the words, and the soft part of the film runs on behind them */
+  /* Phones: the church keeps clear of the words. What the camera saw ends 54% of the way down the film, so the picture
+     has faded to plain dark by then. */
   @media (max-width: 700px) and (orientation: portrait) {
-    .hero { background: rgb(var(--night)); }
-    img, video { height: calc(max(100vw, 100 * var(--svh) - 14rem) * 16 / 9); object-position: 50% 0; }
+    .hero { --film: calc(max(100vw, 100 * var(--svh) - 14rem) * 16 / 9); }
+    img, video { height: var(--film); object-position: 50% 0; }
+    .hero::after { content: ""; position: absolute; inset: calc(var(--film) * 0.4) 0 0; background: linear-gradient(transparent, rgb(var(--night)) calc(var(--film) * 0.13)); }
     .hero::before { height: 8rem; background: linear-gradient(rgb(9 20 40 / 0.74), rgb(9 20 40 / 0.58) 3.75rem, transparent); }
   }
 
@@ -156,7 +166,8 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
     .row p { max-width: none; }
     .acts { margin-right: 0; }
     .hold { position: absolute; right: calc(max(var(--gutter), 50% - var(--wrap) / 2 + var(--gutter)) - 0.75rem); bottom: calc(0.25rem + var(--toolbar)); }
-    h1 { max-width: none; margin-inline: auto; font-size: clamp(2.5rem, min(6.8vw, 9.5vh, (100 * var(--svh) - 22rem) / 3.3), 6rem); text-align: center; }
+    h1 { display: grid; grid-template-columns: 100%; justify-items: center; max-width: none; margin-inline: auto; font-size: clamp(2.875rem, min(8.28vw, 13.225vh, (100 * var(--svh) - 22rem) / 2.348), 8.05rem); text-align: center; white-space: nowrap; }
+    h1 span { width: max-content; } /* Centred even where the name is a touch wider than the text under it */
     .hero::before { height: calc(100 * var(--lvh)); background: linear-gradient(rgb(9 20 40 / 0.66), rgb(9 20 40 / 0.5) 3.5rem, transparent) 0 0 / 100% 9rem no-repeat, radial-gradient(52% 32% at 50% calc(85 * var(--svh) - 11.5rem), rgb(9 20 40 / 0.55), rgb(9 20 40 / 0.48) 45%, rgb(9 20 40 / 0.24) 72%, transparent); }
   }
 
@@ -164,9 +175,8 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
   @media (max-height: 520px) {
     .hero::before { height: 7rem; background: linear-gradient(rgb(9 20 40 / 0.8), rgb(9 20 40 / 0.62) 3.75rem, transparent); }
     .copy { padding-top: 6rem; background: linear-gradient(transparent, rgb(var(--night) / 0.53) 5rem, rgb(var(--night) / 0.66) 10rem); text-shadow: 0 0 0.2rem rgb(var(--night) / 0.55), 0 0 0.9rem rgb(var(--night) / 0.75); }
-    h1 { font-size: clamp(1.75rem, 9.4vh, 2.75rem); }
+    h1 { font-size: clamp(2.185rem, 12.075vh, 3.565rem); }
     h1 span { display: inline; }
-    .lead { font-size: 1.1875rem; }
   }
 
   /* The smallest phones leave the next event out, to keep the tower clear. It is further down the page as well. */

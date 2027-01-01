@@ -1,0 +1,30 @@
+---
+// The short list that opens from Penkridge in the church's name: find us in Google Maps or in Apple Maps.
+// The browser handles opening, closing, Escape and focus. It is placed on the page, so it scrolls away with the name.
+import { church } from '../../lib/church';
+import Icon from '../Icon.astro';
+---
+
+<div class="drop" id="place-maps" popover>
+  <a href={church.links.googleMaps}><Icon name="place" /><span>Google Maps</span></a>
+  <a href={church.links.appleMaps}><Icon name="place" /><span>Apple Maps</span></a>
+</div>
+
+<script>
+  const maps = document.querySelector<HTMLElement>('#place-maps')!;
+  const place = document.querySelector<HTMLElement>('[popovertarget="place-maps"]')!;
+  maps.addEventListener('beforetoggle', () => {
+    const { left, bottom } = place.getBoundingClientRect();
+    maps.style.setProperty('--x', `${left + scrollX}px`);
+    maps.style.setProperty('--y', `${bottom + scrollY}px`);
+  });
+</script>
+
+<style>
+  .drop { position: absolute; width: 13rem; text-shadow: none; }
+  a:focus-visible { outline-color: var(--accent); outline-offset: -3px; }
+  /* Under the middle of the name, where the name is centred */
+  @media (min-width: 701px) and (min-height: 521px) and (min-aspect-ratio: 1001/1000) {
+    .drop { left: 50%; margin-left: -6.5rem; }
+  }
+</style>
