@@ -2,9 +2,9 @@
 // Our own drone film glides round the church and back, with the church's name over it the whole time.
 // A still of its first frame shows straight away. The film only downloads once the page is ready, and waits to be asked
 // for on slow or metered connections and for people who ask their device for less motion.
-// Upright tablets get a tall version that follows the tower. Phones get one with the
-// whole church in its top part. The camera filmed nothing below that, so its lowest strip is stretched and softened to run
-// on down behind the words: enlarging the film to fill a screen that narrow would crop the church down to its tower.
+// Upright tablets get a tall version that follows the tower. Phones get one with the whole church in its top part. The
+// camera filmed nothing below that, so the picture fades into plain dark there, behind the words: enlarging the film to
+// fill a screen that narrow would crop the church down to its tower.
 import Button from '../Button.astro';
 import { getImage } from 'astro:assets';
 import phoneFilm from '../../assets/film/phone.mp4?url';
@@ -142,10 +142,12 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
     .copy { padding-top: 9rem; background: linear-gradient(transparent, rgb(var(--night) / 0.13) 3rem, rgb(var(--night) / 0.4) 6.5rem, rgb(var(--night) / 0.56) 10rem, rgb(var(--night) / 0.64) 15rem); text-shadow: 0 0 0.2rem rgb(var(--night) / 0.55), 0 0 0.9rem rgb(var(--night) / 0.75); }
   }
 
-  /* Phones: the church keeps clear of the words, and the soft part of the film runs on behind them */
+  /* Phones: the church keeps clear of the words. What the camera saw ends 54% of the way down the film, so the picture
+     has faded to plain dark by then. */
   @media (max-width: 700px) and (orientation: portrait) {
-    .hero { background: rgb(var(--night)); }
-    img, video { height: calc(max(100vw, 100 * var(--svh) - 14rem) * 16 / 9); object-position: 50% 0; }
+    .hero { --film: calc(max(100vw, 100 * var(--svh) - 14rem) * 16 / 9); }
+    img, video { height: var(--film); object-position: 50% 0; }
+    .hero::after { content: ""; position: absolute; inset: calc(var(--film) * 0.4) 0 0; background: linear-gradient(transparent, rgb(var(--night)) calc(var(--film) * 0.13)); }
     .hero::before { height: 8rem; background: linear-gradient(rgb(9 20 40 / 0.74), rgb(9 20 40 / 0.58) 3.75rem, transparent); }
   }
 
