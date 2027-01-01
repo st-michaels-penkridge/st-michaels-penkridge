@@ -164,6 +164,8 @@ p.small { font-size: var(--note); }
 }
 .button::before { content: ""; position: absolute; inset: calc((100% - var(--tall)) / 2) 0; z-index: -1; border-radius: var(--corner); background: var(--fill); box-shadow: var(--edge); transition: inset var(--ease), border-radius var(--ease); }
 :is(.ink, .accent) .button { --fill: var(--paper); color: var(--ink); }
+/* Giving is what the church most needs people to do, so its buttons are the largest on the page */
+.button.large { --tall: 3.25rem; --hug: 1.625rem; --corner: 1.625rem; gap: 0.625rem; font-size: 1.25rem; }
 .button.ghost { --fill: color-mix(in srgb, currentColor 10%, transparent); color: inherit; }
 :is(.ink, .accent) .button.ghost { --fill: #d6d6da; color: var(--ink); }
 /* Under a mouse the key grows by the same few pixels all round, and it dips when pressed. Only the key changes size: the
