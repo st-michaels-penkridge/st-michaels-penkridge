@@ -173,6 +173,19 @@ p.small { font-size: var(--note); }
 }
 .button.button:not(.quiet, :disabled):active, .arrow:active { --fill: color-mix(in srgb, var(--brass) 85%, var(--ink)); --edge: inset 0 0 0 transparent; color: var(--ink); }
 
+/* A short list that opens under the button that asked for it: a tab of the menu, or Penkridge in the church's name.
+   The clear strip above the card lets the mouse travel to it from the button. */
+.drop { position: fixed; inset: var(--y, 4rem) auto auto var(--x, 50%); width: 19rem; margin: 0; padding: 0.625rem 0 0; border: 0; background: none; color: var(--ink); overflow: visible; opacity: 0; translate: 0 -0.5rem; transition: opacity 200ms ease-out, translate 300ms var(--glide), display 200ms allow-discrete, overlay 200ms allow-discrete; }
+.drop:popover-open { opacity: 1; translate: 0; }
+@starting-style { .drop:popover-open { opacity: 0; translate: 0 -0.5rem; } }
+.drop::before { content: ""; position: absolute; inset: 0.625rem 0 0; z-index: -1; border-radius: calc(var(--corner) + 0.5rem); background: var(--paper); box-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 0.18), 0 0 0 1px rgb(0 0 0 / 0.06); }
+.drop a { display: flex; gap: 0.75rem; margin-inline: 0.5rem; padding: 0.625rem 0.75rem; border-radius: var(--corner); font-size: var(--small); font-weight: 400; line-height: 1.35; text-decoration: none; transition: background-color var(--ease), color var(--ease); }
+.drop a:first-child { margin-top: 0.5rem; }
+.drop a:last-child { margin-bottom: 0.5rem; }
+.drop a[aria-current] { background: var(--shade); }
+.drop a:hover { background: var(--accent); color: var(--paper); }
+.drop small { display: block; font-size: 0.875rem; font-weight: 300; }
+
 /* An icon is as tall as the words beside it and takes their colour */
 .named { display: flex; align-items: center; gap: 0.75rem; }
 .icon { flex: none; width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }

@@ -485,6 +485,23 @@ test.describe('moving between pages', () => {
   });
 });
 
+test("Penkridge in the church's name opens a choice of maps", async ({ page }) => {
+  await page.goto('/');
+  const place = page.locator('h1').getByRole('button', { name: 'Penkridge' });
+  const maps = page.locator('#place-maps');
+  await expect(maps).toBeHidden();
+  await place.click();
+  await expect(maps.getByRole('link', { name: 'Google Maps' })).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\/.*52\.72503,-2\.11776/);
+  await expect(maps.getByRole('link', { name: 'Apple Maps' })).toHaveAttribute('href', /^https:\/\/maps\.apple\.com\/.*52\.72503,-2\.11776/);
+  const [word, list] = await Promise.all([place.boundingBox(), maps.boundingBox()]);
+  expect(Math.abs(list.y - (word.y + word.height)), 'it opens right under the word').toBeLessThan(12);
+  expect(list.x).toBeGreaterThanOrEqual(0);
+  expect(list.x + list.width).toBeLessThanOrEqual(page.viewportSize().width);
+  expect(word.height, 'big enough for a finger').toBeGreaterThanOrEqual(43.5);
+  await page.keyboard.press('Escape');
+  await expect(maps).toBeHidden();
+});
+
 test("nothing swells when a phone browser's bars slide away", async ({ page, isMobile }) => {
   test.skip(!isMobile, 'only phones have bars that slide away');
   // Some browsers make the whole page taller as the bars go, which used to look like a zoom
