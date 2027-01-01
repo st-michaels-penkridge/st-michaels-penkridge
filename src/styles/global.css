@@ -171,8 +171,8 @@ p.small { font-size: var(--note); }
 .button:active, .arrow:active { --edge: inset 0 0 0 transparent; }
 /* any-hover, because a computer with a touch screen can say that its main pointer is a finger */
 @media (any-hover: hover) {
-  .button:not(.quiet, :disabled, :active):hover::before { inset: calc((100% - var(--tall)) / 2 - 2px) -3px; border-radius: calc(var(--corner) + 2px); }
-  .arrow:not(:active):hover { scale: 1.07; }
+  .button:not(.quiet, :disabled, :active):hover::before { inset: calc((100% - var(--tall)) / 2 - 3px) -5px; border-radius: calc(var(--corner) + 3px); }
+  .arrow:not(:active):hover { scale: 1.1; }
 }
 
 /* A short list that opens under the button that asked for it: a tab of the menu, or Penkridge in the church's name.

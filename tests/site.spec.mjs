@@ -400,7 +400,7 @@ test.describe('with motion on', () => {
       const still = await key();
       const grown = async () => (await key()).width - still.width;
       await button.hover({ position: { x: 8, y: before.height / 2 } });
-      await expect.poll(grown).toBeCloseTo(6, 1);
+      await expect.poll(grown).toBeCloseTo(10, 1);
       expect(await key()).toMatchObject({ backgroundColor: still.backgroundColor, color: still.color });
       expect(await button.boundingBox(), 'the words keep their size and place, so they stay sharp').toEqual(before);
       await page.mouse.down();
@@ -410,7 +410,7 @@ test.describe('with motion on', () => {
     }
     const next = page.getByRole('button', { name: 'Next' });
     await next.hover();
-    await expect(next).toHaveCSS('scale', '1.07');
+    await expect(next).toHaveCSS('scale', '1.1');
   });
 
   test('every button says what it does with an icon, and is big enough for a finger', async ({ page }) => {
@@ -493,6 +493,9 @@ test("Penkridge in the church's name opens a choice of maps", async ({ page }) =
   const place = page.locator('h1').getByRole('button', { name: 'Penkridge' });
   const maps = page.locator('#place-maps');
   await expect(maps).toBeHidden();
+  const colour = await place.evaluate((el) => getComputedStyle(el).color);
+  await place.hover();
+  await expect(place, 'it keeps its colour under the mouse').toHaveCSS('color', colour);
   await place.click();
   await expect(maps.getByRole('link', { name: 'Google Maps' })).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\/.*52\.72503,-2\.11776/);
   await expect(maps.getByRole('link', { name: 'Apple Maps' })).toHaveAttribute('href', /^https:\/\/maps\.apple\.com\/.*52\.72503,-2\.11776/);
