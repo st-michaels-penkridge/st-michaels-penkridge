@@ -125,10 +125,9 @@ const wide = await getImage({ src: wideStill, widths: [1280, wideStill.width], q
   h1 span + span { font-size: max(0.35em, 1.25rem); }
   @media (min-width: 701px) { h1 span:first-child { letter-spacing: -0.04em; word-spacing: -0.08em; } }
   /* Penkridge opens a list of maps. The area a finger can press reaches past the word without moving anything. */
-  .place { --reach: max(0px, (2.75rem - 1.05em) / 2); display: inline-flex; align-items: center; gap: 0.3em; margin-block: calc(var(--reach) * -1); padding: var(--reach) 0; color: inherit; font: inherit; letter-spacing: inherit; text-shadow: inherit; text-decoration: underline; text-decoration-thickness: max(1px, 0.04em); text-underline-offset: 0.16em; cursor: pointer; transition: color var(--ease); }
+  .place { --reach: max(0px, (2.75rem - 1.05em) / 2); display: inline-flex; align-items: center; gap: 0.3em; margin-block: calc(var(--reach) * -1); padding: var(--reach) 0; color: inherit; font: inherit; letter-spacing: inherit; text-shadow: inherit; text-decoration: underline; text-decoration-thickness: max(1px, 0.04em); text-underline-offset: 0.16em; cursor: pointer; }
   .place > :global(.icon) { width: 0.8em; height: 0.8em; }
-  .place:active { color: var(--brass); }
-  @media (any-hover: hover) { .place:hover { color: var(--brass); } }
+  @media (any-hover: hover) { .place:hover { text-decoration-thickness: max(2px, 0.08em); } }
   .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.1rem 2rem; margin-top: clamp(0.75rem, 1.6 * var(--svh), 1.25rem); }
   .lead { max-width: none; font-size: var(--body); line-height: 1.45; text-wrap: balance; }
   .row p + p:not(:empty) { margin-top: 0.35rem; font-size: var(--body); }
