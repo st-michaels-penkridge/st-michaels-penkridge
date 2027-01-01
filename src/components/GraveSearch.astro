@@ -6,15 +6,38 @@ import Icon from './Icon.astro';
 <form role="search" action={church.links.gravefindr} method="get">
   <label class="small" for="grave-name">Surname, or first name and surname</label>
   <div>
-    <input id="grave-name" name="q" type="search" required maxlength="100" autocomplete="off" />
+    <input id="grave-name" name="q" type="search" required maxlength="100" autocomplete="off" aria-describedby="grave-help" />
     <button class="button" type="submit"><Icon name="search" />Search</button>
   </div>
-  <p class="small">The search is run by Gravefindr and opens on their website.</p>
+  <p class="small" id="grave-help" role="status">The search is run by Gravefindr and opens on their website.</p>
 </form>
+
+<script>
+  // An empty search gets a line under the box, in place of the browser's bubble, which covers the words below
+  const form = document.querySelector<HTMLFormElement>('form[role="search"]')!;
+  const input = form.querySelector('input')!;
+  const help = form.querySelector('#grave-help')!;
+  const usual = help.textContent;
+  form.noValidate = true;
+  form.addEventListener('submit', (event) => {
+    if (input.value.trim()) return;
+    event.preventDefault();
+    help.textContent = 'Type a surname first, then press Search.';
+    input.setAttribute('aria-invalid', 'true');
+    input.focus();
+  });
+  input.addEventListener('input', () => {
+    help.textContent = usual;
+    input.removeAttribute('aria-invalid');
+  });
+</script>
 
 <style>
   form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; width: 100%; }
   /* The button sits inside the box, with the same gap above, below and beside it */
   div { --gap: calc((3rem - var(--tall)) / 2); display: flex; align-items: center; padding-right: var(--gap); border-radius: calc(var(--corner) + var(--gap)); background: var(--paper); box-shadow: inset 0 0 0 1px #77777d; }
+  /* The ring goes round the whole box, button included, and stays on the button when that has the focus */
+  div:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+  input:focus-visible { outline: none; }
   input { flex: 1; min-width: 0; min-height: 3rem; padding-inline: 1rem; border: 0; border-radius: inherit; appearance: none; background: none; color: var(--ink); font: inherit; }
 </style>

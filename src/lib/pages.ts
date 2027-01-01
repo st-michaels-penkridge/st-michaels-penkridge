@@ -72,7 +72,7 @@ export const policies: Page[] = [
   { href: '/accessibility.html', label: 'Accessibility' },
 ];
 
-// Pages reached from Life at St Michael's and What's on rather than from the menu
-const lifePages = ['/messy-church.html', '/coffee-mornings.html'];
+// Pages reached from the home page, Sundays and What's on rather than from the menu
+const lifePages = ['/first-sunday.html', '/messy-church.html', '/coffee-mornings.html'];
 
 export const sitemapPaths = ['/', ...lifePages, ...[...everyPage, ...policies].map((page) => page.href).filter((href) => !href.startsWith('/members/'))];

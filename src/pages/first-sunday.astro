@@ -1,0 +1,96 @@
+---
+import Button from '../components/Button.astro';
+import Closing from '../components/Closing.astro';
+import Facts from '../components/Facts.astro';
+import More from '../components/More.astro';
+import PageHead from '../components/PageHead.astro';
+import Photo from '../components/Photo.astro';
+import Layout from '../layouts/Layout.astro';
+import { church } from '../lib/church';
+import { photos } from '../lib/photos';
+
+// The questions people ask before a first visit. They are on the page and, word for word, in the data that search engines
+// and AI assistants read, so the two can never disagree.
+// TODO: confirm service pattern, finish time and the details below with Greg
+const questions: { ask: string; answer: string; href?: string; link?: string }[] = [
+  { ask: 'What time is the service?', answer: `Holy Communion is at ${church.sunday.time} on Sundays, ${church.sunday.exception}. It usually finishes between 11:30 and 12.` },
+  { ask: 'Do I need to book?', answer: "No. Just come in and find a seat wherever you like. You don't need to know what to do, as all the words are on the screens." },
+  { ask: 'Do I have to take communion?', answer: "No. Everyone is welcome to come up to the rail, either to receive communion or for a blessing, and it's just as fine to stay in your seat." },
+  { ask: 'Can I bring children?', answer: 'Yes. Children are welcome at every service. Messy Church, once a month, is made for families.', href: '/messy-church.html', link: 'Messy Church' },
+  { ask: 'What happens on the third Sunday?', answer: "On the third Sunday of the month the pattern changes, so look up that week's service and time before you come.", href: '/sundays.html#third-sunday', link: 'The third Sunday' },
+  { ask: 'Where is the church?', answer: `${church.name} is on ${church.address.street}, ${church.address.town}, ${church.address.postcode}, in the middle of the village. For parking and step-free access, please call the parish office on ${church.phone.display} before you come.`, href: '/visit.html', link: 'Plan your visit' },
+];
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: questions.map(({ ask, answer }) => ({ '@type': 'Question', name: ask, acceptedAnswer: { '@type': 'Answer', text: answer } })),
+};
+---
+
+<Layout title="Your first Sunday" description="Coming to St Michael and All Angels, Penkridge, for the first time? What happens at the 10:30 Sunday service, from finding a seat to staying for a chat." schema={schema}>
+  <PageHead title="Your first Sunday" lead="No need to book, and nobody expects you to know what to do. Here is how the morning goes." />
+
+  <Facts facts={[['When', `Sundays at ${church.sunday.time}, ${church.sunday.exception}`], ['Finishes', 'Usually between 11:30 and 12'], ['Where', `${church.address.street}, ${church.address.town} ${church.address.postcode}`]]}>
+    <Button href={church.links.directions}>Get directions</Button>
+    <Button href="/sundays.ics" ghost>Add to calendar</Button>
+  </Facts>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="stack">
+        <p>Before 10:30</p>
+        <h2>Come in</h2>
+        <p class="lead">Find a seat wherever you like. Someone will usually say hello.</p>
+      </div>
+      <Photo photo={photos.door} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="stack">
+        <p>10:30</p>
+        <h2>Holy Communion</h2>
+        <p class="lead">The service follows Common Worship, with the organ and hymns. All the words are up on the screens, so you can join in or simply listen.</p>
+        <p>When it comes to communion, everyone is welcome to come up to the rail, either to receive it or for a blessing. It's just as fine to stay in your seat.</p>
+      </div>
+      <Photo photo={photos.full} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="stack">
+        <p>By 12</p>
+        <h2>Stay for a chat</h2>
+        <p class="lead">It usually finishes between 11:30 and 12. Stay and talk if you like, or slip away quietly. Either way, you'll be very welcome back.</p>
+      </div>
+      <Photo photo={photos.chat} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap stack">
+      <h2>Good to know</h2>
+      <div class="grid hairlines">
+        {questions.map(({ ask, answer, href, link }) => (
+          <div>
+            <h3>{ask}</h3>
+            <p>{answer}</p>
+            {href && <a {href}>{link}</a>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <More />
+
+  <Closing title="Any questions?" words="Ask us anything before you come." href="/contact.html" action="Contact us" />
+</Layout>
+
+<style>
+  .hairlines { margin-top: 1.5rem; }
+  /* Six questions make two even rows */
+  @media (min-width: 60rem) { .hairlines { grid-template-columns: repeat(3, 1fr); } }
+</style>

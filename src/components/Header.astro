@@ -116,6 +116,8 @@ const current = (page: Page) => (page.href.replace(/\.html$/, '') === here ? 'pa
   .sign-in { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex: none; min-width: 2.75rem; min-height: 2.75rem; color: inherit; font-size: var(--small); font-weight: 400; text-decoration: none; }
   .sign-in:hover { text-decoration: underline; }
   .sign-in span { display: none; }
+  /* A little roomier than the other buttons, as it's the one thing in the bar that should stand out (Tobi) */
+  .give { --tall: 2.1rem; --hug: 0.9rem; --corner: 1.05rem; flex: none; }
   /* No room beside the buttons at a readable size, so on phones the logo is in the menu and at the foot of the page */
   @media (max-width: 39rem) {
     header > .bar .name { margin-right: auto; }
