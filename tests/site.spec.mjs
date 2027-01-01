@@ -413,6 +413,16 @@ test.describe('with motion on', () => {
     await expect(next).toHaveCSS('scale', '1.1');
   });
 
+  test('the giving buttons are the largest, so they stand out', async ({ page }) => {
+    await page.goto('/');
+    const sizes = (names) => Promise.all(names.map((button) => button.evaluate((el) => parseFloat(getComputedStyle(el, '::before').height))));
+    const [other] = await sizes([page.getByRole('link', { name: 'Your first Sunday' })]);
+    const giving = page.locator('#give');
+    const [top, ...large] = await sizes([page.locator('[data-header]').getByRole('link', { name: 'Give' }), giving.getByRole('link', { name: 'Give monthly' }), giving.getByRole('link', { name: 'Give once' })]);
+    expect(top).toBeGreaterThanOrEqual(other * 1.25);
+    for (const height of large) expect(height).toBeGreaterThanOrEqual(other * 1.5);
+  });
+
   test('every button says what it does with an icon, and is big enough for a finger', async ({ page }) => {
     for (const path of ['/', '/sundays.html', '/visit.html', '/donate.html', '/life-events.html']) {
       await page.goto(path);
