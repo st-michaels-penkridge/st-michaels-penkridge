@@ -93,6 +93,20 @@ test('every address the old site had still works', async ({ request }) => {
   }
 });
 
+test('the first Sunday is on the home page and has a page of its own, whose questions match what search engines read', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#first-sunday').getByRole('heading', { name: 'Your first Sunday' })).toBeAttached();
+  await page.locator('#main').getByRole('link', { name: 'Your first Sunday', exact: true }).click();
+  await expect(page).toHaveURL(/first-sunday/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Your first Sunday' })).toBeVisible();
+  const { mainEntity } = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  expect(mainEntity.length).toBeGreaterThan(0);
+  for (const { name, acceptedAnswer } of mainEntity) {
+    await expect(page.getByRole('heading', { name })).toBeVisible();
+    await expect(page.getByText(acceptedAnswer.text)).toBeVisible();
+  }
+});
+
 test('Google Maps always shows, with no question first, and is the only outside service on these pages', async ({ page }) => {
   const others = [];
   page.on('request', (request) => {
@@ -558,7 +572,7 @@ test('sign in is one press away on every size of screen', async ({ page }) => {
 test('no photo is used in two places', async ({ page }) => {
   // A link to a page may show the photo its page opens with, because it grows into place there
   const seen = {};
-  for (const path of ['/', '/sundays', '/messy-church', '/coffee-mornings', '/life-events', '/events', '/notices', '/visit', '/churchyard', '/donate', '/gallery', '/members/']) {
+  for (const path of ['/', '/sundays', '/first-sunday', '/messy-church', '/coffee-mornings', '/life-events', '/events', '/notices', '/visit', '/churchyard', '/donate', '/gallery', '/members/']) {
     await page.goto(path);
     const files = await page.locator('main :not(a) > img, main figure img, .m-photo img').evaluateAll((all) => all.filter((el) => !el.closest('a, [data-hero]')).map((el) => el.src.split('/').pop().split('.')[0]));
     for (const file of files) (seen[file] ??= []).push(path);
