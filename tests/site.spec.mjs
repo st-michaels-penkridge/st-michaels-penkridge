@@ -389,25 +389,28 @@ test.describe('with motion on', () => {
     }
   });
 
-  test('buttons turn gold under the mouse, without moving', async ({ page, isMobile }) => {
+  test('buttons grow slightly under the mouse and keep their colour', async ({ page, isMobile }) => {
     test.skip(isMobile, 'there is no mouse to hover with');
     await page.goto('/sundays.html');
-    const gold = 'rgb(227, 196, 142)';
-    const ink = 'rgb(20, 20, 22)';
-    for (const button of [page.getByRole('link', { name: 'Get directions' }).first(), page.getByRole('link', { name: 'Add to calendar' }), page.locator('[data-header]').getByRole('link', { name: 'Give' }), page.locator('footer').getByRole('link', { name: 'Message us' }), page.getByRole('button', { name: 'Next' })]) {
+    const header = page.locator('[data-header]');
+    for (const button of [page.getByRole('link', { name: 'Get directions' }).first(), page.getByRole('link', { name: 'Add to calendar' }), header.getByRole('link', { name: 'Give' }), page.locator('footer').getByRole('link', { name: 'Message us' })]) {
       await button.scrollIntoViewIfNeeded();
       const before = await button.boundingBox();
-      const colour = () => button.evaluate((el) => getComputedStyle(el, el.matches('.arrow') ? null : '::before').backgroundColor);
-      expect(await colour()).not.toBe(gold);
+      const key = () => button.evaluate((el) => { const { width, backgroundColor } = getComputedStyle(el, '::before'); return { width: parseFloat(width), backgroundColor, color: getComputedStyle(el).color }; });
+      const still = await key();
+      const grown = async () => (await key()).width - still.width;
       await button.hover({ position: { x: 8, y: before.height / 2 } });
-      await expect.poll(colour).toBe(gold);
-      await expect(button, 'the words stay easy to read on gold').toHaveCSS('color', ink);
-      expect(await button.boundingBox(), 'the button and its words keep their size and place').toEqual(before);
+      await expect.poll(grown).toBeCloseTo(6, 1);
+      expect(await key()).toMatchObject({ backgroundColor: still.backgroundColor, color: still.color });
+      expect(await button.boundingBox(), 'the words keep their size and place, so they stay sharp').toEqual(before);
       await page.mouse.down();
-      await expect.poll(colour, 'pressing it shows').not.toBe(gold);
+      await expect.poll(grown, 'it dips when pressed').toBeCloseTo(0, 1);
       await page.mouse.move(0, 0);
       await page.mouse.up();
     }
+    const next = page.getByRole('button', { name: 'Next' });
+    await next.hover();
+    await expect(next).toHaveCSS('scale', '1.07');
   });
 
   test('every button says what it does with an icon, and is big enough for a finger', async ({ page }) => {

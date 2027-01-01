@@ -43,10 +43,10 @@ const rows = [
   a { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.4rem 1.25rem; padding-block: 1.25rem; text-decoration: none; }
   strong { font: 400 clamp(1.5rem, 1.5vw + 1rem, 2.375rem) / 1.1 var(--font-head); }
   a > span { grid-column: 1; font-size: var(--note); }
-  em { display: grid; place-items: center; grid-area: 1 / 2 / span 2; width: 2.5rem; height: 2.5rem; border-radius: var(--corner); background: var(--paper); box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.28); color: var(--ink); transition: background-color var(--ease); }
+  em { display: grid; place-items: center; grid-area: 1 / 2 / span 2; width: 2.5rem; height: 2.5rem; border-radius: var(--corner); background: var(--paper); box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.28); color: var(--ink); transition: scale var(--ease); }
   .rows .picture { display: none; }
-  a:is(:focus-visible, :active) em { background: var(--brass); }
-  @media (any-hover: hover) { a:hover em { background: var(--brass); } }
+  a:focus-visible em { scale: 1.07; }
+  @media (any-hover: hover) { a:not(:active):hover em { scale: 1.07; } }
 
   @media (hover: hover) and (min-width: 56.25rem) {
     /* The list never changes height: the row you are on takes its extra from the others. So the pointer always stays

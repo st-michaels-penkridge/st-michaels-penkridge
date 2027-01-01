@@ -20,7 +20,7 @@ import Icon from '../Icon.astro';
 </script>
 
 <style>
-  .to-top { position: fixed; right: var(--gutter); bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 30; translate: none; opacity: 0; visibility: hidden; transition: opacity 300ms ease-out, visibility 300ms, background-color var(--ease); }
+  .to-top { position: fixed; right: var(--gutter); bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 30; translate: none; opacity: 0; visibility: hidden; transition: opacity 300ms ease-out, visibility 300ms, scale var(--ease); }
   .to-top.show { opacity: 1; visibility: visible; }
   /* Room under the last line of the page, so the arrow never covers it */
   :global(body:has(.to-top) > footer) { padding-bottom: 5.5rem; }
